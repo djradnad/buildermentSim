@@ -93,7 +93,7 @@ chrono::steady_clock::time_point t0;
 double timeout = 60;
 bool use_lp = true, use_sat = true, use_bounds = true, lp_split = false;
 int lp_every = 1, cdcl_lpevery = 5;
-int lp_gap = 1, lp_tick = 0, lp_gapmax = 12;   // adaptive LP interval; lp_every and cdcl_lpevery apply only with --lpadapt 0
+int lp_gap = 1, lp_tick = 0, lp_gapmax = 24;   // adaptive LP interval; lp_every and cdcl_lpevery apply only with --lpadapt 0
 static size_t path_depth();
 struct Lit;
 extern vector<vector<pair<int, Mask>>> nogoods;
