@@ -1820,11 +1820,8 @@ int branch_mode = 1, wmode = 0;
 bool rnd_on = false;
 std::mt19937 rng(12345);
 double wdeg[MAXN];
-// act: the activity order |dom|/(1+wdeg) in double. The default int score saturates at 0 once the weights grow, which
-// leaves grid order among the tiles in conflicts: that suits 4:4, the activity order suits mix3:2, so CDCL alternates.
-static int choose(int& bestv_order_dir, bool act = false) {
+static int choose(int& bestv_order_dir) {                          // DFS branching (CDCL uses VSIDS, see cdcl_solve)
     int best = -1, bestscore = 1 << 30;
-    double bestact = 0;
     bestv_order_dir = -1;
     for (int p = 0; p < N; p++) {
         if (single(dom[p])) continue;
@@ -1833,11 +1830,6 @@ static int choose(int& bestv_order_dir, bool act = false) {
             int r = nb(p, OPP(e));
             if (r < 0) { if (portKind[p][OPP(e)] == 1) fed = e; continue; }
             if (single(dom[r]) && dom[r] != BIT_E && (dom[r] & PUSH[e])) fed = e;
-        }
-        if (act) {
-            double sc = popc(dom[p]) / (1.0 + wdeg[p]);
-            if (best < 0 || sc < bestact) { bestact = sc; best = p; bestv_order_dir = fed; }
-            continue;
         }
         int score;
         if (branch_mode == 0) score = popc(dom[p]) + (fed >= 0 ? 0 : 100) + ((dom[p] & BIT_E) ? 20 : 0);
@@ -2247,20 +2239,15 @@ bool use_cdcl = true;              // default: hybrid (DFS for 2000 fails or 1 s
 long long hybrid_fails = 2000;          // the DFS phase ends after this many fails
 double hybrid_time = 1.0;              // ... or this many seconds per combo, whichever comes first
 int hybrid_lpevery = 5;                // the LP every k levels in the DFS phase (per node it dominates on large grids)
-double cbump = 1.05;
 long long cdcl_db = 4000;
 bool gexplain = false;   // --gexpl: widened reasons for global failures (fewer conflicts, slower overall)
 size_t perm_nogoods = 0;
 bool minimize = true;
 long long conflicts = 0, bad_reasons = 0, learned_cdcl = 0, learned_cdcl_len = 0;
 vector<pair<int, Mask>> decs;     // decision x_p in S
-bool phase_save = true;            // decisions reuse a cell's last decided value while it is possible
-static int saved_val[MAXN];
-bool alt_order = true;             // CDCL: Luby restarts, alternating grid and activity order (see choose)
-static int item_tile(const pair<int, Mask>& it) {     // the tile a nogood item is about
-    if (it.first >= N) return fkeys[lit_key[it.first - N]].p;
-    return it.first >= 0 ? it.first : fkeys[((-1 - it.first) >> 1) / NC].p;
-}
+// VSIDS over literals x_p = v (tiles and link literals): every removal event that conflict analysis marks is bumped,
+// a bound event bumps both values of its key's link literal; activities decay by 0.95 per conflict.
+static double vact[MAXN * 17], vbump = 1;
 vector<size_t> lvl_mark;
 static vector<char> seen_ev;
 static inline int ev_level(int ev) { return ev < BEV0 ? ev_lvl[ev] : bevs[ev - BEV0].lvl; }
@@ -2276,6 +2263,8 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
     auto mark = [&](int ev) {
         if (ev_level(ev) == 0 || seen_ev[ev]) return false;
         seen_ev[ev] = 1; marked.push_back(ev);
+        if (ev < BEV0) vact[ev] += vbump;
+        else if (int lit = key_lit[bevs[ev - BEV0].j / NC]; lit >= 0) { vact[lit * 17] += vbump; vact[lit * 17 + 1] += vbump; }
         if (ev_level(ev) == curlvl) counter++; else low.push_back(ev);
         return true;
     };
@@ -2435,17 +2424,19 @@ static int cdcl_solve() {
     }
     for (int q = 0; q < N; q++) rootdom[q] = dom[q];
     have_root = true;
-    double bump = 1;
     perm_nogoods = nogoods.size();
     long long db_limit = cdcl_db;
-    long long k = 0, since = 0, limit = use_restarts || alt_order ? base_fails * luby(k++) : (1LL << 62);
-    bool act_slice = false;
+    long long k = 0, since = 0, limit = base_fails * luby(k++);
     while (true) {
         nodes++;
         if ((nodes & 15) == 0 && chrono::duration<double>(chrono::steady_clock::now() - t0).count() > timeout) timed_out = true;
         if (timed_out) { R_ON = false; return 2; }
-        int fed;
-        int p = choose(fed, act_slice);
+        int p = -1, v = -1;                                             // the open literal of most activity
+        double best = -1;
+        for (int q = 0; q < (lcg_on ? NT : N); q++) {
+            if (single(dom[q])) continue;
+            for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; p = q; v = w; } }
+        }
         bool conflict = false;
         if (p < 0) {
             leaves++;
@@ -2458,9 +2449,6 @@ static int cdcl_solve() {
                 CR_dec = true;
             }
         } else {
-            int v = value_order(p, fed)[0];
-            if (phase_save && (dom[p] & BIT(saved_val[p]))) v = saved_val[p];
-            saved_val[p] = v;
             Mask S = BIT(v);
             curlvl++; decs.push_back({p, S}); lvl_mark.push_back(trail.size());
             bool ch = false;
@@ -2492,13 +2480,11 @@ static int cdcl_solve() {
             ng_lbd.push_back(lbd);
             nogoods.push_back(items);
             learned_cdcl++; learned_cdcl_len += items.size();
-            for (auto& it : items) wdeg[item_tile(it)] += bump;
-            bump *= cbump;
-            if (bump > 1e100) { for (int q = 0; q < N; q++) wdeg[q] *= 1e-100; bump *= 1e-100; }
+            vbump /= 0.95;
+            if (vbump > 1e100) { for (auto& a : vact) a *= 1e-100; vbump *= 1e-100; }
             if (since > limit && curlvl > 0) {        // restart: back to the root, keep every nogood
                 undo(lvl_mark[0]); decs.clear(); lvl_mark.clear(); curlvl = 0;
                 since = 0; limit = base_fails * luby(k++); n_restarts++;
-                act_slice = alt_order && !act_slice;
             }
             CR_dec = true;
             conflict = !propagate();
@@ -2579,7 +2565,6 @@ int main(int argc, char** argv) {
         else if (a == "--clpevery" && i + 1 < argc) cdcl_lpevery = atoi(argv[++i]);
         else if (a == "--cdcl") { use_cdcl = true; hybrid_fails = 0; }
         else if (a == "--dfs") use_cdcl = false;
-        else if (a == "--cbump" && i + 1 < argc) cbump = atof(argv[++i]);
         else if (a == "--hybrid" && i + 1 < argc) { use_cdcl = true; hybrid_fails = atoll(argv[++i]); }
         else if (a == "--probelp") probe_lp = true;
         else if (a == "--htime" && i + 1 < argc) hybrid_time = atof(argv[++i]);
@@ -2587,8 +2572,6 @@ int main(int argc, char** argv) {
         else if (a == "--gexpl") gexplain = true;
         else if (a == "--nolcg") use_lcg = false;
         else if (a == "--nolean") lcg_lean = false;
-        else if (a == "--nophase") phase_save = false;
-        else if (a == "--noalt") alt_order = false;
         else if (a == "--nomin") minimize = false;
         else if (a == "--cdcldb" && i + 1 < argc) cdcl_db = atoll(argv[++i]);
         else if (a == "--vorder" && i + 1 < argc) vorder = atoi(argv[++i]);
