@@ -485,12 +485,14 @@ static bool reach(bool& changed) {
         if (!setdom(p, dom[p] & BIT_E, changed, W)) return false;
     }
     // per input lane: must reach an out; every out must be reached by a lane of each commodity it needs
-    vector<char> got(outs.size() * NC, 0);
-    vector<vector<char>> lanes;
+    static vector<char> got;
+    static vector<vector<char>> lanes;
+    got.assign(outs.size() * NC, 0);
+    size_t nl = 0;
     for (auto& ip : ins) {
         if (!ip.live) continue;
-        vector<int> s1 = {ip.cell};
-        bfs_fwd(s1, f);
+        st.assign(1, ip.cell);
+        bfs_fwd(st, f);
         bool any = false;
         for (size_t j = 0; j < outs.size(); j++)
             if (f[outs[j].cell]) {
@@ -498,7 +500,7 @@ static bool reach(bool& changed) {
                 for (int c = 0; c < NC; c++) if (ip.vec[c] > 0) got[j * NC + c] = 1;
             }
         if (!any) { if (R_ON) { CRp.clear(); cut_fwd(f, CRp); CR_dec = false; } return false; }
-        if (R_ON) lanes.push_back(f);
+        if (R_ON) { if (nl == lanes.size()) lanes.emplace_back(); lanes[nl++] = f; }
     }
     for (size_t j = 0; j < outs.size(); j++)
         for (int c = 0; c < NC; c++)
@@ -699,14 +701,16 @@ static int phase1(vector<LPRow>& rows, int n, vector<double>& val, vector<double
     for (auto& r : rows) if (r.b < 0) { r.b = -r.b; for (auto& t : r.a) t.second = -t.second; }
     // slack columns (+1 in exactly one row) start basic; other rows get an artificial (not stored as a column:
     // the dual y is recomputed from the final basis at the end)
-    vector<int> colcount(n, 0);
+    static vector<int> colcount, basis, nzc, posof;
+    static vector<char> isart, inbasis;
+    static vector<double> T, Bt;
+    static vector<double*> R;
+    colcount.assign(n, 0);
     for (auto& r : rows) for (auto& t : r.a) colcount[t.first]++;
     int cols = n + 1, RH = n;
-    vector<double> T((size_t)(m + 1) * cols, 0.0);
+    T.assign((size_t)(m + 1) * cols, 0.0);
     auto at = [&](int i, int j) -> double& { return T[(size_t)i * cols + j]; };
-    vector<int> basis(m);
-    vector<char> isart(m, 1);
-    vector<char> inbasis(n, 0);
+    basis.assign(m, 0); isart.assign(m, 1); inbasis.assign(n, 0);
     for (int i = 0; i < m; i++) {
         for (auto& t : rows[i].a) at(i, t.first) += t.second;
         at(i, RH) = (double)rows[i].b;
@@ -714,11 +718,10 @@ static int phase1(vector<LPRow>& rows, int n, vector<double>& val, vector<double
         for (auto& t : rows[i].a)
             if (t.second == 1 && colcount[t.first] == 1 && !inbasis[t.first]) { basis[i] = t.first; isart[i] = 0; inbasis[t.first] = 1; break; }
     }
-    for (int j = 0; j < n; j++) { double s2 = 0; for (int i = 0; i < m; i++) if (isart[i]) s2 += at(i, j); at(m, j) = -s2; }
-    { double s2 = 0; for (int i = 0; i < m; i++) if (isart[i]) s2 += at(i, RH); at(m, RH) = -s2; }
+    for (int i = 0; i < m; i++)                                         // objective row: minus the artificial rows
+        if (isart[i]) { for (auto& t : rows[i].a) at(m, t.first) -= t.second; at(m, RH) -= (double)rows[i].b; }
     const double eps = 1e-9;
     int iter = 0, maxit = 20 * (m + n);
-    vector<int> nzc;
     while (iter++ < maxit) {
         int ej = -1; double best = -eps;
         for (int j = 0; j < n; j++) if (at(m, j) < best) { best = at(m, j); ej = j; }
@@ -752,23 +755,25 @@ static int phase1(vector<LPRow>& rows, int n, vector<double>& val, vector<double
     // dual y = c_B B^-1: solve B^T y = c_B (c = 1 for artificials) by dense Gauss with partial pivoting
     y.assign(m, 0.0);
     {
-        vector<vector<double>> Bt(m, vector<double>(m + 1, 0.0));   // row k of B^T = column basis[k] of A
-        vector<int> posof(n, -1);
+        Bt.assign((size_t)m * (m + 1), 0.0);                            // row k of B^T = column basis[k] of A
+        R.resize(m);                                                    // row pointers, so a row swap is O(1)
+        for (int k = 0; k < m; k++) R[k] = &Bt[(size_t)k * (m + 1)];
+        posof.assign(n, -1);
         for (int k = 0; k < m; k++) if (basis[k] >= 0) posof[basis[k]] = k;
-        for (int i = 0; i < m; i++) for (auto& t : rows[i].a) if (posof[t.first] >= 0) Bt[posof[t.first]][i] += t.second;
-        for (int k = 0; k < m; k++) if (basis[k] < 0) { Bt[k][-1 - basis[k]] = 1; Bt[k][m] = 1; }
+        for (int i = 0; i < m; i++) for (auto& t : rows[i].a) if (posof[t.first] >= 0) R[posof[t.first]][i] += t.second;
+        for (int k = 0; k < m; k++) if (basis[k] < 0) { R[k][-1 - basis[k]] = 1; R[k][m] = 1; }
         for (int c = 0; c < m; c++) {
             int pv = c;
-            for (int r = c + 1; r < m; r++) if (fabs(Bt[r][c]) > fabs(Bt[pv][c])) pv = r;
-            if (fabs(Bt[pv][c]) < 1e-12) return -1;
-            swap(Bt[c], Bt[pv]);
+            for (int r = c + 1; r < m; r++) if (fabs(R[r][c]) > fabs(R[pv][c])) pv = r;
+            if (fabs(R[pv][c]) < 1e-12) return -1;
+            swap(R[c], R[pv]);
             for (int r = 0; r < m; r++) {
-                if (r == c || Bt[r][c] == 0) continue;
-                double f = Bt[r][c] / Bt[c][c];
-                for (int k = c; k <= m; k++) Bt[r][k] -= f * Bt[c][k];
+                if (r == c || R[r][c] == 0) continue;
+                double f = R[r][c] / R[c][c];
+                for (int k = c; k <= m; k++) R[r][k] -= f * R[c][k];
             }
         }
-        for (int i = 0; i < m; i++) y[i] = Bt[i][m] / Bt[i][i];
+        for (int i = 0; i < m; i++) y[i] = R[i][m] / R[i][i];
     }
     return 0;
 }
@@ -1453,7 +1458,7 @@ static bool lcg_prop(bool& changed) {
         for (int k = 0; k < (int)fkeys.size(); k++) pushk(k);
         lcg_all = false;
     }
-    Pairs why;
+    static Pairs why;
     auto enforced = [&](const FRow& r) { for (auto& e : r.enf) if (dom[e.first] & ~e.second) return false; return true; };
     // atom of term (j, a) for the lower (lowside) or the upper end of a*f_j, or none if it is the root bound
     auto term_atom = [&](int j, int a, bool lowside, Pairs& w) {
@@ -1560,29 +1565,31 @@ static bool lcg_lp() {
         }
         if (ok) { lcglp_warm++; return true; }
     }
-    vector<int> col(NV, -1);
-    int n = 0;
+    static vector<int> col, src;                                       // src: frows index, or -1 - j for a box row
+    static vector<LPRow> rows;                                          // reused with their capacity
+    static vector<double> val, y;
+    static vector<char> flip;
+    col.assign(NV, -1); src.clear();
+    int n = 0, m = 0;
     for (int j = 0; j < NV; j++) if (fb[0][j] > fb[1][j]) col[j] = n++;
-    vector<LPRow> rows;
-    vector<int> src;                                                    // frows index, or -1 - j for a box row
+    auto newrow = [&](long long b) -> LPRow& { if (m == (int)rows.size()) rows.emplace_back(); auto& L = rows[m++]; L.a.clear(); L.b = b; return L; };
     int ns = n;
     for (int i = 0; i < (int)frows.size(); i++) {
         auto& r = frows[i];
         bool en = true;
         for (auto& e : r.enf) if (dom[e.first] & ~e.second) en = false;
         if (!en) continue;
-        LPRow L; L.b = r.b;
+        LPRow& L = newrow(r.b);
         for (auto& t : r.a) { L.b -= t.second * fb[1][t.first]; if (col[t.first] >= 0) L.a.push_back({col[t.first], t.second}); }
         if (!r.eq) L.a.push_back({ns++, 1});
-        if (L.a.empty()) continue;                                      // lcg_prop has checked it
-        rows.push_back(L); src.push_back(i);
+        if (L.a.empty()) { m--; continue; }                             // lcg_prop has checked it
+        src.push_back(i);
     }
     for (int j = 0; j < NV; j++)
-        if (col[j] >= 0 && fb[0][j] < D) { LPRow L; L.b = fb[0][j] - fb[1][j]; L.a = {{col[j], 1}, {ns++, 1}}; rows.push_back(L); src.push_back(-1 - j); }
-    int m = rows.size();
+        if (col[j] >= 0 && fb[0][j] < D) { LPRow& L = newrow(fb[0][j] - fb[1][j]); L.a = {{col[j], 1}, {ns++, 1}}; src.push_back(-1 - j); }
+    rows.resize(m);
     if (m == 0 || (long long)m * (ns + m) > 4000000) return true;
-    vector<double> val, y;
-    vector<char> flip(m);
+    flip.resize(m);
     for (int i = 0; i < m; i++) flip[i] = rows[i].b < 0;               // phase1 flips these rows in place
     int st = phase1(rows, ns, val, y);
     if (st < 0) return true;
