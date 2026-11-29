@@ -154,12 +154,13 @@ vector<long long> fb[2];
 vector<vector<int>> fhist[2];          // per variable: its hi / lo events (indices into bevs), oldest first
 static const int BEV0 = MAXN * 17;
 static inline int aenc(int j, int side) { return -1 - 2 * j - side; }
+static pair<int, Mask> hi_item(int j);
 static inline bool setb(int j, int side, long long v, const Pairs& why) {
     long long& cur = fb[side][j];
     if (side == 0 ? v >= cur : v <= cur) return true;
     long long other = fb[side ^ 1][j];
     if (side == 0 ? v < other : v > other) {
-        CR_dec = false; CRp = why; CRp.push_back({aenc(j, side ^ 1), (Mask)other});
+        CR_dec = false; CRp = why; CRp.push_back(side == 1 ? hi_item(j) : make_pair(aenc(j, 1), (Mask)other));
         return false;
     }
     trail_ev.push_back(evtrail.size());
@@ -1233,6 +1234,18 @@ vector<FRow> frows;
 // defined by the tiles (see lit_prop). Flow existence cites the literal, so a nogood says "no link" in one item.
 int NT = 0;
 vector<int> key_lit, lit_key;                          // key -> literal cell or -1; literal cell - N -> key
+// The reason item for "hi_j <= fb[0][j]". A flow that is 0 because its key is absent cites the absence itself (the
+// literal lacks 1, or the tile lacks the entry/exit value), so no "flow <= 0" atom reaches a clause.
+static pair<int, Mask> hi_item(int j) {
+    int k = j / NC, lit = key_lit[k];
+    if (fb[0][j] == 0) {
+        if (lit >= 0 && !(dom[lit] & BIT(1))) return {lit, BIT(1)};
+        auto& fk = fkeys[k];
+        Mask b = fk.kind == 1 ? BIT(VAL(KI, fk.d)) : fk.kind == 2 ? BIT(VAL(KO, fk.d)) : 0;
+        if (b && !(dom[fk.p] & b)) return {fk.p, b};
+    }
+    return {aenc(j, 0), (Mask)fb[0][j]};
+}
 vector<vector<int>> var_rows, cell_keys, cell_rows;   // rows of a variable, keys and enforced rows of a cell
 bool lcg_all = true;                                   // next lcg_prop visits every row and key
 static vector<double> lcg_x;                           // lcg_lp's last point (per variable)
@@ -1445,7 +1458,7 @@ static bool lcg_prop(bool& changed) {
     // atom of term (j, a) for the lower (lowside) or the upper end of a*f_j, or none if it is the root bound
     auto term_atom = [&](int j, int a, bool lowside, Pairs& w) {
         int side = (a > 0) == lowside ? 1 : 0;
-        if (side == 1 ? fb[1][j] > 0 : fb[0][j] < D) w.push_back({aenc(j, side), (Mask)fb[side][j]});
+        if (side == 1 ? fb[1][j] > 0 : fb[0][j] < D) w.push_back(side == 1 ? make_pair(aenc(j, 1), (Mask)fb[1][j]) : hi_item(j));
     };
     auto reason = [&](const FRow& r, int skip, bool lowside, Pairs& w) {
         w.clear();
@@ -1619,7 +1632,7 @@ static bool lcg_lp() {
         for (int j = 0; j < NV; j++) U += c[j] * (c[j] > 0 ? fb[0][j] : fb[1][j]);
         if (U >= B) continue;                                           // the box rows' share does not fit this form
         for (int j = 0; j < NV; j++) {
-            if (c[j] > 0 && fb[0][j] < D) why.push_back({aenc(j, 0), (Mask)fb[0][j]});
+            if (c[j] > 0 && fb[0][j] < D) why.push_back(hi_item(j));
             if (c[j] < 0 && fb[1][j] > 0) why.push_back({aenc(j, 1), (Mask)fb[1][j]});
         }
         lcglp_prunes++;
