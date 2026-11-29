@@ -2345,6 +2345,11 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
         bj = max(bj, ev_level(ev));
         if (ev < BEV0) { int q = ev / 17; touch(q); M[q] &= ~BIT(ev % 17); continue; }
         const BEv& e = bevs[ev - BEV0];
+        if (e.rl == 1 && rpool[e.rs].first >= 0) {                     // a bound from one tile item (mostly "link
+            auto& pr = rpool[e.rs];                                     // absent"): one resolution step, so the
+            touch(pr.first); M[pr.first] &= ~pr.second;                 // clause names the item, not NC atoms
+            continue;
+        }
         int code = aenc(e.j, e.side);
         long long b = need[ev - BEV0];
         int a = -1 - code;
