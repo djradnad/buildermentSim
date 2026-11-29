@@ -74,16 +74,15 @@ int portKind[MAXN][4];
 long long portVec[MAXN][4][MAXC];
 vector<Port> ins, outs;
 
-static inline int nb(int p, int d) {
-    int x = p % W + DX[d], y = p / W + DY[d];
-    if (x < 0 || y < 0 || x >= W || y >= H) return -1;
-    return y * W + x;
+static int NBT[MAXN][4][8];            // NBT[p][d][n]: the cell n steps from p in direction d, or -1 (n <= REACH)
+static void nb_init() {
+    for (int p = 0; p < N; p++) for (int d = 0; d < 4; d++) for (int n = 0; n < 8; n++) {
+        int x = p % W + DX[d] * n, y = p / W + DY[d] * n;
+        NBT[p][d][n] = x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x;
+    }
 }
-static inline int nbn(int p, int d, int n) {
-    int x = p % W + DX[d] * n, y = p / W + DY[d] * n;
-    if (x < 0 || y < 0 || x >= W || y >= H) return -1;
-    return y * W + x;
-}
+static inline int nb(int p, int d) { return NBT[p][d][1]; }
+static inline int nbn(int p, int d, int n) { return NBT[p][d][n]; }
 
 // ------------------------------------------------------------------ state
 Mask dom[MAXN];
@@ -188,11 +187,14 @@ static inline bool setb(int j, int side, long long v, const Pairs& why) {
 }
 size_t ng_qhead = 0, lcg_qhead = 0, lf_qhead = 0;   // trail entries already seen by nogood_prop / lcg_prop / local_fix
 bool lf_all = true;                    // next local_fix checks the supports of every cell
+size_t reach_qhead = 0;                // propagate runs reach only after a tile changed since reach_qhead (or reach_all)
+bool reach_all = true;
 bool ng_rewatch = true;
 static inline void undo(size_t to) {
     ng_qhead = min(ng_qhead, to);
     lcg_qhead = min(lcg_qhead, to);
     lf_qhead = min(lf_qhead, to);
+    reach_qhead = min(reach_qhead, to);
     if (trail.size() > to) {
         evtrail.resize(trail_ev[to]);
         rpool.resize(trail_pool[to]);
@@ -410,6 +412,37 @@ static void bfs_fwd(const vector<int>& starts, vector<char>& seen) {
         }
     }
 }
+// bfs_fwd from up to 64 starts at once: bit i of lab[p] says p is reached from s[i]
+static void bfs_lanes(const Port* const* s, int ns, vector<uint64_t>& lab) {
+    static vector<char> inq;
+    lab.assign(N, 0); inq.assign(N, 0);
+    int h = 0, cnt = 0;                                              // circular queue in qbuf: no cell twice
+    auto add = [&](int q, uint64_t L) {
+        if (!(L & ~lab[q])) return;
+        lab[q] |= L;
+        if (!inq[q]) { inq[q] = 1; qbuf[(h + cnt++) % N] = q; }
+    };
+    for (int i = 0; i < ns; i++) add(s[i]->cell, 1ULL << i);
+    while (cnt) {
+        int r = qbuf[h]; h = (h + 1) % N; cnt--; inq[r] = 0;
+        Mask m = dom[r];
+        uint64_t L = lab[r];
+        for (int e = 0; e < 4; e++) {
+            if (!(m & PUSH[e])) continue;
+            int q = nb(r, e);
+            if (q >= 0 && (dom[q] & ACC[e])) add(q, L);
+        }
+        for (int d = 0; d < 4; d++) {
+            if (!(m & BIT(VAL(KI, d)))) continue;
+            Mask od = BIT(VAL(KO, d));
+            for (int n = 1; n <= REACH; n++) {
+                int q = nbn(r, d, n);
+                if (q < 0) break;
+                if (dom[q] & od) { add(q, L); if (dom[q] == od) break; }
+            }
+        }
+    }
+}
 static void bfs_bwd(const vector<int>& starts, vector<char>& seen) {
     seen.assign(N, 0);
     int h = 0, t = 0;
@@ -499,29 +532,31 @@ static bool reach(bool& changed) {
     }
     // per input lane: must reach an out; every out must be reached by a lane of each commodity it needs
     static vector<char> got;
-    static vector<vector<char>> lanes;
+    static vector<const Port*> lv;
+    static vector<vector<uint64_t>> labs;                            // one per chunk of 64 lanes
     got.assign(outs.size() * NC, 0);
-    size_t nl = 0;
-    for (auto& ip : ins) {
-        if (!ip.live) continue;
-        st.assign(1, ip.cell);
-        bfs_fwd(st, f);
+    lv.clear();
+    for (auto& ip : ins) if (ip.live) lv.push_back(&ip);
+    auto lane = [&](size_t i) { for (int p = 0; p < N; p++) f[p] = labs[i / 64][p] >> (i % 64) & 1; };   // f := lane i's search
+    for (size_t i0 = 0; i0 < lv.size(); i0 += 64) {
+        if (labs.size() <= i0 / 64) labs.emplace_back();
+        bfs_lanes(&lv[i0], (int)min<size_t>(64, lv.size() - i0), labs[i0 / 64]);
+    }
+    for (size_t i = 0; i < lv.size(); i++) {
         bool any = false;
         for (size_t j = 0; j < outs.size(); j++)
-            if (f[outs[j].cell]) {
+            if (labs[i / 64][outs[j].cell] >> (i % 64) & 1) {
                 any = true;
-                for (int c = 0; c < NC; c++) if (ip.vec[c] > 0) got[j * NC + c] = 1;
+                for (int c = 0; c < NC; c++) if (lv[i]->vec[c] > 0) got[j * NC + c] = 1;
             }
-        if (!any) { if (R_ON) { CRp.clear(); cut_fwd(f, CRp); CR_dec = false; } return false; }
-        if (R_ON) { if (nl == lanes.size()) lanes.emplace_back(); lanes[nl++] = f; }
+        if (!any) { if (R_ON) { lane(i); CRp.clear(); cut_fwd(f, CRp); CR_dec = false; } return false; }
     }
     for (size_t j = 0; j < outs.size(); j++)
         for (int c = 0; c < NC; c++)
             if (outs[j].vec[c] > 0 && !got[j * NC + c]) {
                 if (R_ON) {
                     CRp.clear(); CR_dec = false;
-                    size_t li = 0;
-                    for (auto& ip : ins) { if (!ip.live) continue; if (ip.vec[c] > 0) cut_fwd(lanes[li], CRp); li++; }
+                    for (size_t i = 0; i < lv.size(); i++) if (lv[i]->vec[c] > 0) { lane(i); cut_fwd(f, CRp); }
                 }
                 return false;
             }
@@ -765,28 +800,48 @@ static int phase1(vector<LPRow>& rows, int n, vector<double>& val, vector<double
         for (int i = 0; i < m; i++) if (basis[i] >= 0) val[basis[i]] = max(0.0, at(i, RH));
         return 1;
     }
-    // dual y = c_B B^-1: solve B^T y = c_B (c = 1 for artificials) by dense Gauss with partial pivoting
+    // dual y = c_B B^-1: solve B^T y = c_B (c = 1 for artificials). A basic artificial of row i reads y_i = 1, a basic
+    // column with one entry (row i) reads y_i = 0; the other basic columns give a square system in the rest of y
+    // (dense Gauss with partial pivoting)
     y.assign(m, 0.0);
     {
-        Bt.assign((size_t)m * (m + 1), 0.0);                            // row k of B^T = column basis[k] of A
-        R.resize(m);                                                    // row pointers, so a row swap is O(1)
-        for (int k = 0; k < m; k++) R[k] = &Bt[(size_t)k * (m + 1)];
-        posof.assign(n, -1);
-        for (int k = 0; k < m; k++) if (basis[k] >= 0) posof[basis[k]] = k;
-        for (int i = 0; i < m; i++) for (auto& t : rows[i].a) if (posof[t.first] >= 0) R[posof[t.first]][i] += t.second;
-        for (int k = 0; k < m; k++) if (basis[k] < 0) { R[k][-1 - basis[k]] = 1; R[k][m] = 1; }
-        for (int c = 0; c < m; c++) {
-            int pv = c;
-            for (int r = c + 1; r < m; r++) if (fabs(R[r][c]) > fabs(R[pv][c])) pv = r;
-            if (fabs(R[pv][c]) < 1e-12) return -1;
-            swap(R[c], R[pv]);
-            for (int r = 0; r < m; r++) {
-                if (r == c || R[r][c] == 0) continue;
-                double f = R[r][c] / R[c][c];
-                for (int k = c; k <= m; k++) R[r][k] -= f * R[c][k];
+        static vector<vector<pair<int, int>>> colent;                   // column -> (row, coefficient), after the flips
+        static vector<int> var, eqs;
+        static vector<char> known;
+        colent.resize(n);
+        for (int j = 0; j < n; j++) colent[j].clear();
+        for (int i = 0; i < m; i++) for (auto& t : rows[i].a) colent[t.first].push_back({i, t.second});
+        known.assign(m, 0); eqs.clear();
+        for (int k = 0; k < m; k++) {
+            if (basis[k] < 0) { y[-1 - basis[k]] = 1; known[-1 - basis[k]] = 1; }
+            else if (colent[basis[k]].size() == 1) known[colent[basis[k]][0].first] = 1;
+            else eqs.push_back(basis[k]);
+        }
+        posof.assign(m, -1); var.clear();
+        for (int i = 0; i < m; i++) if (!known[i]) { posof[i] = var.size(); var.push_back(i); }
+        int q = var.size();
+        if ((int)eqs.size() != q) return -1;
+        Bt.assign((size_t)q * (q + 1), 0.0);
+        R.resize(q);
+        for (int k = 0; k < q; k++) {
+            R[k] = &Bt[(size_t)k * (q + 1)];
+            for (auto& e : colent[eqs[k]]) {
+                if (known[e.first]) R[k][q] -= e.second * y[e.first];
+                else R[k][posof[e.first]] += e.second;
             }
         }
-        for (int i = 0; i < m; i++) y[i] = R[i][m] / R[i][i];
+        for (int c = 0; c < q; c++) {
+            int pv = c;
+            for (int r = c + 1; r < q; r++) if (fabs(R[r][c]) > fabs(R[pv][c])) pv = r;
+            if (fabs(R[pv][c]) < 1e-12) return -1;
+            swap(R[c], R[pv]);
+            for (int r = 0; r < q; r++) {
+                if (r == c || R[r][c] == 0) continue;
+                double f = R[r][c] / R[c][c];
+                for (int k = c; k <= q; k++) R[r][k] -= f * R[c][k];
+            }
+        }
+        for (int c = 0; c < q; c++) y[var[c]] = R[c][q] / R[c][c];
     }
     return 0;
 }
@@ -1264,7 +1319,8 @@ static pair<int, Mask> hi_item(int j) {
     }
     return {aenc(j, 0), (Mask)fb[0][j]};
 }
-vector<vector<int>> var_rows, cell_keys, cell_rows;   // rows of a variable, keys and enforced rows of a cell
+vector<vector<int>> var_rows, cell_keys;              // rows of a variable, keys of a cell
+vector<vector<pair<int, Mask>>> cell_rows;            // (row, mask): rows a cell enforces when its domain is within mask
 bool lcg_all = true;                                   // next lcg_prop visits every row and key
 static vector<double> lcg_x;                           // lcg_lp's last point (per variable)
 bool lcg_on = false, use_lcg = true, lcg_lean = true;   // lean: with flow bounds on, skip the checks without reasons (LP excepted)
@@ -1442,7 +1498,7 @@ static bool lcg_build() {
     var_rows.assign(NV, {}); cell_keys.assign(N, {}); cell_rows.assign(N, {});
     for (int i = 0; i < (int)frows.size(); i++) {
         for (auto& t : frows[i].a) var_rows[t.first].push_back(i);
-        for (auto& e : frows[i].enf) cell_rows[e.first].push_back(i);
+        for (auto& e : frows[i].enf) cell_rows[e.first].push_back({i, e.second});
     }
     for (int k = 0; k < K; k++) {                                      // cells a key's existence or back-filter reads
         auto& fk = fkeys[k];
@@ -1466,6 +1522,8 @@ static bool lcg_prop(bool& changed) {
     rin.resize(frows.size()); kin.resize(fkeys.size());
     auto pushr = [&](int r) { if (!rin[r]) { rin[r] = 1; rq.push_back(r); } };
     auto pushk = [&](int k) { if (!kin[k]) { kin[k] = 1; kq.push_back(k); } };
+    auto enforced = [&](const FRow& r) { for (auto& e : r.enf) if (dom[e.first] & ~e.second) return false; return true; };
+    auto pushe = [&](int r) { if (enforced(frows[r])) pushr(r); };   // a row not yet enforced is queued when it gets so
     auto fail = [&]() { for (int r : rq) rin[r] = 0; for (int k : kq) kin[k] = 0; rq.clear(); kq.clear(); lcg_fails++; return false; };
     if (lcg_all) {
         for (int r = 0; r < (int)frows.size(); r++) pushr(r);
@@ -1473,7 +1531,6 @@ static bool lcg_prop(bool& changed) {
         lcg_all = false;
     }
     static Pairs why;
-    auto enforced = [&](const FRow& r) { for (auto& e : r.enf) if (dom[e.first] & ~e.second) return false; return true; };
     // atom of term (j, a) for the lower (lowside) or the upper end of a*f_j, or none if it is the root bound
     auto term_atom = [&](int j, int a, bool lowside, Pairs& w) {
         int side = (a > 0) == lowside ? 1 : 0;
@@ -1489,8 +1546,8 @@ static bool lcg_prop(bool& changed) {
         for (; lcg_qhead < trail.size(); lcg_qhead++) {
             int e = trail[lcg_qhead].first;
             if (e >= N) pushk(lit_key[e - N]);
-            else if (e >= 0) { for (int k : cell_keys[e]) pushk(k); for (int r : cell_rows[e]) pushr(r); }
-            else { int j = -1 - e; for (int r : var_rows[j]) pushr(r); pushk(j / NC); }
+            else if (e >= 0) { for (int k : cell_keys[e]) pushk(k); for (auto& rm : cell_rows[e]) if (!(dom[e] & ~rm.second)) pushe(rm.first); }
+            else { int j = -1 - e; for (int r : var_rows[j]) pushe(r); pushk(j / NC); }
         }
         if (!kq.empty()) {
             int k = kq.back(); kq.pop_back(); kin[k] = 0;
@@ -1531,16 +1588,18 @@ static bool lcg_prop(bool& changed) {
         if (!enforced(r)) continue;
         for (bool again = true; again;) {
             again = false;
-            long long sl = 0, sh = 0;                                  // range of sum a f
+            long long sl = 0, sh = 0, wmax = 0;                        // range of sum a f, widest term range
             for (auto& t : r.a) {
                 long long lo = fb[1][t.first], hi = fb[0][t.first];
                 if (t.second > 0) { sl += lo; sh += hi; } else { sl -= hi; sh -= lo; }
+                wmax = max(wmax, hi - lo);
             }
             if (sl > r.b || (r.eq && sh < r.b)) {
                 reason(r, -1, sl > r.b, why);
                 CR_dec = false; CRp = why;
                 return fail();
             }
+            if (r.b - sl >= wmax && (!r.eq || sh - r.b >= wmax)) break;   // every term range fits the slack: nothing to tighten
             for (int t = 0; t < (int)r.a.size() && !again; t++) {
                 int j = r.a[t].first, a = r.a[t].second;
                 long long tl = a > 0 ? fb[1][j] : -fb[0][j], th = a > 0 ? fb[0][j] : -fb[1][j];
@@ -1712,9 +1771,11 @@ static bool propagate() {
     fail_code = 0;
     while (true) {
         if (!local_fix()) return false;
-        bool ch2 = false;
+        bool ch2 = false, due = reach_all;                              // reach reads tiles only: skip it when none changed
+        for (size_t t = reach_qhead; t < trail.size() && !due; t++) due = trail[t].first >= 0 && trail[t].first < N;
+        reach_all = false; reach_qhead = trail.size();
         fail_code = 1;
-        if (!reach(ch2)) return false;
+        if (due && !reach(ch2)) return false;
         fail_code = 0;
         if (ch2) continue;
         if (lcg_on) {
@@ -2564,7 +2625,7 @@ static bool init_domains() {
         }
     trail.clear(); trail_ev.clear(); trail_pool.clear(); evtrail.clear(); rpool.clear();
     memset(ev_lvl, 0, sizeof(int) * N * 17);
-    ng_qhead = 0; ng_rewatch = true; lf_all = true;
+    ng_qhead = 0; ng_rewatch = true; lf_all = true; reach_all = true;
     return true;
 }
 
@@ -2608,6 +2669,8 @@ int main(int argc, char** argv) {
     JParser jp(txt);
     JV spec = jp.parse();
     W = spec["W"].i(); H = spec["H"].i(); N = W * H; NT = N;
+    if (N > MAXN) { fprintf(stderr, "too large\n"); return 2; }
+    nb_init();
     D = spec["D"].i() * (DS ? DS : 1); NC = spec.has("ncom") ? spec["ncom"].i() : 1;
     if (N > MAXN || NC > MAXC) { fprintf(stderr, "too large\n"); return 2; }
     if (spec.has("ports")) for (auto& a : spec["ports"].arr) fixedPorts.push_back(read_port(a));
