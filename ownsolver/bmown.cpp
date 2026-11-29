@@ -93,6 +93,7 @@ chrono::steady_clock::time_point t0;
 double timeout = 60;
 bool use_lp = true, use_sat = true, use_bounds = true, lp_split = false;
 int lp_every = 1, cdcl_lpevery = 5;
+int lp_gap = 1, lp_tick = 0, lp_gapmax = 12;   // adaptive LP interval; lp_every, cdcl_lpevery and hybrid_lpevery apply only with --lpadapt 0
 static size_t path_depth();
 struct Lit;
 extern vector<vector<pair<int, Mask>>> nogoods;
@@ -1705,11 +1706,16 @@ static bool propagate() {
     }
     fail_code = 5;
     int lpk = R_ON ? cdcl_lpevery : lp_every;     // CDCL: the LP only every k levels (cheap nodes, learning does the rest)
-    if (use_lp && (lpk <= 1 || path_depth() % lpk == 0)) {
-        if (lcg_on) { if (!lcg_lp()) return false; }
+    bool run = lp_gapmax > 0 ? ++lp_tick >= lp_gap : lpk <= 1 || path_depth() % lpk == 0;
+    if (use_lp && run) {                          // adaptive: AIMD on the gap between LP calls (prune: halve, else +1)
+        lp_tick = 0;
+        bool ok = true;
+        if (lcg_on) ok = lcg_lp();
         else if (lp_split && NC > 1) {
-            for (int c = 0; c < NC; c++) { lp_only = c; bool ok = lp_check(lp_maxvars); lp_only = -1; if (!ok) return false; }
-        } else if (!lp_check(lp_maxvars)) return false;
+            for (int c = 0; c < NC && ok; c++) { lp_only = c; ok = lp_check(lp_maxvars); lp_only = -1; }
+        } else ok = lp_check(lp_maxvars);
+        lp_gap = ok ? min(lp_gapmax, lp_gap + 1) : max(1, lp_gap / 2);
+        if (!ok) return false;
     }
     fail_code = 0;
     return true;
@@ -2563,6 +2569,7 @@ int main(int argc, char** argv) {
         else if (a == "--vorder" && i + 1 < argc) vorder = atoi(argv[++i]);
         else if (a == "--nolearnlp") learn_lp = false;
         else if (a == "--lpevery" && i + 1 < argc) lp_every = atoi(argv[++i]);
+        else if (a == "--lpadapt" && i + 1 < argc) lp_gapmax = atoi(argv[++i]);
         else if (a == "--rbase" && i + 1 < argc) base_fails = atoll(argv[++i]);
         else if (a == "--wmode" && i + 1 < argc) wmode = atoi(argv[++i]);
         else if (a == "--branch" && i + 1 < argc) branch_mode = atoi(argv[++i]);
