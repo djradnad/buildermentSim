@@ -1,4 +1,4 @@
-"""Race: own solver vs CP-SAT (1 worker) vs kissat (CNF of the same model via bmsolver/cnf.py) on spec files.
+"""Race: own solver vs CP-SAT (1 worker: defaults, and tuned as cpsat_np) vs kissat (CNF of the same model via bmsolver/cnf.py) on spec files.
 
 Usage: python3 race.py [--timeout S] [--jobs 2] [--solvers own,cpsat,cpsat_np,kissat] [--out race.jsonl] SPEC.json ...
 Each (spec, solver) run is a separate process using 1 core; at most --jobs at a time. Every FOUND grid from any
@@ -45,19 +45,8 @@ def run_own(path, timeout):
     return res
 
 
-def run_cpsat(path, timeout):
-    from bmsolver import model
-    win = from_json(json.load(open(path)))
-    r = model.solve(win, timeout=timeout, workers=1)
-    st = {'OPTIMAL': 'FOUND', 'FEASIBLE': 'FOUND'}.get(r['status'], r['status'])
-    res = dict(status=st, time=r['time'])
-    if 'grid' in r:
-        res['grid'] = [''.join(r['grid'].get((x, y)) or '..' for x in range(win.W)) for y in range(win.H)]
-    return res
-
-
-def run_cpsat_np(path, timeout):
-    """CP-SAT at 1 worker with presolve, LP relaxation and probing off (faster on the hard ka cases)."""
+def _cpsat(path, timeout, **params):
+    """CP-SAT on model.py at 1 worker; params are CpSolver parameters (none: the defaults)."""
     from bmsolver import model
     from ortools.sat.python import cp_model
     win = from_json(json.load(open(path)))
@@ -66,15 +55,23 @@ def run_cpsat_np(path, timeout):
     sv = cp_model.CpSolver()
     sv.parameters.max_time_in_seconds = timeout
     sv.parameters.num_workers = 1
-    sv.parameters.cp_model_presolve = False
-    sv.parameters.linearization_level = 0
-    sv.parameters.cp_model_probing_level = 0
+    for k, v in params.items():
+        setattr(sv.parameters, k, v)
     st = sv.Solve(mod.m)
     res = dict(status={'OPTIMAL': 'FOUND', 'FEASIBLE': 'FOUND'}.get(sv.StatusName(st), sv.StatusName(st)), time=time.time() - t)
     if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
         g = mod.grid(sv)
         res['grid'] = [''.join(g.get((x, y)) or '..' for x in range(win.W)) for y in range(win.H)]
     return res
+
+
+def run_cpsat(path, timeout):
+    return _cpsat(path, timeout)
+
+
+def run_cpsat_np(path, timeout):
+    """Presolve, LP relaxation and probing off: faster on the hard ka cases."""
+    return _cpsat(path, timeout, cp_model_presolve=False, linearization_level=0, cp_model_probing_level=0)
 
 
 def run_kissat(path, timeout):
