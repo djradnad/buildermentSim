@@ -147,7 +147,7 @@ static inline bool setdom(int p, Mask m, bool& changed, const Pairs* why = nullp
 // ---- flow bounds (CDCL only): integer bounds fb[0][j] = hi, fb[1][j] = lo per flow variable j. Every change is an
 // event (id BEV0 + index into bevs) with a reason, undone through the trail (entries with a negative cell id).
 // Atom (aenc(j, side), b) in reasons and nogoods: "hi_j <= b" (side 0) or "lo_j >= b" (side 1). Flows are real,
-// so the negation of an atom is strict: bound atoms are never asserted, only used to detect conflicts.
+// so the negation of an atom is strict: bound atoms are not asserted, only used to detect conflicts (but see DS).
 struct BEv { int j, side; long long val, old; int lvl, rs, rl; };
 vector<BEv> bevs;
 vector<long long> fb[2];
@@ -155,7 +155,20 @@ vector<vector<int>> fhist[2];          // per variable: its hi / lo events (indi
 static const int BEV0 = MAXN * 17;
 static inline int aenc(int j, int side) { return -1 - 2 * j - side; }
 static pair<int, Mask> hi_item(int j);
+// --dstrict S (default 64, 0: off): the spec is scaled by S, so a real bound a is stored as aS, and aS-1 (hi) / aS+1 (lo) read "< a" / "> a".
+// The negation of a bound atom is then a bound again, so conflict analysis may stop at a bound UIP and assert it. Exact
+// while every row has fewer than S terms (lcg_build turns strictness off otherwise) and every fb write is through setb.
+long long DS = 64;
+static inline long long offgrid(long long v) { return DS && ((v % DS) + DS) % DS ? 1 : 0; }
+static inline long long dnorm(int side, long long v) {             // weaken to the nearest representable bound
+    if (!offgrid(v)) return v;
+    long long r = ((v % DS) + DS) % DS;
+    return side == 0 ? v - r + DS - 1 : v - r + 1;
+}
+static inline long long lo_rel(int j) { return fb[1][j] - offgrid(fb[1][j]); }   // the bounds without strictness
+static inline long long hi_rel(int j) { return fb[0][j] + offgrid(fb[0][j]); }
 static inline bool setb(int j, int side, long long v, const Pairs& why) {
+    v = dnorm(side, v);
     long long& cur = fb[side][j];
     if (side == 0 ? v >= cur : v <= cur) return true;
     long long other = fb[side ^ 1][j];
@@ -1440,6 +1453,7 @@ static bool lcg_build() {
             if (q >= 0) cell_keys[q].push_back(k);
         }
     }
+    for (auto& r : frows) if (DS && (long long)r.a.size() >= DS) { fprintf(stderr, "dstrict off: a row has %zu terms\n", r.a.size()); DS = 0; }
     lcg_all = true; lcg_qhead = 0; lcg_x.clear();
     return true;
 }
@@ -1532,8 +1546,10 @@ static bool lcg_prop(bool& changed) {
                 long long tl = a > 0 ? fb[1][j] : -fb[0][j], th = a > 0 ? fb[0][j] : -fb[1][j];
                 long long up = r.b - (sl - tl), dn = r.eq ? r.b - (sh - th) : tl;   // dn <= a f_j <= up
                 bool ok = true;
-                if (up < th) { reason(r, t, true, why); ok = a > 0 ? setb(j, 0, up, why) : setb(j, 1, -up, why); again = true; }
-                else if (dn > tl) { reason(r, t, false, why); ok = a > 0 ? setb(j, 1, dn, why) : setb(j, 0, -dn, why); again = true; }
+                size_t tz = trail.size();                                // setb may weaken the bound to nothing new
+                if (up < th) { reason(r, t, true, why); ok = a > 0 ? setb(j, 0, up, why) : setb(j, 1, -up, why); }
+                else if (dn > tl) { reason(r, t, false, why); ok = a > 0 ? setb(j, 1, dn, why) : setb(j, 0, -dn, why); }
+                if (trail.size() != tz) again = true;
                 if (!ok) return fail();
             }
             if (again) changed = true;
@@ -1553,7 +1569,7 @@ static bool lcg_lp() {
     if ((int)lcg_x.size() == NV) {                                      // warm: the last point still fits, nothing to prune
         const double tol = 1e-9 * D;
         bool ok = true;
-        for (int j = 0; j < NV && ok; j++) ok = lcg_x[j] >= fb[1][j] - tol && lcg_x[j] <= fb[0][j] + tol;
+        for (int j = 0; j < NV && ok; j++) ok = lcg_x[j] >= lo_rel(j) - tol && lcg_x[j] <= hi_rel(j) + tol;
         for (int i = 0; i < (int)frows.size() && ok; i++) {
             auto& r = frows[i];
             bool en = true;
@@ -1571,7 +1587,7 @@ static bool lcg_lp() {
     static vector<char> flip;
     col.assign(NV, -1); src.clear();
     int n = 0, m = 0;
-    for (int j = 0; j < NV; j++) if (fb[0][j] > fb[1][j]) col[j] = n++;
+    for (int j = 0; j < NV; j++) if (hi_rel(j) > lo_rel(j)) col[j] = n++;
     auto newrow = [&](long long b) -> LPRow& { if (m == (int)rows.size()) rows.emplace_back(); auto& L = rows[m++]; L.a.clear(); L.b = b; return L; };
     int ns = n;
     for (int i = 0; i < (int)frows.size(); i++) {
@@ -1580,13 +1596,13 @@ static bool lcg_lp() {
         for (auto& e : r.enf) if (dom[e.first] & ~e.second) en = false;
         if (!en) continue;
         LPRow& L = newrow(r.b);
-        for (auto& t : r.a) { L.b -= t.second * fb[1][t.first]; if (col[t.first] >= 0) L.a.push_back({col[t.first], t.second}); }
+        for (auto& t : r.a) { L.b -= t.second * lo_rel(t.first); if (col[t.first] >= 0) L.a.push_back({col[t.first], t.second}); }
         if (!r.eq) L.a.push_back({ns++, 1});
         if (L.a.empty()) { m--; continue; }                             // lcg_prop has checked it
         src.push_back(i);
     }
     for (int j = 0; j < NV; j++)
-        if (col[j] >= 0 && fb[0][j] < D) { LPRow& L = newrow(fb[0][j] - fb[1][j]); L.a = {{col[j], 1}, {ns++, 1}}; src.push_back(-1 - j); }
+        if (col[j] >= 0 && hi_rel(j) < D) { LPRow& L = newrow(hi_rel(j) - lo_rel(j)); L.a = {{col[j], 1}, {ns++, 1}}; src.push_back(-1 - j); }
     rows.resize(m);
     if (m == 0 || (long long)m * (ns + m) > 4000000) return true;
     flip.resize(m);
@@ -1600,7 +1616,7 @@ static bool lcg_lp() {
         lcg_x.assign(NV, 0.0);
         for (int j = 0; j < NV; j++) {
             auto& k = fkeys[j / NC];
-            lcg_x[j] = fb[1][j] + (col[j] >= 0 ? val[col[j]] : 0.0);
+            lcg_x[j] = lo_rel(j) + (col[j] >= 0 ? val[col[j]] : 0.0);
             ls[kofs[k.kind] * N + k.p * 4 + k.d + (j % NC) * 16 * N] = lcg_x[j];
         }
         return true;
@@ -1636,11 +1652,11 @@ static bool lcg_lp() {
             for (auto& t : r.a) c[t.first] += w * t.second;
             for (auto& e : r.enf) why.push_back({e.first, ALL & ~e.second});
         }
-        for (int j = 0; j < NV; j++) U += c[j] * (c[j] > 0 ? fb[0][j] : fb[1][j]);
+        for (int j = 0; j < NV; j++) U += c[j] * (c[j] > 0 ? hi_rel(j) : lo_rel(j));
         if (U >= B) continue;                                           // the box rows' share does not fit this form
         for (int j = 0; j < NV; j++) {
-            if (c[j] > 0 && fb[0][j] < D) why.push_back(hi_item(j));
-            if (c[j] < 0 && fb[1][j] > 0) why.push_back({aenc(j, 1), (Mask)fb[1][j]});
+            if (c[j] > 0 && hi_rel(j) < D) why.push_back(hi_item(j));
+            if (c[j] < 0 && lo_rel(j) > 0) why.push_back({aenc(j, 1), (Mask)lo_rel(j)});
         }
         lcglp_prunes++;
         CR_dec = false; CRp = why;
@@ -1973,7 +1989,7 @@ static bool ng_check(const vector<pair<int, Mask>>& ng, bool& changed) {
 }
 // every item but und holds (und = -1: all of them): conflict, or assert the negation of item und
 static bool ng_fire(const vector<pair<int, Mask>>& ng, int und, bool& changed) {
-    if (und >= 0 && ng[und].first < 0) return true;                    // bound atoms are never asserted (see aenc)
+    if (und >= 0 && ng[und].first < 0 && !DS) return true;            // bound atoms are asserted only with --dstrict
     static Pairs why;
     why.clear();
     if (R_ON) for (size_t i = 0; i < ng.size(); i++) if ((int)i != und) why.push_back(item_reason(ng[i]));
@@ -1982,6 +1998,13 @@ static bool ng_fire(const vector<pair<int, Mask>>& ng, int und, bool& changed) {
         return false;
     }
     auto& l = ng[und];
+    if (l.first < 0) {                                                  // NOT(hi_j <= b) is lo_j >= b+1, NOT(lo_j >= b) is hi_j <= b-1
+        int j = (-1 - l.first) >> 1, side = (-1 - l.first) & 1;
+        size_t tz = trail.size();
+        bool ok = side == 0 ? setb(j, 1, (long long)l.second + 1, why) : setb(j, 0, (long long)l.second - 1, why);
+        if (trail.size() != tz) changed = true;
+        return ok;
+    }
     return setdom(l.first, dom[l.first] & ~l.second, changed, R_ON ? &why : nullptr);
 }
 static void ng_attach(int i) {
@@ -2251,8 +2274,8 @@ static double vact[MAXN * 17], vbump = 1;
 vector<size_t> lvl_mark;
 static vector<char> seen_ev;
 static inline int ev_level(int ev) { return ev < BEV0 ? ev_lvl[ev] : bevs[ev - BEV0].lvl; }
-// 1-UIP over value removals and bound events. The asserting item is always a cell item (bound atoms are never
-// asserted, see aenc), so resolution goes on past a bound event at the current level.
+// 1-UIP over value removals and bound events. Bound atoms are not asserted (see aenc), so resolution goes on past a
+// bound event at the current level, except with --dstrict, where a bound UIP asserts its negation.
 static void analyze(vector<pair<int, Mask>>& items, int& bj) {
     if (seen_ev.size() < BEV0 + bevs.size()) seen_ev.resize(BEV0 + bevs.size() + 1024, 0);
     vector<int> marked, low;
@@ -2299,7 +2322,7 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
     for (int idx = (int)evtrail.size() - 1; idx >= 0 && !bad; idx--) {
         int ev = evtrail[idx];
         if (!seen_ev[ev] || ev_level(ev) != curlvl) continue;
-        if (ev >= BEV0) { counter--; expand(bevs[ev - BEV0].rs, bevs[ev - BEV0].rl); continue; }
+        if (ev >= BEV0 && !(DS && counter == 1)) { counter--; expand(bevs[ev - BEV0].rs, bevs[ev - BEV0].rl); continue; }
         if (counter == 1) { uip = ev; break; }
         if (ev_rl[ev] == -1) { uip_dec = true; break; }
         counter--;
@@ -2350,6 +2373,12 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
     vector<int> bcodes;
     if (bmark.size() < 2 * fb[0].size()) { bmark.assign(2 * fb[0].size(), 0); bval.resize(2 * fb[0].size()); }
     bstamp++;
+    auto atom = [&](const BEv& e, long long b) {                        // atoms on one code: the conjunction is the stronger
+        int code = aenc(e.j, e.side), a = -1 - code;
+        if (bmark[a] != bstamp) { bmark[a] = bstamp; bval[a] = b; bcodes.push_back(code); }
+        else bval[a] = e.side == 0 ? min(bval[a], b) : max(bval[a], b);
+        return code;
+    };
     for (int ev : low) {
         bj = max(bj, ev_level(ev));
         if (ev < BEV0) { int q = ev / 17; touch(q); M[q] &= ~BIT(ev % 17); continue; }
@@ -2359,18 +2388,15 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
             touch(pr.first); M[pr.first] &= ~pr.second;                 // clause names the item, not NC atoms
             continue;
         }
-        int code = aenc(e.j, e.side);
-        long long b = need[ev - BEV0];
-        int a = -1 - code;
-        if (bmark[a] != bstamp) { bmark[a] = bstamp; bval[a] = b; bcodes.push_back(code); }
-        else bval[a] = e.side == 0 ? min(bval[a], b) : max(bval[a], b);
+        atom(e, need[ev - BEV0]);
     }
-    if (uip >= 0) { int q = uip / 17; touch(q); M[q] &= ~BIT(uip % 17); }
-    else { int q = decs[curlvl - 1].first; touch(q); M[q] &= decs[curlvl - 1].second; }
+    int uq;                                                             // the asserting item: a cell, or (--dstrict) an atom
+    if (uip >= BEV0) uq = atom(bevs[uip - BEV0], need[uip - BEV0]);
+    else if (uip >= 0) { uq = uip / 17; touch(uq); M[uq] &= ~BIT(uip % 17); }
+    else { uq = decs[curlvl - 1].first; touch(uq); M[uq] &= decs[curlvl - 1].second; }
     for (int q : cells) items.push_back({q, M[q]});
     for (int code : bcodes) items.push_back({code, (Mask)bval[-1 - code]});
     // backjump to the level where the nogood becomes unit: a bound atom may hold earlier than its event
-    int uq = uip >= 0 ? uip / 17 : decs[curlvl - 1].first;
     bj = 0;
     for (auto& it : items) if (it.first != uq) bj = max(bj, hold_level(it));
 }
@@ -2510,7 +2536,7 @@ static Port read_port(const JV& a) {
     pt.kind = a[3].str == "in" ? 1 : 2;
     memset(pt.vec, 0, sizeof pt.vec);
     pt.live = false;
-    for (size_t c = 0; c < a[4].size(); c++) { pt.vec[c] = a[4][c].i(); if (pt.vec[c] > 0) pt.live = true; }
+    for (size_t c = 0; c < a[4].size(); c++) { pt.vec[c] = a[4][c].i() * (DS ? DS : 1); if (pt.vec[c] > 0) pt.live = true; }
     return pt;
 }
 
@@ -2556,6 +2582,7 @@ int main(int argc, char** argv) {
         if (a == "--timeout" && i + 1 < argc) timeout = atof(argv[++i]);
         else if (a == "--seed" && i + 1 < argc) { rng.seed(atoi(argv[++i])); rnd_on = true; }
         else if (a == "--nolp") use_lp = false;
+        else if (a == "--dstrict" && i + 1 < argc) DS = max(0LL, atoll(argv[++i]));
         else if (a == "--nosat") use_sat = false;
         else if (a == "--nobounds") use_bounds = false;
         else if (a == "--lpsplit") lp_split = true;
@@ -2589,7 +2616,7 @@ int main(int argc, char** argv) {
     JParser jp(txt);
     JV spec = jp.parse();
     W = spec["W"].i(); H = spec["H"].i(); N = W * H; NT = N;
-    D = spec["D"].i(); NC = spec.has("ncom") ? spec["ncom"].i() : 1;
+    D = spec["D"].i() * (DS ? DS : 1); NC = spec.has("ncom") ? spec["ncom"].i() : 1;
     if (N > MAXN || NC > MAXC) { fprintf(stderr, "too large\n"); return 2; }
     if (spec.has("ports")) for (auto& a : spec["ports"].arr) fixedPorts.push_back(read_port(a));
     if (spec.has("fixed")) for (auto& a : spec["fixed"].arr) fixedTiles.push_back({(int)(a[1].i() * W + a[0].i()), code_mask(a[2])});
