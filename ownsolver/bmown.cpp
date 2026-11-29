@@ -93,7 +93,7 @@ chrono::steady_clock::time_point t0;
 double timeout = 60;
 bool use_lp = true, use_sat = true, use_bounds = true, lp_split = false;
 int lp_every = 1, cdcl_lpevery = 5;
-int lp_gap = 1, lp_tick = 0, lp_gapmax = 12;   // adaptive LP interval; lp_every, cdcl_lpevery and hybrid_lpevery apply only with --lpadapt 0
+int lp_gap = 1, lp_tick = 0, lp_gapmax = 12;   // adaptive LP interval; lp_every and cdcl_lpevery apply only with --lpadapt 0
 static size_t path_depth();
 struct Lit;
 extern vector<vector<pair<int, Mask>>> nogoods;
@@ -1940,11 +1940,9 @@ static void record_nogoods() {
         nogoods.push_back(ng);
     }
 }
-double phase_end = 0;                  // the hybrid DFS phase also stops at this time (seconds since t0; 0: none)
 static void note_fail() {
     fails++;
-    if (use_restarts && !restart_now && (fails - fails_at_restart > restart_limit ||
-        (phase_end > 0 && chrono::duration<double>(chrono::steady_clock::now() - t0).count() > phase_end))) {
+    if (use_restarts && !restart_now && fails - fails_at_restart > restart_limit) {
         restart_now = true;
         record_nogoods();
     }
@@ -2258,10 +2256,7 @@ static int dfs() {
 // Decisions x_p = v; every removal carries a reason (see setdom); on a conflict, 1-UIP analysis over removal events
 // gives a nogood that is asserting after a backjump. Reasons are exact for the local rules (supports, unit rules,
 // nogoods, reach cuts) and DEC (= all decisions up to that level) for the rest, which is always valid.
-bool use_cdcl = true;              // default: hybrid (DFS for 2000 fails or 1 s, then CDCL); --dfs = plain DFS, --cdcl = pure CDCL
-long long hybrid_fails = 2000;          // the DFS phase ends after this many fails
-double hybrid_time = 1.0;              // ... or this many seconds per combo, whichever comes first
-int hybrid_lpevery = 5;                // the LP every k levels in the DFS phase (per node it dominates on large grids)
+bool use_cdcl = true;              // default: CDCL; --dfs = plain DFS
 long long cdcl_db = 4000;
 bool gexplain = false;   // --gexpl: widened reasons for global failures (fewer conflicts, slower overall)
 size_t perm_nogoods = 0;
@@ -2590,12 +2585,9 @@ int main(int argc, char** argv) {
         else if (a == "--restarts") { use_restarts = true; rnd_on = true; }
         else if (a == "--learn") use_learn = true;
         else if (a == "--clpevery" && i + 1 < argc) cdcl_lpevery = atoi(argv[++i]);
-        else if (a == "--cdcl") { use_cdcl = true; hybrid_fails = 0; }
+        else if (a == "--cdcl") use_cdcl = true;
         else if (a == "--dfs") use_cdcl = false;
-        else if (a == "--hybrid" && i + 1 < argc) { use_cdcl = true; hybrid_fails = atoll(argv[++i]); }
         else if (a == "--probelp") probe_lp = true;
-        else if (a == "--htime" && i + 1 < argc) hybrid_time = atof(argv[++i]);
-        else if (a == "--hlpevery" && i + 1 < argc) hybrid_lpevery = atoi(argv[++i]);
         else if (a == "--gexpl") gexplain = true;
         else if (a == "--nolcg") use_lcg = false;
         else if (a == "--nolean") lcg_lean = false;
@@ -2638,20 +2630,7 @@ int main(int argc, char** argv) {
             have_root = false; probed_root = false;
             int r = 0;
             long long k = 0;
-            bool cd = use_cdcl;
-            if (cd && hybrid_fails > 0) {      // short plain DFS first (cheap finds), then CDCL on the same combo
-                bool ur = use_restarts; use_restarts = true;
-                restart_now = false; path.clear();
-                restart_limit = hybrid_fails; fails_at_restart = fails;
-                phase_end = chrono::duration<double>(chrono::steady_clock::now() - t0).count() + hybrid_time;
-                int le = lp_every; lp_every = hybrid_lpevery;
-                r = dfs();
-                use_restarts = ur; phase_end = 0; lp_every = le;
-                if (r == 1 || timed_out) cd = false;   // r==0: exhaustive; r==2: budget hit, nld nogoods recorded
-                else if (r == 0) cd = false;
-            }
-            if (cd) { r = cdcl_solve(); lcg_on = false; }
-            else if (use_cdcl) { /* decided by the DFS phase */ }
+            if (use_cdcl) { r = cdcl_solve(); lcg_on = false; }
             while (!use_cdcl) {
                 restart_now = false; path.clear();
                 restart_limit = base_fails * luby(k++);
