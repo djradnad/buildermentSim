@@ -8,7 +8,7 @@ rows = [json.loads(l) for l in open(path)]
 by = {}
 for r in rows:
     by.setdefault(r['name'] or r['spec'], {})[r['solver']] = r
-solvers = ['own', 'cpsat', 'kissat']
+solvers = [s for s in ['own', 'cpsat', 'cpsat_np', 'kissat'] if any(s in d for d in by.values())]
 stat = {s: dict(found=0, inf=0, unk=0, bad=0, err=0, wins=0, par2=0.0, conflict=0) for s in solvers}
 conflicts = []
 for name, d in by.items():
@@ -32,7 +32,7 @@ for s in solvers:
                                                           st['wins'], st['par2']))
 print('status conflicts between solvers:', conflicts or 'none')
 if '--table' in sys.argv:
-    print('\n| case | own | cpsat | kissat |\n|---|---|---|---|')
+    print('\n| case | %s |\n|---|%s' % (' | '.join(solvers), '---|' * len(solvers)))
     for name, d in by.items():
         print('| %s | %s |' % (name, ' | '.join('%s %.1f' % (d[s]['status'], d[s]['time']) if s in d else '-'
                                               for s in solvers)))

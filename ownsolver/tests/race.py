@@ -1,6 +1,6 @@
 """Race: own solver vs CP-SAT (1 worker) vs kissat (CNF of the same model via bmsolver/cnf.py) on spec files.
 
-Usage: python3 race.py [--timeout S] [--jobs 2] [--solvers own,cpsat,kissat] [--out race.jsonl] SPEC.json ...
+Usage: python3 race.py [--timeout S] [--jobs 2] [--solvers own,cpsat,cpsat_np,kissat] [--out race.jsonl] SPEC.json ...
 Each (spec, solver) run is a separate process using 1 core; at most --jobs at a time. Every FOUND grid from any
 solver is re-checked exactly (common.exact_check, the check.py flow engine with exact fractions; check.py itself
 too for equal-share balancers). Results go to --out (jsonl) and a table is printed (markdown).
@@ -56,6 +56,27 @@ def run_cpsat(path, timeout):
     return res
 
 
+def run_cpsat_np(path, timeout):
+    """CP-SAT at 1 worker with presolve, LP relaxation and probing off (faster on the hard ka cases)."""
+    from bmsolver import model
+    from ortools.sat.python import cp_model
+    win = from_json(json.load(open(path)))
+    t = time.time()
+    mod = model.Model(win)
+    sv = cp_model.CpSolver()
+    sv.parameters.max_time_in_seconds = timeout
+    sv.parameters.num_workers = 1
+    sv.parameters.cp_model_presolve = False
+    sv.parameters.linearization_level = 0
+    sv.parameters.cp_model_probing_level = 0
+    st = sv.Solve(mod.m)
+    res = dict(status={'OPTIMAL': 'FOUND', 'FEASIBLE': 'FOUND'}.get(sv.StatusName(st), sv.StatusName(st)), time=time.time() - t)
+    if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        g = mod.grid(sv)
+        res['grid'] = [''.join(g.get((x, y)) or '..' for x in range(win.W)) for y in range(win.H)]
+    return res
+
+
 def run_kissat(path, timeout):
     from bmsolver import model, cnf
     win = from_json(json.load(open(path)))
@@ -71,7 +92,7 @@ def run_kissat(path, timeout):
 
 def one(solver, path, timeout):
     """Run in a child process: print one JSON line."""
-    fn = dict(own=run_own, cpsat=run_cpsat, kissat=run_kissat)[solver]
+    fn = dict(own=run_own, cpsat=run_cpsat, cpsat_np=run_cpsat_np, kissat=run_kissat)[solver]
     try:
         res = fn(path, timeout)
     except Exception as e:
