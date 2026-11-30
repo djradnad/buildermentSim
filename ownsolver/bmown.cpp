@@ -2063,7 +2063,7 @@ static inline pair<int, Mask> item_reason(const pair<int, Mask>& it) { return it
 // dom[p] (while it is there the item cannot hold), or, if there is none, under the outside value removed last (any
 // backtrack that reopens the item restores that value first); a bound item under its variable. So a nogood is looked
 // at only when its watched value is removed or its watched bound tightens. Keys: p * 17 + v, or NT * 17 + 2j + side.
-struct NWatch { int i; pair<int, Mask> it; };
+struct NWatch { int i; pair<int, Mask> it, blk; };    // blk: another item of the nogood; if it is false, skip
 vector<vector<NWatch>> ng_watch;
 size_t ng_watched = 0;
 static inline int item_key(const pair<int, Mask>& it) { return it.first >= 0 ? it.first : NT + ((-1 - it.first) >> 1); }
@@ -2125,8 +2125,8 @@ static void ng_attach(int i) {
         int best = w;
         for (int k = w + 1; k < (int)ng.size(); k++) if (rank(ng[k]) > rank(ng[best])) best = k;
         swap(ng[w], ng[best]);
-        ng_watch[wkey(ng[w])].push_back({i, ng[w]});
     }
+    for (int w = 0; w < 2 && w < (int)ng.size(); w++) ng_watch[wkey(ng[w])].push_back({i, ng[w], ng[ng.size() > 1 ? 1 - w : 0]});
 }
 // erase the nogoods marked in drop and keep the other watches as they are (re-attaching mid-search could break the
 // watch invariant); ng_lbd follows the same remap
@@ -2144,13 +2144,16 @@ static void ng_erase(const vector<char>& drop) {
     nogoods.resize(w); ng_lbd.resize(w);
     for (auto& wl : ng_watch) {
         size_t k = 0;
-        for (auto& e : wl) if (to[e.i] >= 0) wl[k++] = {to[e.i], e.it};
+        for (auto& e : wl) if (to[e.i] >= 0) wl[k++] = {to[e.i], e.it, e.blk};
         wl.resize(k);
     }
     ng_watched = watched;
 }
 // the watches under key: an entry whose item does not hold moves to its new key; a watched item that holds looks for
-// a replacement, else the nogood is unit or conflicting
+// a replacement, else the nogood is unit or conflicting. Blocker skip (as in MiniSat): if the entry's blocker item is
+// false, the nogood is satisfied and the entry stays where it is. The wake runs in the propagate round of the level
+// that removed the key value, so the blocker went false at that level or earlier, and any undo that makes it open
+// again also restores the key value (whole levels; probing undoes only what its own probe did).
 static bool ng_wake(int key, bool& changed) {
     auto& wl = ng_watch[key];
     for (size_t x = 0; x < wl.size();) {
@@ -2159,6 +2162,7 @@ static bool ng_wake(int key, bool& changed) {
             if (nk != key) { ng_watch[nk].push_back(wl[x]); wl[x] = wl.back(); wl.pop_back(); } else x++;
             continue;
         }
+        if (item_state(wl[x].blk) == 0) { x++; continue; }             // blocker false: satisfied (see above)
         int i = wl[x].i;
         auto& ng = nogoods[i];
         int w = ng[0] == wl[x].it ? 0 : (ng.size() > 1 && ng[1] == wl[x].it) ? 1 : -1;   // items never change
@@ -2167,11 +2171,12 @@ static bool ng_wake(int key, bool& changed) {
         int k = 2;
         while (k < (int)ng.size() && item_state(ng[k]) == 1) k++;
         if (k < (int)ng.size()) swap(ng[w], ng[k]);                     // move the watch to an item that does not hold
-        int nk = wkey(ng[w]);
-        if (nk != key) { ng_watch[nk].push_back({i, ng[w]}); wl[x] = wl.back(); wl.pop_back(); }
-        else wl[x++].it = ng[w];
+        int nk = wkey(ng[w]), o = ng.size() > 1 ? 1 - w : -1;
+        NWatch e{i, ng[w], ng[o < 0 ? 0 : o]};
+        if (nk != key) { ng_watch[nk].push_back(e); wl[x] = wl.back(); wl.pop_back(); }
+        else wl[x++] = e;
         if (k < (int)ng.size()) continue;
-        int o = ng.size() > 1 ? 1 - w : -1, so = o < 0 ? 1 : item_state(ng[o]);   // items 2.. hold: the other watch decides
+        int so = o < 0 ? 1 : item_state(ng[o]);                         // items 2.. hold: the other watch decides
         if (so != 0 && !ng_fire(ng, so == 2 ? o : -1, changed)) return false;
     }
     return true;
