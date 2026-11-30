@@ -1429,8 +1429,10 @@ static bool lit_prop(int k, bool& changed) {
     return true;
 }
 // build on the current (root) domains; false if a row is already infeasible
+bool lcg_cuts = true;
 static bool lcg_build() {
     fkeys.clear(); frows.clear();
+    vector<pair<int, int>> rc;                                         // per row: (cell, commodity) of a balance row, or (-1, -1)
     static int lk[MAXN][4], ek[MAXN][4], xk[MAXN][4], uk[MAXN][4];
     for (int p = 0; p < N; p++) for (int d = 0; d < 4; d++) lk[p][d] = ek[p][d] = xk[p][d] = uk[p][d] = -1;
     for (int p = 0; p < N; p++)
@@ -1464,11 +1466,11 @@ static bool lcg_build() {
                 FRow u{{}, 0, true, {}};
                 if (q >= 0) add(u, uk[q][d], c, 1);
                 add(u, ek[p][d], c, 1); add(u, uk[p][d], c, -1); add(u, xk[p][d], c, -1);
-                if (!u.a.empty()) frows.push_back(u);
+                if (!u.a.empty()) { frows.push_back(u); rc.push_back({p, c}); }
                 if (uk[p][d] >= 0 && (dom[p] & BIT(VAL(KO, d)))) {    // an exit takes the whole channel (first exit)
                     FRow x{{}, 0, false, {{p, BIT(VAL(KO, d))}}};
                     add(x, uk[p][d], c, 1);
-                    frows.push_back(x);
+                    frows.push_back(x); rc.push_back({-1, -1});
                 }
             }
     for (int p = 0; p < N; p++) {
@@ -1482,11 +1484,11 @@ static bool lcg_build() {
                 add(r, xk[p][d], c, 1); add(cap, xk[p][d], c, 1);
                 add(r, lk[p][d], c, -1); add(r, ek[p][d], c, -1);
             }
-            if (r.a.empty()) { if (r.b) return false; } else frows.push_back(r);
+            if (r.a.empty()) { if (r.b) return false; } else { frows.push_back(r); rc.push_back({p, c}); }
             cap.b -= port(p, 1, c);
         }
         if (cap.b < 0) return false;
-        if (!cap.a.empty()) frows.push_back(cap);
+        if (!cap.a.empty()) { frows.push_back(cap); rc.push_back({-1, -1}); }
         for (int o = 0; o < 4; o++) {                                  // splitter S o at p: an output that is certainly
             Mask so = BIT(VAL(KS, o));                                 // used carries the share; any other carries the
             if (!(dom[p] & so)) continue;                              // share or nothing
@@ -1501,11 +1503,30 @@ static bool lcg_build() {
                         FRow r{{}, 0, false, {{p, so}}};
                         if (v1) add(r, lk[p][d1], c, 1); else r.b -= portVec[p][d1][c];
                         if (v2) { add(r, lk[p][d2], c, -1); r.enf.push_back({nb(p, d2), ACC[d2]}); } else r.b += portVec[p][d2][c];
-                        frows.push_back(r);
+                        frows.push_back(r); rc.push_back({-1, -1});
                     }
                 }
         }
     }
+    // cuts: per grid line and commodity, the sum of the balance rows (cell and channel) on one side. Inner links cancel,
+    // so the row reads: flow back across the line - flow forward = the ports' net on that side. Interval propagation
+    // cannot add rows up, and these sums are what most leaf refutations of the LP combined.
+    size_t nb0 = frows.size();
+    vector<long long> acc(NV, 0);
+    for (int axis = 0; lcg_cuts && axis < 2; axis++)
+        for (int x = 0; x < (axis ? H : W) - 1; x++)
+            for (int c = 0; c < NC; c++) {
+                FRow r{{}, 0, true, {}};
+                vector<int> touched;
+                for (size_t i = 0; i < nb0; i++) {
+                    if (rc[i].first < 0 || rc[i].second != c || (axis ? rc[i].first / W : rc[i].first % W) > x) continue;
+                    for (auto& t : frows[i].a) { if (!acc[t.first]) touched.push_back(t.first); acc[t.first] += t.second; }
+                    r.b += frows[i].b;
+                }
+                bool unit = true;
+                for (int j : touched) { if (acc[j]) { unit &= llabs(acc[j]) == 1; r.a.push_back({j, (int)acc[j]}); } acc[j] = 0; }
+                if (unit && !r.a.empty()) frows.push_back(r);
+            }
     var_rows.assign(NV, {}); cell_keys.assign(N, {}); cell_rows.assign(N, {});
     for (int i = 0; i < (int)frows.size(); i++) {
         for (auto& t : frows[i].a) var_rows[t.first].push_back(i);
@@ -2655,6 +2676,7 @@ int main(int argc, char** argv) {
         if (a == "--timeout" && i + 1 < argc) timeout = atof(argv[++i]);
         else if (a == "--seed" && i + 1 < argc) { rng.seed(atoi(argv[++i])); rnd_on = true; }
         else if (a == "--nolp") use_lp = false;
+        else if (a == "--nocuts") lcg_cuts = false;
         else if (a == "--lpshare" && i + 1 < argc) lp_share = atof(argv[++i]);   // >= 1: no budget
         else if (a == "--lpk" && i + 1 < argc) lp_k = atof(argv[++i]);
         else if (a == "--dstrict" && i + 1 < argc) DS = max(0LL, atoll(argv[++i]));
