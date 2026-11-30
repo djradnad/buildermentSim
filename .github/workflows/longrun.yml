@@ -1,0 +1,39 @@
+name: longrun
+on:
+  push:
+    branches: [claude/project-thread-p5bd66]
+    paths: [tools/longrun/jobs.json]
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.j.outputs.jobs }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: j
+        run: echo "jobs=$(jq -c . tools/longrun/jobs.json)" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.job.solver == 'cpsat'
+        run: pip install ortools==9.15.6755
+      - if: matrix.job.solver == 'own'
+        run: make -C ownsolver && ownsolver/bmown ${{ matrix.job.spec }} --timeout ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'cpsat'
+        run: python tools/longrun/cpsat.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} > out.txt 2>&1 || true
+      - run: tail -5 out.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.job.name }}
+          path: out.txt

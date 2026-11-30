@@ -1,0 +1,4 @@
+[
+ {"name": "own_b33_14x3", "solver": "own", "spec": "tools/longrun/specs/b33_14x3.json", "timeout": 20500},
+ {"name": "cpsat_np_b33_15x3_D12units", "solver": "cpsat", "spec": "tools/longrun/specs/b33_15x3.json", "timeout": 20500}
+]
