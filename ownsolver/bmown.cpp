@@ -173,6 +173,7 @@ static inline long long dnorm(int side, long long v) {             // weaken to 
 }
 static inline long long lo_rel(int j) { return fb[1][j] - offgrid(fb[1][j]); }   // the bounds without strictness
 static inline long long hi_rel(int j) { return fb[0][j] + offgrid(fb[0][j]); }
+static inline bool tightens(int j, int side, long long v) { v = dnorm(side, v); return side == 0 ? v < fb[0][j] : v > fb[1][j]; }
 static inline bool setb(int j, int side, long long v, const Pairs& why) {
     v = dnorm(side, v);
     long long& cur = fb[side][j];
@@ -184,7 +185,7 @@ static inline bool setb(int j, int side, long long v, const Pairs& why) {
     }
     trail_ev.push_back(evtrail.size());
     trail_pool.push_back(rpool.size());
-    trail.push_back({-1 - j, 0});
+    trail.push_back({-1 - j, (Mask)side});                        // a bound entry: -1 - j and its side
     fhist[side][j].push_back(bevs.size());
     evtrail.push_back(BEV0 + bevs.size());
     bevs.push_back({j, side, v, cur, curlvl, (int)rpool.size(), (int)why.size()});
@@ -1333,7 +1334,10 @@ static pair<int, Mask> hi_item(int j) {
     }
     return {aenc(j, 0), (Mask)fb[0][j]};
 }
-vector<vector<int>> var_rows, cell_keys;              // rows of a variable, keys of a cell
+vector<vector<pair<int, int>>> var_rows;              // (row, sides): rows of a variable and the bound sides (bit 0: hi, bit 1:
+                                                      // lo) whose changes can tighten the row: on sum a f <= b, only the end
+                                                      // that raises the minimum of a f
+vector<vector<int>> cell_keys;                        // keys of a cell
 vector<vector<pair<int, Mask>>> cell_rows;            // (row, mask): rows a cell enforces when its domain is within mask
 bool lcg_all = true;                                   // next lcg_prop visits every row and key
 static vector<double> lcg_x;                           // lcg_lp's last point (per variable)
@@ -1533,7 +1537,7 @@ static bool lcg_build() {
             }
     var_rows.assign(NV, {}); cell_keys.assign(N, {}); cell_rows.assign(N, {});
     for (int i = 0; i < (int)frows.size(); i++) {
-        for (auto& t : frows[i].a) var_rows[t.first].push_back(i);
+        for (auto& t : frows[i].a) var_rows[t.first].push_back({i, frows[i].eq ? 3 : t.second > 0 ? 2 : 1});
         for (auto& e : frows[i].enf) cell_rows[e.first].push_back({i, e.second});
     }
     for (int k = 0; k < K; k++) {                                      // cells a key's existence or back-filter reads
@@ -1583,7 +1587,11 @@ static bool lcg_prop(bool& changed) {
             int e = trail[lcg_qhead].first;
             if (e >= N) pushk(lit_key[e - N]);
             else if (e >= 0) { for (int k : cell_keys[e]) pushk(k); for (auto& rm : cell_rows[e]) if (!(dom[e] & ~rm.second)) pushe(rm.first); }
-            else { int j = -1 - e; for (int r : var_rows[j]) pushe(r); pushk(j / NC); }
+            else {
+                int j = -1 - e, side = trail[lcg_qhead].second;
+                for (auto& rs : var_rows[j]) if (rs.second >> side & 1) pushe(rs.first);
+                pushk(j / NC);
+            }
         }
         if (!kq.empty()) {
             int k = kq.back(); kq.pop_back(); kin[k] = 0;
@@ -1643,8 +1651,8 @@ static bool lcg_prop(bool& changed) {
                 long long up = r.b - (sl - tl), dn = r.eq ? r.b - (sh - th) : tl;   // dn <= a f_j <= up
                 bool ok = true;
                 size_t tz = trail.size();                                // setb may weaken the bound to nothing new
-                if (up < th) { reason(r, t, true, why); ok = a > 0 ? setb(j, 0, up, why) : setb(j, 1, -up, why); }
-                else if (dn > tl) { reason(r, t, false, why); ok = a > 0 ? setb(j, 1, dn, why) : setb(j, 0, -dn, why); }
+                if (up < th) { int sd = a > 0 ? 0 : 1; long long v = a > 0 ? up : -up; if (tightens(j, sd, v)) { reason(r, t, true, why); ok = setb(j, sd, v, why); } }
+                else if (dn > tl) { int sd = a > 0 ? 1 : 0; long long v = a > 0 ? dn : -dn; if (tightens(j, sd, v)) { reason(r, t, false, why); ok = setb(j, sd, v, why); } }
                 if (trail.size() != tz) again = true;
                 if (!ok) return fail();
             }
@@ -2197,9 +2205,8 @@ static bool nogood_prop(bool& changed) {
     while (ng_qhead < trail.size()) {
         size_t ti = ng_qhead++;
         int e = trail[ti].first;
-        if (e < 0) {                                                    // a bound entry holds -1 - j; its event, the side
-            const BEv& b = bevs[evtrail[trail_ev[ti]] - BEV0];
-            if (!ng_wake(NT * 17 + 2 * b.j + b.side, changed)) return false;
+        if (e < 0) {                                                    // a bound entry holds -1 - j and its side
+            if (!ng_wake(NT * 17 + 2 * (-1 - e) + trail[ti].second, changed)) return false;
             continue;
         }
         for (Mask r = trail[ti].second & ~dom[e]; r; r &= r - 1) {       // the values this entry removed
