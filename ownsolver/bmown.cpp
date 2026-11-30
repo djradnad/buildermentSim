@@ -113,6 +113,7 @@ typedef vector<pair<int, Mask>> Pairs;
 bool R_ON = false;
 int curlvl = 0;
 static int ev_lvl[MAXN * 17], ev_rs[MAXN * 17], ev_rl[MAXN * 17];   // rl: -1 decision, -2 DEC, >= 0 pairs in pool
+static int ev_pos[MAXN * 17];          // trail entry that last removed value v of p (-1: removed for good before the trail)
 vector<pair<int, Mask>> rpool;
 vector<int> evtrail;
 vector<int> trail_ev, trail_pool;
@@ -132,6 +133,7 @@ static inline bool setdom(int p, Mask m, bool& changed, const Pairs* why = nullp
     trail_ev.push_back(evtrail.size());
     trail_pool.push_back(rpool.size());
     trail.push_back({p, dom[p]});
+    for (Mask r = dom[p] & ~m; r; r &= r - 1) ev_pos[p * 17 + __builtin_ctz(r)] = trail.size() - 1;
     if (R_ON) {
         int rs = rpool.size(), rl;
         if (deciding) rl = -1;
@@ -1453,6 +1455,7 @@ static bool lcg_build() {
     for (int k = 0; k < K; k++)
         if ((fkeys[k].kind == 0 || fkeys[k].kind == 3) && NT < MAXN) { key_lit[k] = NT; lit_key.push_back(k); dom[NT++] = BIT(0) | BIT(1); }
     memset(ev_lvl + N * 17, 0, sizeof(int) * (NT - N) * 17);
+    memset(ev_pos + N * 17, -1, sizeof(int) * (NT - N) * 17);
     for (int s = 0; s < 2; s++) { fb[s].assign(NV, s == 0 ? D : 0); fhist[s].assign(NV, {}); }
     ng_rewatch = true;
     bevs.clear();
@@ -2055,13 +2058,25 @@ static inline int item_state(const pair<int, Mask>& it) {
 }
 // As a reason: a holding cell item says "the values outside M were removed"; a bound item is its own reason.
 static inline pair<int, Mask> item_reason(const pair<int, Mask>& it) { return it.first >= 0 ? make_pair(it.first, ALL & ~it.second) : it; }
-// Two watched items per nogood, on items that do not hold (or, failing that, hold since the latest level); a nogood
-// is looked at only when the cell or bound variable of a watched item changes. Watch keys: cell p, or NT + j. A watch
-// entry keeps a copy of its item, so a change that leaves the item open never touches the nogood.
+// Two watched items per nogood, on items that do not hold (or, failing that, hold since the latest level). A watch
+// entry keeps a copy of its item and sits under one value: a cell item (p, M) under a value outside M that is still in
+// dom[p] (while it is there the item cannot hold), or, if there is none, under the outside value removed last (any
+// backtrack that reopens the item restores that value first); a bound item under its variable. So a nogood is looked
+// at only when its watched value is removed or its watched bound tightens. Keys: p * 17 + v, or NT * 17 + 2j + side.
 struct NWatch { int i; pair<int, Mask> it; };
 vector<vector<NWatch>> ng_watch;
 size_t ng_watched = 0;
 static inline int item_key(const pair<int, Mask>& it) { return it.first >= 0 ? it.first : NT + ((-1 - it.first) >> 1); }
+static int wkey(const pair<int, Mask>& it) {
+    if (it.first < 0) return NT * 17 + (-1 - it.first);
+    int p = it.first, best = 0, bp = -2;
+    if (Mask r = dom[p] & ~it.second) return p * 17 + __builtin_ctz(r);
+    for (Mask r = ALL & ~it.second; r; r &= r - 1) {
+        int v = __builtin_ctz(r);
+        if (ev_pos[p * 17 + v] > bp) { bp = ev_pos[p * 17 + v]; best = v; }
+    }
+    return p * 17 + best;
+}
 static int hold_level(const pair<int, Mask>& it) {
     if (it.first >= 0) {
         int l = 0;
@@ -2110,7 +2125,7 @@ static void ng_attach(int i) {
         int best = w;
         for (int k = w + 1; k < (int)ng.size(); k++) if (rank(ng[k]) > rank(ng[best])) best = k;
         swap(ng[w], ng[best]);
-        ng_watch[item_key(ng[w])].push_back({i, ng[w]});
+        ng_watch[wkey(ng[w])].push_back({i, ng[w]});
     }
 }
 // erase the nogoods marked in drop and keep the other watches as they are (re-attaching mid-search could break the
@@ -2134,38 +2149,54 @@ static void ng_erase(const vector<char>& drop) {
     }
     ng_watched = watched;
 }
+// the watches under key: an entry whose item does not hold moves to its new key; a watched item that holds looks for
+// a replacement, else the nogood is unit or conflicting
+static bool ng_wake(int key, bool& changed) {
+    auto& wl = ng_watch[key];
+    for (size_t x = 0; x < wl.size();) {
+        if (item_state(wl[x].it) != 1) {                               // open or false: keep it under a live key
+            int nk = wkey(wl[x].it);
+            if (nk != key) { ng_watch[nk].push_back(wl[x]); wl[x] = wl.back(); wl.pop_back(); } else x++;
+            continue;
+        }
+        int i = wl[x].i, ik = item_key(wl[x].it);
+        auto& ng = nogoods[i];
+        int w = item_key(ng[0]) == ik ? 0 : (ng.size() > 1 && item_key(ng[1]) == ik) ? 1 : -1;
+        if (w < 0) { wl[x] = wl.back(); wl.pop_back(); continue; }   // stale
+        if (item_state(ng[w]) != 1) { x++; continue; }
+        int k = 2;
+        while (k < (int)ng.size() && item_state(ng[k]) == 1) k++;
+        if (k < (int)ng.size()) swap(ng[w], ng[k]);                     // move the watch to an item that does not hold
+        int nk = wkey(ng[w]);
+        if (nk != key) { ng_watch[nk].push_back({i, ng[w]}); wl[x] = wl.back(); wl.pop_back(); }
+        else wl[x++].it = ng[w];
+        if (k < (int)ng.size()) continue;
+        int o = ng.size() > 1 ? 1 - w : -1, so = o < 0 ? 1 : item_state(ng[o]);   // items 2.. hold: the other watch decides
+        if (so != 0 && !ng_fire(ng, so == 2 ? o : -1, changed)) return false;
+    }
+    return true;
+}
 static bool nogood_prop(bool& changed) {
     if (ng_rewatch || ng_watched > nogoods.size()) {
-        ng_watch.assign(NT + fb[0].size(), {});
+        ng_watch.assign(NT * 17 + 2 * fb[0].size(), {});
         ng_watched = 0; ng_rewatch = false;
     }
-    if ((int)ng_watch.size() < NT + (int)fb[0].size()) ng_watch.resize(NT + fb[0].size());
+    if (ng_watch.size() < NT * 17 + 2 * fb[0].size()) ng_watch.resize(NT * 17 + 2 * fb[0].size());
     for (; ng_watched < nogoods.size(); ng_watched++) {
         ng_attach(ng_watched);
         if (!ng_check(nogoods[ng_watched], changed)) return false;
     }
     while (ng_qhead < trail.size()) {
-        int e = trail[ng_qhead++].first, key = e >= 0 ? e : NT + (-1 - e);      // a bound entry holds -1 - j
-        auto& wl = ng_watch[key];
-        prop_work += wl.size();
-        for (size_t x = 0; x < wl.size();) {
-            if (item_state(wl[x].it) != 1) { x++; continue; }           // still open (a stale copy is dropped later)
-            int i = wl[x].i;
-            auto& ng = nogoods[i];
-            int w = item_key(ng[0]) == key ? 0 : (ng.size() > 1 && item_key(ng[1]) == key) ? 1 : -1;
-            if (w < 0) { wl[x] = wl.back(); wl.pop_back(); continue; } // stale
-            if (item_state(ng[w]) != 1) { x++; continue; }
-            int k = 2;
-            while (k < (int)ng.size() && item_state(ng[k]) == 1) k++;
-            if (k < (int)ng.size()) {                                   // move the watch
-                swap(ng[w], ng[k]);
-                int nk = item_key(ng[w]);
-                if (nk != key) { ng_watch[nk].push_back({i, ng[w]}); wl[x] = wl.back(); wl.pop_back(); continue; }
-                wl[x++].it = ng[w]; continue;
-            }
-            x++;                                                        // items 2.. hold: only the other watch decides
-            int o = ng.size() > 1 ? 1 - w : -1, so = o < 0 ? 1 : item_state(ng[o]);
-            if (so != 0 && !ng_fire(ng, so == 2 ? o : -1, changed)) return false;
+        size_t ti = ng_qhead++;
+        int e = trail[ti].first;
+        if (e < 0) {                                                    // a bound entry holds -1 - j; its event, the side
+            const BEv& b = bevs[evtrail[trail_ev[ti]] - BEV0];
+            if (!ng_wake(NT * 17 + 2 * b.j + b.side, changed)) return false;
+            continue;
+        }
+        for (Mask r = trail[ti].second & ~dom[e]; r; r &= r - 1) {       // the values this entry removed
+            int v = __builtin_ctz(r);
+            if (ev_pos[e * 17 + v] == (int)ti && !ng_wake(e * 17 + v, changed)) return false;
         }
     }
     return true;
@@ -2662,6 +2693,7 @@ static bool init_domains() {
         }
     trail.clear(); trail_ev.clear(); trail_pool.clear(); evtrail.clear(); rpool.clear();
     memset(ev_lvl, 0, sizeof(int) * N * 17);
+    memset(ev_pos, -1, sizeof(int) * N * 17);
     ng_qhead = 0; ng_rewatch = true; lf_all = true; reach_all = true;
     return true;
 }
