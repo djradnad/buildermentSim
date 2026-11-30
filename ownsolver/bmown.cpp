@@ -2159,9 +2159,9 @@ static bool ng_wake(int key, bool& changed) {
             if (nk != key) { ng_watch[nk].push_back(wl[x]); wl[x] = wl.back(); wl.pop_back(); } else x++;
             continue;
         }
-        int i = wl[x].i, ik = item_key(wl[x].it);
+        int i = wl[x].i;
         auto& ng = nogoods[i];
-        int w = item_key(ng[0]) == ik ? 0 : (ng.size() > 1 && item_key(ng[1]) == ik) ? 1 : -1;
+        int w = ng[0] == wl[x].it ? 0 : (ng.size() > 1 && ng[1] == wl[x].it) ? 1 : -1;   // items never change
         if (w < 0) { wl[x] = wl.back(); wl.pop_back(); continue; }   // stale
         if (item_state(ng[w]) != 1) { x++; continue; }
         int k = 2;
@@ -2273,9 +2273,11 @@ static void learn_from_fail(int code) {
     if (code == 0 && !learn_local) return;
     if (code == 5 && !learn_lp) return;
     static Mask snap[MAXN];
+    static int psnap[MAXN * 17];                                        // run_check's setdoms overwrite ev_pos
     for (int p = 0; p < N; p++) snap[p] = dom[p];
+    memcpy(psnap, ev_pos, sizeof(int) * N * 17);
     // the failure state: domains as they are now (the failing check saw exactly these)
-    if (run_check(code)) return;             // cannot reproduce (should not happen): learn nothing
+    if (run_check(code)) { memcpy(ev_pos, psnap, sizeof(int) * N * 17); return; }   // cannot reproduce (should not happen): learn nothing
     vector<int> order;
     for (int p = 0; p < N; p++) if (dom[p] != rootdom[p] && !single(dom[p])) order.push_back(p);
     for (int p = 0; p < N; p++) if (dom[p] != rootdom[p] && single(dom[p])) order.push_back(p);
@@ -2300,6 +2302,7 @@ static void learn_from_fail(int code) {
     vector<pair<int, Mask>> ng;
     for (int p = 0; p < N; p++) if (dom[p] != rootdom[p]) ng.push_back({p, dom[p]});
     for (int p = 0; p < N; p++) dom[p] = snap[p];
+    memcpy(ev_pos, psnap, sizeof(int) * N * 17);
     nogoods.push_back(ng);
     learned++;
     learned_len += ng.size();
@@ -2533,8 +2536,10 @@ static bool explain_global(int code) {
     if (code == 5 && !learn_lp) return false;
     bool saveR = R_ON; R_ON = false;
     static Mask snap[MAXN];
+    static int psnap[MAXN * 17];                                        // run_check's setdoms overwrite ev_pos
     for (int p = 0; p < N; p++) snap[p] = dom[p];
-    if (run_check(code)) { R_ON = saveR; return false; }
+    memcpy(psnap, ev_pos, sizeof(int) * N * 17);
+    if (run_check(code)) { memcpy(ev_pos, psnap, sizeof(int) * N * 17); R_ON = saveR; return false; }
     auto widen = [&](const vector<int>& cells) {      // widen to the root domains; keep it only if the check still fails
         vector<pair<int, Mask>> saved;
         for (int p : cells) { saved.push_back({p, dom[p]}); dom[p] = rootdom[p]; }
@@ -2557,6 +2562,7 @@ static bool explain_global(int code) {
     CRp.clear();
     for (int p = 0; p < N; p++) if (dom[p] != rootdom[p]) CRp.push_back({p, ALL & ~dom[p]});
     for (int p = 0; p < N; p++) dom[p] = snap[p];
+    memcpy(ev_pos, psnap, sizeof(int) * N * 17);
     R_ON = saveR;
     CR_dec = false;
     gexpl++;
