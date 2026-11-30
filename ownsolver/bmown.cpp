@@ -103,6 +103,7 @@ extern vector<vector<pair<int, Mask>>> nogoods;
 int fail_code = 0;   // which check failed last: 0 local, 1 reach, 2 lb, 3 ub, 4 maxflow, 5 lp
 bool lp_nowarm = false;
 static bool nogood_prop(bool& changed);
+static bool ng_off = false;            // run_check: the widened domains are not on the trail, so watches must not move
 int lp_maxvars = 3000;
 bool timed_out = false;
 
@@ -1801,7 +1802,7 @@ static bool local_fix() {
         bool sr = use_sat && !(lcg_on && lcg_lean);
         if (sr && !sat_rules(changed)) return false;
         if (sr && !outsplit_rules(changed)) return false;
-        if (!nogoods.empty() && !nogood_prop(changed)) return false;
+        if (!nogoods.empty() && !ng_off && !nogood_prop(changed)) return false;
     }
     return true;
 }
@@ -2157,8 +2158,10 @@ static void ng_erase(const vector<char>& drop) {
 static bool ng_wake(int key, bool& changed) {
     auto& wl = ng_watch[key];
     for (size_t x = 0; x < wl.size();) {
-        if (item_state(wl[x].it) != 1) {                               // open or false: keep it under a live key
-            int nk = wkey(wl[x].it);
+        const auto& c = wl[x].it;
+        Mask live = c.first >= 0 ? dom[c.first] & ~c.second : 0;      // outside values left: the item does not hold
+        if (live || (c.first < 0 && item_state(c) != 1)) {             // open or false: keep it under a live key
+            int nk = live ? c.first * 17 + __builtin_ctz(live) : wkey(c);
             if (nk != key) { ng_watch[nk].push_back(wl[x]); wl[x] = wl.back(); wl.pop_back(); } else x++;
             continue;
         }
@@ -2258,7 +2261,7 @@ static bool run_check(int code) {
     lf_all = true;                     // domains may have been widened directly
     size_t mk = trail.size();
     bool ok = true;
-    if (code == 0) ok = local_fix();
+    if (code == 0) { ng_off = true; ok = local_fix(); ng_off = false; }
     else if (code == 1) { bool ch = false; ok = reach(ch); }
     else if (code == 2) ok = flow_lb();
     else if (code == 3) ok = flow_ub();
