@@ -25,13 +25,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - if: matrix.job.solver == 'cpsat'
+      - if: matrix.job.solver != 'own'
         run: pip install ortools==9.15.6755
       - if: matrix.job.solver == 'own'
         run: make -C ownsolver && ownsolver/bmown ${{ matrix.job.spec }} --timeout ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'cpsat'
         run: python tools/longrun/cpsat.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} > out.txt 2>&1 || true
-      - run: tail -5 out.txt
+      - if: matrix.job.solver == 'race'
+        run: make -C ownsolver && python ownsolver/tests/race.py --timeout ${{ matrix.job.timeout }} --jobs 2 --solvers own,cpsat_np --out out.jsonl ${{ matrix.job.spec }} > out.txt 2>&1 || true; cat out.jsonl >> out.txt 2>/dev/null || true
+      - if: always()
+        run: tail -c 40000 out.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
