@@ -2362,8 +2362,8 @@ size_t perm_nogoods = 0;
 bool minimize = true;
 long long conflicts = 0, bad_reasons = 0, learned_cdcl = 0, learned_cdcl_len = 0;
 vector<pair<int, Mask>> decs;     // decision x_p in S
-// VSIDS over literals x_p = v (tiles and link literals): every removal event that conflict analysis marks is bumped,
-// a bound event bumps both values of its key's link literal; activities decay by 0.95 per conflict.
+// VSIDS over literals x_p = v (tiles and link literals): every removal event that conflict analysis marks is bumped
+// (bound events are not); activities decay by 0.98 per conflict.
 static double vact[MAXN * 17], vbump = 1;
 vector<size_t> lvl_mark;
 static vector<char> seen_ev;
@@ -2381,7 +2381,6 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
         if (ev_level(ev) == 0 || seen_ev[ev]) return false;
         seen_ev[ev] = 1; marked.push_back(ev);
         if (ev < BEV0) vact[ev] += vbump;
-        else if (int lit = key_lit[bevs[ev - BEV0].j / NC]; lit >= 0) { vact[lit * 17] += vbump; vact[lit * 17 + 1] += vbump; }
         if (ev_level(ev) == curlvl) counter++; else low.push_back(ev);
         return true;
     };
@@ -2600,7 +2599,7 @@ static int cdcl_solve() {
             ng_lbd.push_back(lbd);
             nogoods.push_back(items);
             learned_cdcl++; learned_cdcl_len += items.size();
-            vbump /= 0.95;
+            vbump /= 0.98;
             if (vbump > 1e100) { for (auto& a : vact) a *= 1e-100; vbump *= 1e-100; }
             if (since > limit && curlvl > 0) {        // restart: back to the root, keep every nogood
                 undo(lvl_mark[0]); decs.clear(); lvl_mark.clear(); curlvl = 0;
