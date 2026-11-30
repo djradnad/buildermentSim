@@ -92,6 +92,10 @@ chrono::steady_clock::time_point t0;
 double timeout = 60;
 bool use_lp = true, use_sat = true, use_bounds = true, lp_split = false;
 int lp_every = 1, cdcl_lpevery = 5;
+// LP budget, deterministic: work is counted in units (a row term, a cell visited, a watch looked at; a tableau entry
+// counts 1/6). The in-search LP runs only while its share of the work is below lp_share + lp_k * the recent leaf rate:
+// leaves are the full assignments propagation alone fails to refute, so many of them mean the LP pays its way.
+double lp_work = 0, prop_work = 0, leaf_rate = 0, lp_share = 0.1, lp_k = 20;
 int lp_gap = 1, lp_tick = 0, lp_gapmax = 24;   // adaptive LP interval; lp_every and cdcl_lpevery apply only with --lpadapt 0
 static size_t path_depth();
 struct Lit;
@@ -390,6 +394,7 @@ static bool unit_rules(bool& changed) {
 // ------------------------------------------------------------------ reachability
 static int qbuf[MAXN];
 static void bfs_fwd(const vector<int>& starts, vector<char>& seen) {
+    prop_work += N;
     seen.assign(N, 0);
     int h = 0, t = 0;
     for (int s : starts) if (!seen[s]) { seen[s] = 1; qbuf[t++] = s; }
@@ -414,6 +419,7 @@ static void bfs_fwd(const vector<int>& starts, vector<char>& seen) {
 }
 // bfs_fwd from up to 64 starts at once: bit i of lab[p] says p is reached from s[i]
 static void bfs_lanes(const Port* const* s, int ns, vector<uint64_t>& lab) {
+    prop_work += N;
     static vector<char> inq;
     lab.assign(N, 0); inq.assign(N, 0);
     int h = 0, cnt = 0;                                              // circular queue in qbuf: no cell twice
@@ -444,6 +450,7 @@ static void bfs_lanes(const Port* const* s, int ns, vector<uint64_t>& lab) {
     }
 }
 static void bfs_bwd(const vector<int>& starts, vector<char>& seen) {
+    prop_work += N;
     seen.assign(N, 0);
     int h = 0, t = 0;
     for (int s : starts) if (!seen[s]) { seen[s] = 1; qbuf[t++] = s; }
@@ -769,6 +776,7 @@ static int phase1(vector<LPRow>& rows, int n, vector<double>& val, vector<double
     for (int i = 0; i < m; i++)                                         // objective row: minus the artificial rows
         if (isart[i]) { for (auto& t : rows[i].a) at(m, t.first) -= t.second; at(m, RH) -= (double)rows[i].b; }
     const double eps = 1e-9;
+    lp_work += (double)(m + 1) * cols / 16;
     int iter = 0, maxit = 20 * (m + n);
     while (iter++ < maxit) {
         int ej = -1; double best = -eps;
@@ -789,10 +797,12 @@ static int phase1(vector<LPRow>& rows, int n, vector<double>& val, vector<double
             double* ri = &T[(size_t)i * cols];
             double f = ri[ej];
             if (f == 0) continue;
+            lp_work += nzc.size();
             for (int j : nzc) { ri[j] -= f * rp[j]; if (fabs(ri[j]) < 1e-14) ri[j] = 0; }
             ri[ej] = 0;
         }
         basis[pi] = ej;
+        lp_work += (cols + m) / 4.0;
     }
     double obj = -at(m, RH);
     if (obj < 1e-7 * D) {
@@ -820,6 +830,7 @@ static int phase1(vector<LPRow>& rows, int n, vector<double>& val, vector<double
         posof.assign(m, -1); var.clear();
         for (int i = 0; i < m; i++) if (!known[i]) { posof[i] = var.size(); var.push_back(i); }
         int q = var.size();
+        lp_work += (double)q * q;
         if ((int)eqs.size() != q) return -1;
         Bt.assign((size_t)q * (q + 1), 0.0);
         R.resize(q);
@@ -1586,6 +1597,7 @@ static bool lcg_prop(bool& changed) {
         int ri = rq.back(); rq.pop_back(); rin[ri] = 0;
         auto& r = frows[ri];
         if (!enforced(r)) continue;
+        prop_work += r.a.size();
         for (bool again = true; again;) {
             again = false;
             long long sl = 0, sh = 0, wmax = 0;                        // range of sum a f, widest term range
@@ -1625,6 +1637,7 @@ long long lcglp_calls = 0, lcglp_prunes = 0, lcglp_warm = 0;
 static bool lcg_lp() {
     lcglp_calls++;
     int NV = fkeys.size() * NC;
+    lp_work += 4.0 * (frows.size() + NV);
     if ((int)lcg_x.size() == NV) {                                      // warm: the last point still fits, nothing to prune
         const double tol = 1e-9 * D;
         bool ok = true;
@@ -1743,6 +1756,7 @@ static bool local_fix() {
             for (int d = 0; d < 4; d++) for (int n = 1; n <= REACH; n++) { int r = nbn(q, d, n); if (r < 0) break; add(r); }
         }
         for (int p : todo) mark[p] = 0;
+        prop_work += todo.size();
         for (int p : todo) {
             Mask m = dom[p], nm = 0;
             for (Mask r = m; r; r &= r - 1) {
@@ -1804,6 +1818,8 @@ static bool propagate() {
     fail_code = 5;
     int lpk = R_ON ? cdcl_lpevery : lp_every;     // CDCL: the LP only every k levels (cheap nodes, learning does the rest)
     bool run = lp_gapmax > 0 ? ++lp_tick >= lp_gap : lpk <= 1 || path_depth() % lpk == 0;
+    double cap = lp_share + lp_k * leaf_rate;
+    if (lcg_on && cap < 1 && lp_work / 6 > cap * (lp_work / 6 + prop_work)) run = false;
     if (use_lp && run) {                          // adaptive: AIMD on the gap between LP calls (prune: halve, else +1)
         lp_tick = 0;
         bool ok = true;
@@ -2110,6 +2126,7 @@ static bool nogood_prop(bool& changed) {
     while (ng_qhead < trail.size()) {
         int e = trail[ng_qhead++].first, key = e >= 0 ? e : NT + (-1 - e);      // a bound entry holds -1 - j
         auto& wl = ng_watch[key];
+        prop_work += wl.size();
         for (size_t x = 0; x < wl.size();) {
             if (item_state(wl[x].it) != 1) { x++; continue; }           // still open (a stale copy is dropped later)
             int i = wl[x].i;
@@ -2510,7 +2527,7 @@ static int cdcl_solve() {
     long long db_limit = cdcl_db;
     long long k = 0, since = 0, limit = base_fails * luby(k++);
     while (true) {
-        nodes++;
+        nodes++; leaf_rate *= 0.999;
         if ((nodes & 15) == 0 && chrono::duration<double>(chrono::steady_clock::now() - t0).count() > timeout) timed_out = true;
         if (timed_out) { R_ON = false; return 2; }
         int p = -1, v = -1;                                             // the open literal of most activity
@@ -2521,7 +2538,7 @@ static int cdcl_solve() {
         }
         bool conflict = false;
         if (p < 0) {
-            leaves++;
+            leaves++; leaf_rate += 0.001;                               // leaf_rate: leaves per node, decay 0.999
             conflict = true;
             if (lcg_on && !lcg_lp()) fail_by_code[5]++;                // exact reason instead of all decisions
             else {
@@ -2638,6 +2655,8 @@ int main(int argc, char** argv) {
         if (a == "--timeout" && i + 1 < argc) timeout = atof(argv[++i]);
         else if (a == "--seed" && i + 1 < argc) { rng.seed(atoi(argv[++i])); rnd_on = true; }
         else if (a == "--nolp") use_lp = false;
+        else if (a == "--lpshare" && i + 1 < argc) lp_share = atof(argv[++i]);   // >= 1: no budget
+        else if (a == "--lpk" && i + 1 < argc) lp_k = atof(argv[++i]);
         else if (a == "--dstrict" && i + 1 < argc) DS = max(0LL, atoll(argv[++i]));
         else if (a == "--nosat") use_sat = false;
         else if (a == "--nobounds") use_bounds = false;
