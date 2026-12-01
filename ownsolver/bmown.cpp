@@ -1734,7 +1734,8 @@ static bool lcg_lp() {
         for (int w = 0; w < 2 && pick < 0; w++) {
             int a1 = E.a[w].second, s = a1 * E.a[1 - w].second, p = E.a[w].first;
             long long c = a1 * E.b;
-            if (s < 0 ? c >= 0 : ub[p] == INF || c <= ub[p]) pick = w;    // x_p = c - s x_q >= 0 needs no new lower bound
+            if (s < 0 ? c >= 0 : c >= 0 && (ub[p] == INF || c <= ub[p])) pick = w;   // no new lower bound on x_q: s < 0,
+            // x_p = c + x_q >= 0; s > 0, x_q <= c (the new ub[q]) keeps x_p >= 0 and c <= ub[p] keeps x_p <= ub[p]
         }
         if (pick < 0) continue;
         int p = E.a[pick].first, q = E.a[1 - pick].first, a1 = E.a[pick].second, s = a1 * E.a[1 - pick].second;
@@ -1755,6 +1756,13 @@ static bool lcg_lp() {
             else if ((R.a[kq].second -= k * s) == 0) { R.a[kq] = R.a.back(); R.a.pop_back(); }
             R.b -= k * c;
             for (auto& o : E.org) R.org.push_back({o.first, -k * a1 * o.second});
+            if (R.org.size() > 64) {                                    // merge repeated frows (long chains)
+                sort(R.org.begin(), R.org.end());
+                size_t u = 0;
+                for (auto& o : R.org) { if (u && R.org[u - 1].first == o.first) R.org[u - 1].second += o.second; else R.org[u++] = o; }
+                R.org.resize(u);
+                R.org.erase(remove_if(R.org.begin(), R.org.end(), [](const pair<int, long long>& o) { return o.second == 0; }), R.org.end());
+            }
             if (R.eq && R.a.size() == 2) work.push_back(r);
         }
     }

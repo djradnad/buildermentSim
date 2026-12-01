@@ -29,7 +29,8 @@ def win_json(win):
 
 def portfolio(path, timeout, extra=(), seeds=1, binary=BIN):
     """bmown on a spec file; seeds > 1 runs that many processes with --vnoise 1..seeds (decision order only) and
-    returns the first FOUND or INFEASIBLE (each run is sound on its own), stopping the others"""
+    returns the first FOUND or INFEASIBLE (each run is sound on its own), stopping the others; with none, the first
+    STATUS line output, or STATUS UNKNOWN"""
     cmd = [binary, path, '--timeout', str(timeout)] + list(extra)
     if seeds <= 1:
         return subprocess.run(cmd, capture_output=True, text=True).stdout
@@ -43,7 +44,7 @@ def portfolio(path, timeout, extra=(), seeds=1, binary=BIN):
                     continue
                 procs.remove(p)
                 o = p.stdout.read()
-                if out is None or o.startswith(('STATUS FOUND', 'STATUS INFEASIBLE')):
+                if out is None and o.startswith('STATUS'):
                     out = o
                 if o.startswith(('STATUS FOUND', 'STATUS INFEASIBLE')):
                     return o
@@ -52,7 +53,7 @@ def portfolio(path, timeout, extra=(), seeds=1, binary=BIN):
         for p in procs:
             p.kill()
             p.wait()
-    return out
+    return out or 'STATUS UNKNOWN\n'
 
 
 def run(win, timeout=60, extra=(), seeds=1):
