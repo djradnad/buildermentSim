@@ -1,7 +1,8 @@
 """Race: own solver vs CP-SAT (1 worker: defaults, and tuned as cpsat_np) vs kissat (CNF of the same model via bmsolver/cnf.py) on spec files.
 
-Usage: python3 race.py [--timeout S] [--jobs 2] [--solvers own,cpsat,cpsat_np,kissat] [--out race.jsonl] SPEC.json ...
-Each (spec, solver) run is a separate process using 1 core; at most --jobs at a time. Every FOUND grid from any
+Usage: python3 race.py [--timeout S] [--jobs 2] [--solvers own,own4,cpsat,cpsat_np,kissat] [--out race.jsonl] SPEC.json ...
+Each (spec, solver) run is a separate process using 1 core (own4: 4 cores, a portfolio of 4 decision-order seeds that
+stops at the first answer); at most --jobs at a time. Every FOUND grid from any
 solver is re-checked exactly (common.exact_check, the check.py flow engine with exact fractions; check.py itself
 too for equal-share balancers). Results go to --out (jsonl) and a table is printed (markdown).
 Statuses: FOUND / INFEASIBLE / UNKNOWN (timeout) / ERROR. A FOUND that fails the exact check is shown as BADFIND.
@@ -22,18 +23,24 @@ BMOWN = os.environ.get('BMOWN', os.path.join(ROOT, 'ownsolver', 'bmown'))
 KISSAT = os.environ.get('KISSAT', '/root/evo/v2_ts/build/kissat')
 
 
-def run_own(path, timeout):
+def run_own(path, timeout, seeds=1):
     t = time.time()
-    try:
-        extra = os.environ.get('OWN_ARGS', '').split()
-        p = subprocess.run([BMOWN, path, '--timeout', str(timeout)] + extra, capture_output=True, text=True,
-                           timeout=timeout + 30)
-    except subprocess.TimeoutExpired:
-        return dict(status='UNKNOWN', time=time.time() - t, note='killed')
+    extra = os.environ.get('OWN_ARGS', '').split()
+    if seeds > 1:                                     # portfolio: first answer of `seeds` decision-order seeds
+        sys.path.insert(0, os.path.join(ROOT, 'ownsolver'))
+        from run import portfolio
+        out, err = portfolio(path, timeout, extra, seeds, BMOWN) or '', ''
+    else:
+        try:
+            p = subprocess.run([BMOWN, path, '--timeout', str(timeout)] + extra, capture_output=True, text=True,
+                               timeout=timeout + 30)
+        except subprocess.TimeoutExpired:
+            return dict(status='UNKNOWN', time=time.time() - t, note='killed')
+        out, err = p.stdout, p.stderr
     wall = time.time() - t
-    lines = p.stdout.strip().split('\n')
+    lines = out.strip().split('\n')
     if not lines or not lines[0].startswith('STATUS'):
-        return dict(status='ERROR', time=wall, note=(p.stdout[-300:] + p.stderr[-300:]))
+        return dict(status='ERROR', time=wall, note=(out[-300:] + err[-300:]))
     st = lines[0].split()[1]
     res = dict(status=st, time=wall)
     for l in lines:
@@ -65,6 +72,10 @@ def _cpsat(path, timeout, **params):
     return res
 
 
+def run_own4(path, timeout):
+    return run_own(path, timeout, seeds=4)
+
+
 def run_cpsat(path, timeout):
     return _cpsat(path, timeout)
 
@@ -89,7 +100,7 @@ def run_kissat(path, timeout):
 
 def one(solver, path, timeout):
     """Run in a child process: print one JSON line."""
-    fn = dict(own=run_own, cpsat=run_cpsat, cpsat_np=run_cpsat_np, kissat=run_kissat)[solver]
+    fn = dict(own=run_own, own4=run_own4, cpsat=run_cpsat, cpsat_np=run_cpsat_np, kissat=run_kissat)[solver]
     try:
         res = fn(path, timeout)
     except Exception as e:

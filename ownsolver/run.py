@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'tests'))
@@ -26,12 +27,40 @@ def win_json(win):
     return js
 
 
-def run(win, timeout=60, extra=()):
+def portfolio(path, timeout, extra=(), seeds=1, binary=BIN):
+    """bmown on a spec file; seeds > 1 runs that many processes with --vnoise 1..seeds (decision order only) and
+    returns the first FOUND or INFEASIBLE (each run is sound on its own), stopping the others"""
+    cmd = [binary, path, '--timeout', str(timeout)] + list(extra)
+    if seeds <= 1:
+        return subprocess.run(cmd, capture_output=True, text=True).stdout
+    procs = [subprocess.Popen(cmd + ['--vnoise', str(s)], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+             for s in range(1, seeds + 1)]
+    out = None
+    try:
+        while procs:
+            for p in list(procs):
+                if p.poll() is None:
+                    continue
+                procs.remove(p)
+                o = p.stdout.read()
+                if out is None or o.startswith(('STATUS FOUND', 'STATUS INFEASIBLE')):
+                    out = o
+                if o.startswith(('STATUS FOUND', 'STATUS INFEASIBLE')):
+                    return o
+            time.sleep(0.02)
+    finally:
+        for p in procs:
+            p.kill()
+            p.wait()
+    return out
+
+
+def run(win, timeout=60, extra=(), seeds=1):
     js = win_json(win)
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
         json.dump(js, f)
         path = f.name
-    out = subprocess.run([BIN, path, '--timeout', str(timeout)] + list(extra), capture_output=True, text=True).stdout
+    out = portfolio(path, timeout, extra, seeds)
     os.unlink(path)
     lines = out.strip().split('\n')
     status = lines[0].split()[1]

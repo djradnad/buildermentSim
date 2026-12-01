@@ -1,14 +1,15 @@
 """Band LNS with bmown as the engine: shrink a valid layout one column (or row) at a time.
 
   python3 ownsolver/lns.py SPEC.json SEED.txt [--timeout 30] [--bands 4,6,8] [--axes 0] [--budget S] [--out FILE]
-                           [--engine own|cpsat_np]
+                           [--engine own|cpsat_np] [--seeds K]
 
 SPEC gives the ports, flow unit and size of the seed's box; SEED holds the layout (one row per line, 2 chars per
 tile, '..' empty) and must pass the exact check. A step deletes line c, keeps every tile outside a band of b lines
 around it fixed (pieces no input reaches stay free: bmown wants every piece to carry flow) and lets bmown re-solve
 the band in the box one line smaller (ports past c move in by one). Every find is re-checked exactly before it is
 kept; the smallest layout so far is printed and appended to --out as JSON. --engine cpsat_np solves the bands with
-CP-SAT on model.py instead (1 worker, as in race.py), for an A/B of the engines under the same driver."""
+CP-SAT on model.py instead (1 worker, as in race.py), for an A/B of the engines under the same driver. --seeds K
+runs K bmown processes per band with different decision-order seeds and takes the first answer (run.portfolio)."""
 import argparse
 import json
 import os
@@ -50,10 +51,10 @@ def smaller(win, axis, c):
     return w2
 
 
-def solve(win, timeout, engine):
+def solve(win, timeout, engine, seeds=1):
     """the band's grid text from the engine, or None"""
     if engine == 'own':
-        r = run(win, timeout)
+        r = run(win, timeout, seeds=seeds)
         return r.get('grid')
     from race import run_cpsat_np
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
@@ -65,7 +66,7 @@ def solve(win, timeout, engine):
     return '\n'.join(r['grid']) if 'grid' in r else None
 
 
-def attempt(win, grid, axis, c, b, timeout, engine):
+def attempt(win, grid, axis, c, b, timeout, engine, seeds=1):
     w2 = smaller(win, axis, c)
     if w2 is None:
         return None
@@ -74,7 +75,7 @@ def attempt(win, grid, axis, c, b, timeout, engine):
     lo = c - b // 2
     w2.fixed = {(x, y): live.get((x, y)) for x in range(w2.W) for y in range(w2.H)
                 if not lo <= (x, y)[axis] < lo + b and (x, y) not in g2.keys() - live.keys()}
-    text = solve(w2, timeout, engine)
+    text = solve(w2, timeout, engine, seeds)
     if text is None:
         return None
     w2.fixed = {}                                               # a valid design of the smaller box is all we need
@@ -95,6 +96,7 @@ def main():
     ap.add_argument('--budget', type=float, default=3600)
     ap.add_argument('--out', default='')
     ap.add_argument('--engine', default='own', choices=['own', 'cpsat_np'])
+    ap.add_argument('--seeds', type=int, default=1)
     a = ap.parse_args()
     win = from_json(json.load(open(a.spec)))
     win.fixed = {}
@@ -114,7 +116,7 @@ def main():
                     if time.time() - t0 > a.budget:
                         break
                     t = time.time()
-                    r = attempt(win, grid, axis, c, b, a.timeout, a.engine)
+                    r = attempt(win, grid, axis, c, b, a.timeout, a.engine, a.seeds)
                     print('%dx%d drop %s %d band %d: %s %.1fs' % (win.W, win.H, 'col' if axis == 0 else 'row', c, b,
                                                                   'ok' if r else '-', time.time() - t), flush=True)
                     if r:

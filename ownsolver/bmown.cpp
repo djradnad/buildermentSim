@@ -2727,6 +2727,10 @@ int main(int argc, char** argv) {
         string a = argv[i];
         if (a == "--timeout" && i + 1 < argc) timeout = atof(argv[++i]);
         else if (a == "--seed" && i + 1 < argc) { rng.seed(atoi(argv[++i])); rnd_on = true; }
+        else if (a == "--vnoise" && i + 1 < argc) {                     // portfolio seed: tie-breaks in the CDCL decision
+            std::mt19937 g(atoi(argv[++i]));                                 // order only (tiny initial activities)
+            for (auto& x : vact) x = 1e-9 * (g() & 0xffff);
+        }
         else if (a == "--nolp") use_lp = false;
         else if (a == "--nocuts") lcg_cuts = false;
         else if (a == "--lpshare" && i + 1 < argc) lp_share = atof(argv[++i]);   // >= 1: no budget
