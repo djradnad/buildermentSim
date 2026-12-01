@@ -58,8 +58,10 @@ def solve(win, timeout, engine):
     from race import run_cpsat_np
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
         json.dump(win_json(win), f)
-    r = run_cpsat_np(f.name, timeout)
-    os.unlink(f.name)
+    try:
+        r = run_cpsat_np(f.name, timeout)
+    finally:
+        os.unlink(f.name)
     return '\n'.join(r['grid']) if 'grid' in r else None
 
 
@@ -75,11 +77,11 @@ def attempt(win, grid, axis, c, b, timeout, engine):
     text = solve(w2, timeout, engine)
     if text is None:
         return None
-    g = {p: v for p, v in parse_grid(text).items() if v}
+    w2.fixed = {}                                               # a valid design of the smaller box is all we need
+    g = reachable(w2, {p: v for p, v in parse_grid(text).items() if v})      # CP-SAT may leave stray pieces
     ok, why = exact_check(w2, g)
     if not ok:
         raise RuntimeError('%s find fails the exact check: %s' % (engine, why))
-    w2.fixed = {}
     return w2, g
 
 

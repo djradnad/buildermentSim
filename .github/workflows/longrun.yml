@@ -33,6 +33,8 @@ jobs:
         run: python tools/longrun/cpsat.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'race'
         run: make -C ownsolver && python ownsolver/tests/race.py --timeout ${{ matrix.job.timeout }} --jobs 2 --solvers own,cpsat_np --out out.jsonl ${{ matrix.job.spec }} > out.txt 2>&1 || true; cat out.jsonl >> out.txt 2>/dev/null || true
+      - if: matrix.job.solver == 'bpget'
+        run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       - if: always()
         run: tail -c 40000 out.txt
       - uses: actions/upload-artifact@v4
