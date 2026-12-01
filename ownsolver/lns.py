@@ -1,0 +1,137 @@
+"""Band LNS with bmown as the engine: shrink a valid layout one column (or row) at a time.
+
+  python3 ownsolver/lns.py SPEC.json SEED.txt [--timeout 30] [--bands 4,6,8] [--axes 0] [--budget S] [--out FILE]
+                           [--engine own|cpsat_np]
+
+SPEC gives the ports, flow unit and size of the seed's box; SEED holds the layout (one row per line, 2 chars per
+tile, '..' empty) and must pass the exact check. A step deletes line c, keeps every tile outside a band of b lines
+around it fixed (pieces no input reaches stay free: bmown wants every piece to carry flow) and lets bmown re-solve
+the band in the box one line smaller (ports past c move in by one). Every find is re-checked exactly before it is
+kept; the smallest layout so far is printed and appended to --out as JSON. --engine cpsat_np solves the bands with
+CP-SAT on model.py instead (1 worker, as in race.py), for an A/B of the engines under the same driver."""
+import argparse
+import json
+import os
+import sys
+import tempfile
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, 'tests'))
+from common import Window, from_json, parse_grid, exact_check, reachable, grid_text  # noqa: E402
+from run import run, win_json  # noqa: E402
+
+
+def drop(grid, axis, c):
+    """the layout with line c removed (lines past c move in by one)"""
+    out = {}
+    for p, v in grid.items():
+        if p[axis] == c:
+            continue
+        q = list(p)
+        if p[axis] > c:
+            q[axis] -= 1
+        out[tuple(q)] = v
+    return out
+
+
+def smaller(win, axis, c):
+    """the window one line smaller across axis, ports past line c moved in by one"""
+    W, H = (win.W - 1, win.H) if axis == 0 else (win.W, win.H - 1)
+    w2 = Window(W, H, win.ncom, win.D)
+    for (p, d), port in win.ports.items():
+        if p[axis] == c:
+            return None                             # a port on the deleted line
+        q = list(p)
+        if p[axis] > c:
+            q[axis] -= 1
+        w2.ports[(tuple(q), d)] = port
+    w2.name = win.name
+    return w2
+
+
+def solve(win, timeout, engine):
+    """the band's grid text from the engine, or None"""
+    if engine == 'own':
+        r = run(win, timeout)
+        return r.get('grid')
+    from race import run_cpsat_np
+    with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+        json.dump(win_json(win), f)
+    r = run_cpsat_np(f.name, timeout)
+    os.unlink(f.name)
+    return '\n'.join(r['grid']) if 'grid' in r else None
+
+
+def attempt(win, grid, axis, c, b, timeout, engine):
+    w2 = smaller(win, axis, c)
+    if w2 is None:
+        return None
+    g2 = drop(grid, axis, c)
+    live = reachable(w2, g2)
+    lo = c - b // 2
+    w2.fixed = {(x, y): live.get((x, y)) for x in range(w2.W) for y in range(w2.H)
+                if not lo <= (x, y)[axis] < lo + b and (x, y) not in g2.keys() - live.keys()}
+    text = solve(w2, timeout, engine)
+    if text is None:
+        return None
+    g = {p: v for p, v in parse_grid(text).items() if v}
+    ok, why = exact_check(w2, g)
+    if not ok:
+        raise RuntimeError('%s find fails the exact check: %s' % (engine, why))
+    w2.fixed = {}
+    return w2, g
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('spec')
+    ap.add_argument('seed')
+    ap.add_argument('--timeout', type=float, default=30)
+    ap.add_argument('--bands', default='4,6,8')
+    ap.add_argument('--axes', default='0')
+    ap.add_argument('--budget', type=float, default=3600)
+    ap.add_argument('--out', default='')
+    ap.add_argument('--engine', default='own', choices=['own', 'cpsat_np'])
+    a = ap.parse_args()
+    win = from_json(json.load(open(a.spec)))
+    win.fixed = {}
+    grid = {p: v for p, v in parse_grid(open(a.seed).read().strip()).items() if v}
+    ok, why = exact_check(win, grid)
+    if not ok:
+        sys.exit('seed fails the exact check: %s' % why)
+    grid = reachable(win, grid)
+    t0, start, improved = time.time(), {}, True
+    while improved and time.time() - t0 < a.budget:
+        improved = False
+        for axis in map(int, a.axes.split(',')):
+            for b in map(int, a.bands.split(',')):
+                n = win.W if axis == 0 else win.H
+                k = start.get((axis, b), 1)
+                for c in [x for x in range(k, n - 1)] + [x for x in range(1, min(k, n - 1))]:
+                    if time.time() - t0 > a.budget:
+                        break
+                    t = time.time()
+                    r = attempt(win, grid, axis, c, b, a.timeout, a.engine)
+                    print('%dx%d drop %s %d band %d: %s %.1fs' % (win.W, win.H, 'col' if axis == 0 else 'row', c, b,
+                                                                  'ok' if r else '-', time.time() - t), flush=True)
+                    if r:
+                        win, grid = r
+                        start[(axis, b)] = c
+                        print(grid_text(grid, win.W, win.H), flush=True)
+                        if a.out:
+                            with open(a.out, 'a') as f:
+                                f.write(json.dumps(dict(W=win.W, H=win.H, t=round(time.time() - t0, 1),
+                                                        grid=grid_text(grid, win.W, win.H).split('\n'))) + '\n')
+                        improved = True
+                        break
+                if improved:
+                    break
+            if improved:
+                break
+    print('best %dx%d after %.0fs' % (win.W, win.H, time.time() - t0))
+    print(grid_text(grid, win.W, win.H))
+
+
+if __name__ == '__main__':
+    main()
