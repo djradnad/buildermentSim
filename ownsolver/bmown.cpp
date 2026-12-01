@@ -2,6 +2,8 @@
 // Semantics follow bmsolver/model.py (pieces, links, ports) and bmsolver/check.py (exact steady-state flows).
 // See TEAM_LOG.md "DESIGN NOTE" for the propagators and why each is sound.
 #include <algorithm>
+#include <array>
+#include <climits>
 #include <random>
 #include <functional>
 #include <map>
@@ -1686,28 +1688,93 @@ static bool lcg_lp() {
         }
         if (ok) { lcglp_warm++; return true; }
     }
-    static vector<int> col, src;                                       // src: frows index, or -1 - j for a box row
+    // The LP is built on x' = x - lo over the enforced rows, then presolved: a 2-term equality with unit coefficients
+    // x_p + s x_q = c (s = +-1) removes x_p = c - s x_q from every other row when x_p >= 0 then holds by itself (the
+    // bounds of x_p move to x_q), repeatedly. Each LP row keeps its combination of the enforced rows (org), so a Farkas
+    // certificate of the reduced LP maps back to the enforced rows and is verified exactly on those, as before.
+    struct PRow { vector<pair<int, int>> a; long long b; int src; bool eq; vector<pair<int, long long>> org; };
+    static vector<PRow> pre;
+    static vector<int> col, newc;
     static vector<LPRow> rows;                                          // reused with their capacity
-    static vector<double> val, y;
-    static vector<char> flip;
-    col.assign(NV, -1); src.clear();
-    int n = 0, m = 0;
+    static vector<vector<pair<int, long long>>*> rorg;                  // per LP row: its enforced-row combination
+    static vector<long long> ub;
+    static vector<vector<int>> crow;
+    static vector<array<long long, 4>> subst;                           // (p, q, c, s): x_p = c - s x_q
+    static vector<double> val, y, xv;
+    static vector<char> flip, alive, calive;
+    const long long INF = LLONG_MAX;
+    col.assign(NV, -1);
+    int n = 0, np = 0;
     for (int j = 0; j < NV; j++) if (hi_rel(j) > lo_rel(j)) col[j] = n++;
-    auto newrow = [&](long long b) -> LPRow& { if (m == (int)rows.size()) rows.emplace_back(); auto& L = rows[m++]; L.a.clear(); L.b = b; return L; };
-    int ns = n;
     for (int i = 0; i < (int)frows.size(); i++) {
         auto& r = frows[i];
         bool en = true;
         for (auto& e : r.enf) if (dom[e.first] & ~e.second) en = false;
         if (!en) continue;
-        LPRow& L = newrow(r.b);
-        for (auto& t : r.a) { L.b -= t.second * lo_rel(t.first); if (col[t.first] >= 0) L.a.push_back({col[t.first], t.second}); }
-        if (!r.eq) L.a.push_back({ns++, 1});
-        if (L.a.empty()) { m--; continue; }                             // lcg_prop has checked it
-        src.push_back(i);
+        if (np == (int)pre.size()) pre.emplace_back();
+        PRow& P = pre[np];
+        P.a.clear(); P.org.assign(1, {i, 1}); P.b = r.b; P.src = i; P.eq = r.eq;
+        for (auto& t : r.a) { P.b -= t.second * lo_rel(t.first); if (col[t.first] >= 0) P.a.push_back({col[t.first], t.second}); }
+        if (P.a.empty()) continue;                                      // lcg_prop has checked it
+        np++;
     }
-    for (int j = 0; j < NV; j++)
-        if (col[j] >= 0 && hi_rel(j) < D) { LPRow& L = newrow(hi_rel(j) - lo_rel(j)); L.a = {{col[j], 1}, {ns++, 1}}; src.push_back(-1 - j); }
+    ub.assign(n, INF);
+    for (int j = 0; j < NV; j++) if (col[j] >= 0 && hi_rel(j) < D) ub[col[j]] = hi_rel(j) - lo_rel(j);
+    crow.resize(max((int)crow.size(), n));
+    for (int j = 0; j < n; j++) crow[j].clear();
+    for (int i = 0; i < np; i++) for (auto& t : pre[i].a) crow[t.first].push_back(i);
+    alive.assign(np, 1); calive.assign(n, 1); subst.clear();
+    vector<int> work;
+    for (int i = np - 1; i >= 0; i--) if (pre[i].eq && pre[i].a.size() == 2) work.push_back(i);
+    while (!work.empty()) {
+        int e = work.back(); work.pop_back();
+        PRow& E = pre[e];
+        if (!alive[e] || E.a.size() != 2 || abs(E.a[0].second) != 1 || abs(E.a[1].second) != 1) continue;
+        int pick = -1;                                                  // which term to remove
+        for (int w = 0; w < 2 && pick < 0; w++) {
+            int a1 = E.a[w].second, s = a1 * E.a[1 - w].second, p = E.a[w].first;
+            long long c = a1 * E.b;
+            if (s < 0 ? c >= 0 : ub[p] == INF || c <= ub[p]) pick = w;    // x_p = c - s x_q >= 0 needs no new lower bound
+        }
+        if (pick < 0) continue;
+        int p = E.a[pick].first, q = E.a[1 - pick].first, a1 = E.a[pick].second, s = a1 * E.a[1 - pick].second;
+        long long c = a1 * E.b;
+        if (s < 0) { if (ub[p] != INF) ub[q] = min(ub[q], ub[p] - c); }  // x_q = x_p - c
+        else ub[q] = min(ub[q], c);                                     // x_q = c - x_p <= c
+        subst.push_back({p, q, c, s});
+        alive[e] = 0; calive[p] = 0;
+        for (int r : crow[p]) {
+            if (r == e || !alive[r]) continue;
+            PRow& R = pre[r];
+            int k = 0, kq = -1;
+            for (int t = 0; t < (int)R.a.size(); t++) if (R.a[t].first == p) k = R.a[t].second;
+            if (!k) continue;
+            for (int t = 0; t < (int)R.a.size(); t++) if (R.a[t].first == p) { R.a[t] = R.a.back(); R.a.pop_back(); break; }
+            for (int t = 0; t < (int)R.a.size(); t++) if (R.a[t].first == q) kq = t;
+            if (kq < 0) { R.a.push_back({q, -k * s}); crow[q].push_back(r); }
+            else if ((R.a[kq].second -= k * s) == 0) { R.a[kq] = R.a.back(); R.a.pop_back(); }
+            R.b -= k * c;
+            for (auto& o : E.org) R.org.push_back({o.first, -k * a1 * o.second});
+            if (R.eq && R.a.size() == 2) work.push_back(r);
+        }
+    }
+    newc.assign(n, -1);
+    int nc = 0;
+    for (int j = 0; j < n; j++) if (calive[j]) newc[j] = nc++;
+    int m = 0, ns = nc;
+    rorg.clear();
+    auto newrow = [&](long long b) -> LPRow& { if (m == (int)rows.size()) rows.emplace_back(); auto& L = rows[m++]; L.a.clear(); L.b = b; return L; };
+    for (int i = 0; i < np; i++) {
+        if (!alive[i]) continue;
+        PRow& P = pre[i];
+        if (P.a.empty() && (P.eq ? P.b == 0 : P.b >= 0)) continue;
+        LPRow& L = newrow(P.b);
+        for (auto& t : P.a) L.a.push_back({newc[t.first], t.second});
+        if (!P.eq) L.a.push_back({ns++, 1});
+        rorg.push_back(&P.org);
+    }
+    for (int j = 0; j < n; j++)
+        if (calive[j] && ub[j] != INF) { LPRow& L = newrow(ub[j]); L.a = {{newc[j], 1}, {ns++, 1}}; rorg.push_back(nullptr); }
     rows.resize(m);
     if (m == 0 || (long long)m * (ns + m) > 4000000) return true;
     flip.resize(m);
@@ -1716,12 +1783,15 @@ static bool lcg_lp() {
     if (st < 0) return true;
     if (st == 1) {                                                      // keep the point for the value order
         static const int kofs[4] = {0, 8, 12, 4};                     // lp_check's key layout: link, entry, exit, channel
+        xv.assign(n, 0.0);
+        for (int j = 0; j < n; j++) if (calive[j]) xv[j] = val[newc[j]];
+        for (int k = (int)subst.size() - 1; k >= 0; k--) xv[subst[k][0]] = subst[k][2] - subst[k][3] * xv[subst[k][1]];
         auto& ls = lastsols[0];
         ls.assign(16 * N * NC, 0.0);
         lcg_x.assign(NV, 0.0);
         for (int j = 0; j < NV; j++) {
             auto& k = fkeys[j / NC];
-            lcg_x[j] = lo_rel(j) + (col[j] >= 0 ? val[col[j]] : 0.0);
+            lcg_x[j] = lo_rel(j) + (col[j] >= 0 ? max(0.0, xv[col[j]]) : 0.0);
             ls[kofs[k.kind] * N + k.p * 4 + k.d + (j % NC) * 16 * N] = lcg_x[j];
         }
         return true;
@@ -1743,20 +1813,30 @@ static bool lcg_lp() {
         bool good = true;
         for (int j = 0; j < ns && good; j++) if (cs[j] > 0) good = false;
         if (!good) continue;
-        // the rows' part alone, w_i = z_i * flip_i (w_i <= 0 on a <= row), reads sum_j c_j x_j >= B; it is infeasible
-        // when its maximum over the box is below B, so the reason is the enforcement items of the rows with w_i != 0
-        // and only the bounds that maximum uses (hi where c_j > 0, lo where c_j < 0)
+        // the rows' part alone, w_i = z_i * flip_i (w_i <= 0 on a <= row), mapped back to the enforced rows through each
+        // LP row's combination, reads sum_j c_j x_j >= B; it is infeasible when its maximum over the box is below B, so
+        // the reason is the enforcement items of the rows with a nonzero weight and only the bounds that maximum uses
+        // (hi where c_j > 0, lo where c_j < 0)
+        static vector<i128> wf;
+        wf.assign(frows.size(), 0);
+        for (int i = 0; i < m; i++) {
+            if (!z[i] || !rorg[i]) continue;
+            i128 w = flip[i] ? -(i128)z[i] : (i128)z[i];
+            for (auto& o : *rorg[i]) wf[o.first] += w * o.second;
+        }
         vector<i128> c(NV, 0);
         i128 B = 0, U = 0;
         Pairs why;
-        for (int i = 0; i < m; i++) {
-            if (!z[i] || src[i] < 0) continue;
-            auto& r = frows[src[i]];
-            i128 w = flip[i] ? -(i128)z[i] : (i128)z[i];
-            B += w * r.b;
-            for (auto& t : r.a) c[t.first] += w * t.second;
+        bool signs = true;
+        for (int f = 0; f < (int)frows.size() && signs; f++) {
+            if (!wf[f]) continue;
+            auto& r = frows[f];
+            if (!r.eq && wf[f] > 0) { signs = false; break; }           // a <= row may only enter with weight <= 0
+            B += wf[f] * r.b;
+            for (auto& t : r.a) c[t.first] += wf[f] * t.second;
             for (auto& e : r.enf) why.push_back({e.first, ALL & ~e.second});
         }
+        if (!signs) continue;
         for (int j = 0; j < NV; j++) U += c[j] * (c[j] > 0 ? hi_rel(j) : lo_rel(j));
         if (U >= B) continue;                                           // the box rows' share does not fit this form
         for (int j = 0; j < NV; j++) {
