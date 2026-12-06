@@ -6,8 +6,8 @@ GRID holds one row per line, 2 chars per tile ('..' empty). Moves, each kept onl
 common.exact_check and bmsolver/check.py and lowers the cost (splitters, pieces, splitters in the end columns,
 splitters on the border), compared in that order:
   - a splitter becomes a belt facing any way it pushes (straight on, or a curve to either side);
-  - a splitter moves to a belt tile up to --reach steps away (any facing), its old tile becomes a belt (any facing)
-    or empty, and the pieces that no longer carry flow go (this can free a whole side branch);
+  - a splitter moves to a belt or empty tile up to --reach steps away (any facing), its old tile becomes a belt
+    (any facing) or empty, and the pieces that no longer carry flow go (this can free a whole side branch);
   - a belt turns to face another way (pieces left without flow go: a shortcut past a detour);
   - a belt is removed.
 Pieces no input reaches are dropped after every move. Repeats until no move helps."""
@@ -25,7 +25,7 @@ from bmsolver.pieces import push_dirs  # noqa: E402
 def valid(win, g):
     try:
         return exact_check(win, g)[0] and check_py(win, g)[0]
-    except (KeyError, ValueError, ZeroDivisionError):
+    except KeyError:            # design.flows on a layout with no piece on an output port tile: not valid
         return False
 
 
@@ -45,7 +45,7 @@ def moves(win, g, reach=4):
         if c[0] == 'S':
             for q in sorted(win_tiles(win)):
                 dist = abs(q[0] - p[0]) + abs(q[1] - p[1])
-                if not 0 < dist <= reach or g.get(q, 'B')[0] != 'B':
+                if not 0 < dist <= reach or q in g and g[q][0] != 'B':     # onto a belt or an empty tile
                     continue
                 for e in range(4):
                     for old in [None] + ['B%d' % f for f in range(4)]:
