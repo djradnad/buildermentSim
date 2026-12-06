@@ -1,18 +1,9 @@
 [
- {"name": "lns55_own4_d1_0", "solver": "lns", "spec": "ownsolver/tests/specs/big_5_5_28x5.json ownsolver/tests/big/bal_5_5_28x5.txt", "timeout": 300, "args": "--bands 10,12 --axes 0 --budget 18000 --cols 1,2,3,4,5,6,7,8,9,10,11,12,13 --engine own --seeds 4"},
- {"name": "lns55_own4_d2_0", "solver": "lns", "spec": "ownsolver/tests/specs/big_5_5_28x5.json ownsolver/tests/big/bal_5_5_28x5.txt", "timeout": 300, "args": "--bands 8 --drop 2 --axes 0 --budget 18000 --cols 1,2,3,4,5,6,7,8,9,10,11,12,13 --engine own --seeds 4"},
- {"name": "lns55_own4_d1_1", "solver": "lns", "spec": "ownsolver/tests/specs/big_5_5_28x5.json ownsolver/tests/big/bal_5_5_28x5.txt", "timeout": 300, "args": "--bands 10,12 --axes 0 --budget 18000 --cols 14,15,16,17,18,19,20,21,22,23,24,25,26 --engine own --seeds 4"},
- {"name": "lns55_own4_d2_1", "solver": "lns", "spec": "ownsolver/tests/specs/big_5_5_28x5.json ownsolver/tests/big/bal_5_5_28x5.txt", "timeout": 300, "args": "--bands 8 --drop 2 --axes 0 --budget 18000 --cols 14,15,16,17,18,19,20,21,22,23,24,25,26 --engine own --seeds 4"},
- {"name": "lns55_cpsat_d1_0", "solver": "lns", "spec": "ownsolver/tests/specs/big_5_5_28x5.json ownsolver/tests/big/bal_5_5_28x5.txt", "timeout": 300, "args": "--bands 10,12 --axes 0 --budget 18000 --cols 1,2,3,4,5,6,7,8,9,10,11,12,13 --engine cpsat_np"},
- {"name": "lns55_cpsat_d2_0", "solver": "lns", "spec": "ownsolver/tests/specs/big_5_5_28x5.json ownsolver/tests/big/bal_5_5_28x5.txt", "timeout": 300, "args": "--bands 8 --drop 2 --axes 0 --budget 18000 --cols 1,2,3,4,5,6,7,8,9,10,11,12,13 --engine cpsat_np"},
- {"name": "lns55_cpsat_d1_1", "solver": "lns", "spec": "ownsolver/tests/specs/big_5_5_28x5.json ownsolver/tests/big/bal_5_5_28x5.txt", "timeout": 300, "args": "--bands 10,12 --axes 0 --budget 18000 --cols 14,15,16,17,18,19,20,21,22,23,24,25,26 --engine cpsat_np"},
- {"name": "lns55_cpsat_d2_1", "solver": "lns", "spec": "ownsolver/tests/specs/big_5_5_28x5.json ownsolver/tests/big/bal_5_5_28x5.txt", "timeout": 300, "args": "--bands 8 --drop 2 --axes 0 --budget 18000 --cols 14,15,16,17,18,19,20,21,22,23,24,25,26 --engine cpsat_np"},
- {"name": "lns66_own4_d1_0", "solver": "lns", "spec": "ownsolver/tests/specs/big_6_6_28x6.json ownsolver/tests/big/bal_6_6_28x6.txt", "timeout": 300, "args": "--bands 10,12 --axes 0 --budget 18000 --cols 1,2,3,4,5,6,7,8,9,10,11,12,13 --engine own --seeds 4"},
- {"name": "lns66_own4_d2_0", "solver": "lns", "spec": "ownsolver/tests/specs/big_6_6_28x6.json ownsolver/tests/big/bal_6_6_28x6.txt", "timeout": 300, "args": "--bands 8 --drop 2 --axes 0 --budget 18000 --cols 1,2,3,4,5,6,7,8,9,10,11,12,13 --engine own --seeds 4"},
- {"name": "lns66_own4_d1_1", "solver": "lns", "spec": "ownsolver/tests/specs/big_6_6_28x6.json ownsolver/tests/big/bal_6_6_28x6.txt", "timeout": 300, "args": "--bands 10,12 --axes 0 --budget 18000 --cols 14,15,16,17,18,19,20,21,22,23,24,25,26 --engine own --seeds 4"},
- {"name": "lns66_own4_d2_1", "solver": "lns", "spec": "ownsolver/tests/specs/big_6_6_28x6.json ownsolver/tests/big/bal_6_6_28x6.txt", "timeout": 300, "args": "--bands 8 --drop 2 --axes 0 --budget 18000 --cols 14,15,16,17,18,19,20,21,22,23,24,25,26 --engine own --seeds 4"},
- {"name": "lns66_cpsat_d1_0", "solver": "lns", "spec": "ownsolver/tests/specs/big_6_6_28x6.json ownsolver/tests/big/bal_6_6_28x6.txt", "timeout": 300, "args": "--bands 10,12 --axes 0 --budget 18000 --cols 1,2,3,4,5,6,7,8,9,10,11,12,13 --engine cpsat_np"},
- {"name": "lns66_cpsat_d2_0", "solver": "lns", "spec": "ownsolver/tests/specs/big_6_6_28x6.json ownsolver/tests/big/bal_6_6_28x6.txt", "timeout": 300, "args": "--bands 8 --drop 2 --axes 0 --budget 18000 --cols 1,2,3,4,5,6,7,8,9,10,11,12,13 --engine cpsat_np"},
- {"name": "lns66_cpsat_d1_1", "solver": "lns", "spec": "ownsolver/tests/specs/big_6_6_28x6.json ownsolver/tests/big/bal_6_6_28x6.txt", "timeout": 300, "args": "--bands 10,12 --axes 0 --budget 18000 --cols 14,15,16,17,18,19,20,21,22,23,24,25,26 --engine cpsat_np"},
- {"name": "lns66_cpsat_d2_1", "solver": "lns", "spec": "ownsolver/tests/specs/big_6_6_28x6.json ownsolver/tests/big/bal_6_6_28x6.txt", "timeout": 300, "args": "--bands 8 --drop 2 --axes 0 --budget 18000 --cols 14,15,16,17,18,19,20,21,22,23,24,25,26 --engine cpsat_np"}
+ {"name": "bpget_62bmrj", "solver": "bpget", "spec": "62bmrj", "timeout": 0},
+ {"name": "own_17x4_seed1", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--vnoise 1"},
+ {"name": "own_17x4_seed2", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--vnoise 2"},
+ {"name": "own_17x4_seed3", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--vnoise 3"},
+ {"name": "own_17x4_seed4", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--vnoise 4"},
+ {"name": "cpsat_np_17x4_D12", "solver": "cpsat", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500},
+ {"name": "cpsat_np_17x4_D24", "solver": "cpsat", "spec": "ownsolver/tests/specs/big_4_4_17x4_D24.json", "timeout": 20500}
 ]
