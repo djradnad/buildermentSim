@@ -1,9 +1,3 @@
 [
- {"name": "bpget_62bmrj", "solver": "bpget", "spec": "62bmrj", "timeout": 0},
- {"name": "own_17x4_seed1", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--vnoise 1"},
- {"name": "own_17x4_seed2", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--vnoise 2"},
- {"name": "own_17x4_seed3", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--vnoise 3"},
- {"name": "own_17x4_seed4", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--vnoise 4"},
- {"name": "cpsat_np_17x4_D12", "solver": "cpsat", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500},
- {"name": "cpsat_np_17x4_D24", "solver": "cpsat", "spec": "ownsolver/tests/specs/big_4_4_17x4_D24.json", "timeout": 20500}
+ {"name": "bpget_john4", "solver": "bpget", "spec": "t3rpc6 3g0q7a fxdl8z 44xcmb", "timeout": 0}
 ]
