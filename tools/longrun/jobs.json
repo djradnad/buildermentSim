@@ -1,10 +1,4 @@
 [
- {"name": "ab_glu_luby_big_0", "solver": "bench", "spec": "ownsolver/tests/specs/big_4_4_9x5.json ownsolver/tests/specs/big_5_5_8x5.json", "timeout": 300, "args": "--seeds 1 --configs 'glu=--reprobe-det 2;luby=--rluby --reprobe-det 2'"},
- {"name": "ab_glu_luby_big_1", "solver": "bench", "spec": "ownsolver/tests/specs/big_4_4_9x6.json ownsolver/tests/specs/big_5_5_12x10.json", "timeout": 300, "args": "--seeds 1 --configs 'glu=--reprobe-det 2;luby=--rluby --reprobe-det 2'"},
- {"name": "ab_glu_luby_big_2", "solver": "bench", "spec": "ownsolver/tests/specs/big_4_4_10x5.json ownsolver/tests/specs/big_5_5_28x5.json", "timeout": 300, "args": "--seeds 1 --configs 'glu=--reprobe-det 2;luby=--rluby --reprobe-det 2'"},
- {"name": "ab_glu_luby_big_3", "solver": "bench", "spec": "ownsolver/tests/specs/big_4_4_11x5.json ownsolver/tests/specs/big_6_6_7x7.json", "timeout": 300, "args": "--seeds 1 --configs 'glu=--reprobe-det 2;luby=--rluby --reprobe-det 2'"},
- {"name": "ab_glu_luby_big_4", "solver": "bench", "spec": "ownsolver/tests/specs/big_4_4_19x4.json ownsolver/tests/specs/big_6_6_8x7.json", "timeout": 300, "args": "--seeds 1 --configs 'glu=--reprobe-det 2;luby=--rluby --reprobe-det 2'"},
- {"name": "ab_glu_luby_big_5", "solver": "bench", "spec": "ownsolver/tests/specs/big_5_5_5x7.json ownsolver/tests/specs/big_6_6_9x6.json", "timeout": 300, "args": "--seeds 1 --configs 'glu=--reprobe-det 2;luby=--rluby --reprobe-det 2'"},
- {"name": "ab_glu_luby_big_6", "solver": "bench", "spec": "ownsolver/tests/specs/big_5_5_6x6.json ownsolver/tests/specs/big_6_6_13x10.json", "timeout": 300, "args": "--seeds 1 --configs 'glu=--reprobe-det 2;luby=--rluby --reprobe-det 2'"},
- {"name": "ab_glu_luby_big_7", "solver": "bench", "spec": "ownsolver/tests/specs/big_5_5_7x6.json ownsolver/tests/specs/big_6_6_28x6.json", "timeout": 300, "args": "--seeds 1 --configs 'glu=--reprobe-det 2;luby=--rluby --reprobe-det 2'"}
+ {"name": "bpget_3xx7d0", "solver": "bpget", "spec": "3xx7d0", "timeout": 0},
+ {"name": "bpget_achv1t", "solver": "bpget", "spec": "achv1t", "timeout": 0}
 ]
