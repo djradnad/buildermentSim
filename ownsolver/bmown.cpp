@@ -127,6 +127,17 @@ bool deciding = false;
 bool CR_dec = true;
 Pairs CRp;
 static signed char saved_phase[MAXN];
+// --bin1: every reason of exactly one tile event y seen during search is a valid implication y => x (x: the events it
+// removed) under the root facts; kept per root and used by binary minimization like the root probing cache (imp).
+bool bin1_on = false;
+static std::unordered_map<int, vector<int>> bin1;
+static size_t bin1_n = 0;
+static inline void bin1_add(int y, int x) {
+    if (bin1_n >= 4000000) return;
+    auto& v = bin1[y];
+    if (v.size() >= 16 || std::find(v.begin(), v.end(), x) != v.end()) return;
+    v.push_back(x); bin1_n++;
+}
 static inline bool setdom(int p, Mask m, bool& changed, const Pairs* why = nullptr) {
     if (m == dom[p]) return true;
     if (!m) {
@@ -145,10 +156,12 @@ static inline bool setdom(int p, Mask m, bool& changed, const Pairs* why = nullp
         if (deciding) rl = -1;
         else if (why == nullptr) rl = -2;
         else { rl = why->size(); rpool.insert(rpool.end(), why->begin(), why->end()); }
+        int b1 = (bin1_on && rl == 1 && (*why)[0].first >= 0 && single((*why)[0].second)) ? (*why)[0].first * 17 + __builtin_ctz((*why)[0].second) : -1;
         for (Mask r = dom[p] & ~m; r; r &= r - 1) {
             int ev = p * 17 + __builtin_ctz(r);
             ev_lvl[ev] = curlvl; ev_rs[ev] = rs; ev_rl[ev] = rl;
             evtrail.push_back(ev);
+            if (b1 >= 0) bin1_add(b1, ev);
         }
     }
     dom[p] = m;
@@ -2669,11 +2682,12 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
     }
     // binary minimization: drop a lower-level tile event implied at the root by the UIP or by a kept event before it
     // (root probing cache, see reprobe). Only events already kept count, so two equivalent events never drop each other.
-    if (!bad && minmode && !imp.empty()) {
+    if (!bad && minmode && (!imp.empty() || !bin1.empty())) {
         static vector<int> istamp; static int ist = 0;
         if (istamp.size() < (size_t)BEV0) istamp.assign(BEV0, 0);
         ist++;
-        auto markimp = [&](int e) { auto it = imp.find(e); if (it != imp.end()) for (int f : it->second) istamp[f] = ist; };
+        auto markimp = [&](int e) { auto it = imp.find(e); if (it != imp.end()) for (int f : it->second) istamp[f] = ist;
+            auto jt = bin1.find(e); if (jt != bin1.end()) for (int f : jt->second) istamp[f] = ist; };
         if (uip >= 0 && uip < BEV0) markimp(uip);
         size_t w = 0;
         for (int ev : low) {
@@ -2707,7 +2721,8 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
                 if (ev < BEV0 ? Dt.count(ev) : Dbev.count(ev)) continue;
                 if (ev_level(ev) == 0) { if (ev < BEV0) Dt.insert(ev); else { Dbev.insert(ev); addb(ev - BEV0, bevs[ev - BEV0].val); } ch = true; continue; }
                 int rs = ev < BEV0 ? ev_rs[ev] : bevs[ev - BEV0].rs, rl = ev < BEV0 ? ev_rl[ev] : bevs[ev - BEV0].rl;
-                if (ev < BEV0) { bool viaimp = false; for (int e : Dt) { auto it = imp.find(e); if (it != imp.end() && std::find(it->second.begin(), it->second.end(), ev) != it->second.end()) { viaimp = true; break; } } if (viaimp) { Dt.insert(ev); ch = true; continue; } }
+                if (ev < BEV0) { bool viaimp = false; for (int e : Dt) { auto it = imp.find(e); if (it != imp.end() && std::find(it->second.begin(), it->second.end(), ev) != it->second.end()) { viaimp = true; break; }
+                    auto jt = bin1.find(e); if (jt != bin1.end() && std::find(jt->second.begin(), jt->second.end(), ev) != jt->second.end()) { viaimp = true; break; } } if (viaimp) { Dt.insert(ev); ch = true; continue; } }
                 if (rl < 0) continue;
                 bool ok = true;
                 for (int i = 0; i < rl && ok; i++) { auto& pr = rpool[rs + i];
@@ -2861,7 +2876,7 @@ static int reprobe() {                                   // 0: the root fails (I
 }
 static int cdcl_solve() {
     R_ON = true; curlvl = 0; decs.clear(); lvl_mark.clear();
-    imp.clear(); probeq.clear(); fill(pmark.begin(), pmark.end(), 0); rp_cursor = 0;   // the cache is per root
+    imp.clear(); bin1.clear(); bin1_n = 0; probeq.clear(); fill(pmark.begin(), pmark.end(), 0); rp_cursor = 0;   // the cache is per root
     memset(saved_phase, -1, sizeof saved_phase); lbdq.clear(); trq.clear(); lbdq_sum = lbd_sum = lbd_n = 0; trq_sum = 0;
     last_reduce = conflicts;
     CR_dec = true;
@@ -3056,6 +3071,7 @@ int main(int argc, char** argv) {
         else if (a == "--phase") phase_on = true;
         else if (a == "--rglucose") rglucose = true;
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
+        else if (a == "--bin1") bin1_on = true;
         else if (a == "--reprobe" && i + 1 < argc) reprobe_ratio = atof(argv[++i]);
         else if (a == "--cdcldb" && i + 1 < argc) cdcl_db = atoll(argv[++i]);
         else if (a == "--vorder" && i + 1 < argc) vorder = atoi(argv[++i]);
