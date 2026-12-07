@@ -8,6 +8,7 @@
 #include <functional>
 #include <deque>
 #include <unordered_set>
+#include <set>
 #include <map>
 #include <chrono>
 #include <cmath>
@@ -87,6 +88,20 @@ static void nb_init() {
 }
 static inline int nb(int p, int d) { return NBT[p][d][1]; }
 static inline int nbn(int p, int d, int n) { return NBT[p][d][n]; }
+
+// ---- machines (RESEARCH 9.1 a; no arms, no storage, no partial machines). A placement (type, anchor, rotation) that
+// fits is a cell Y with values 0/1 after the tiles (cells YC0 .. YC0+NY-1). A machine tile is a tile covered by a Y
+// that holds; its tile value is empty. Links: a machine output tile pushes in its output direction (into a piece, a
+// machine input or an out port), an input tile accepts only items moving straight in across its input side.
+struct MType { int bid, count; long long need[MAXC], make[MAXC]; };
+struct Place { int type, ax, ay, o; vector<int> tiles; vector<pair<int, int>> ins; int ot, od; };   // ins: (tile, side)
+vector<MType> mtypes;
+vector<Place> places;
+int NY = 0, YC0 = 0, LIT0 = 0;          // Y cells from YC0 = N, link literals from LIT0 = YC0 + NY
+static vector<int> macc[MAXN][4], mpush[MAXN][4], ycover[MAXN];   // Y cells accepting d at q / pushing d from p / covering p
+vector<vector<int>> ywatch;             // per Y: the tiles whose local supports read it
+bool made[MAXC];                        // some machine type makes commodity c
+string geofile;                         // machines.json (default: ../bmsolver/ next to the binary)
 
 // ------------------------------------------------------------------ state
 Mask dom[MAXN];
@@ -237,18 +252,37 @@ static inline void undo(size_t to) {
     }
 }
 
+// ---- machine-aware link ends: "q accepts d" is x_q in ACC[d] or a Y of macc[q][d] holds; "r pushes e" likewise
+static inline bool yposs(const vector<int>& ys) { for (int y : ys) if (dom[y] & BIT(1)) return true; return false; }
+static inline int ysure(const vector<int>& ys) { for (int y : ys) if (dom[y] == BIT(1)) return y; return -1; }
+static inline void yfail(const vector<int>& ys, Pairs& out) { for (int y : ys) out.push_back({y, BIT(1)}); }
+static inline bool acc_poss(int q, int d) { return (dom[q] & ACC[d]) || yposs(macc[q][d]); }
+static inline bool push_poss(int r, int e) { return (dom[r] & PUSH[e]) || yposs(mpush[r][e]); }
+// Unit propagation of the clause "x_q in M, or some y of ys holds", given the premises in why (extended in place).
+static bool force_disj(int q, Mask M, const vector<int>& ys, Pairs& why, bool& changed) {
+    int n = 0, open = -1;
+    for (int y : ys) if (dom[y] & BIT(1)) { n++; open = y; }
+    const Pairs* W = R_ON ? &why : nullptr;
+    if (n == 0) { if (R_ON) yfail(ys, why); return setdom(q, dom[q] & M, changed, W); }
+    if (n == 1 && !(dom[q] & M)) {
+        if (R_ON) { why.push_back({q, M}); for (int y : ys) if (y != open) why.push_back({y, BIT(1)}); }
+        return setdom(open, BIT(1), changed, W);
+    }
+    return true;
+}
+
 // ------------------------------------------------------------------ local supports
 // Is there a possible user of output direction d from tile p (neighbour acceptor or out port)?
 static inline bool out_possible(int p, int d) {
     int q = nb(p, d);
     if (q < 0) return portKind[p][d] == 2;
-    return dom[q] & ACC[d];
+    return acc_poss(q, d);
 }
 // Possible feeder into p of items moving in direction e (neighbour pusher at p - e, or an in port).
 static inline bool in_possible(int p, int e) {
     int r = nb(p, OPP(e));
     if (r < 0) return portKind[p][OPP(e)] == 1;
-    return dom[r] & PUSH[e];
+    return push_poss(r, e);
 }
 // I d at p: a possible first exit within reach.
 static inline bool exit_possible(int p, int d) {
@@ -294,8 +328,8 @@ static bool supported(int p, int v) {
 // Why value v is unsupported at p (mirrors supported()): pairs of (cell, mask removed there). Edges are static.
 static void explain_unsupported(int p, int v, Pairs& out) {
     int k = KIND(v), o = DIRV(v);
-    auto outfail = [&](int d) { int q = nb(p, d); if (q >= 0) out.push_back({q, ACC[d]}); };
-    auto infail = [&](int e) { int r = nb(p, OPP(e)); if (r >= 0) out.push_back({r, PUSH[e]}); };
+    auto outfail = [&](int d) { int q = nb(p, d); if (q >= 0) { out.push_back({q, ACC[d]}); yfail(macc[q][d], out); } };
+    auto infail = [&](int e) { int r = nb(p, OPP(e)); if (r >= 0) { out.push_back({r, PUSH[e]}); yfail(mpush[r][e], out); } };
     switch (k) {
     case KB:
         if (!out_possible(p, o)) { outfail(o); return; }
@@ -336,7 +370,7 @@ static bool unit_rules(bool& changed) {
         if (k == KB || k == KO) {
             int q = nb(p, o);
             if (R_ON) base();
-            if (q >= 0 && !setdom(q, dom[q] & ACC[o], changed, W)) return false;
+            if (q >= 0 && !force_disj(q, ACC[o], macc[q][o], why, changed)) return false;
         } else if (k == KS) {
             int cnt = 0, lastd = -1;
             int ds[3] = {o, (o + 1) & 3, (o + 3) & 3};
@@ -344,8 +378,8 @@ static bool unit_rules(bool& changed) {
             if (cnt == 0) return false;
             if (cnt == 1) {
                 int q = nb(p, lastd);
-                if (R_ON) { base(); for (int d : ds) if (d != lastd) { int t = nb(p, d); if (t >= 0) why.push_back({t, ACC[d]}); } }
-                if (q >= 0 && !setdom(q, dom[q] & ACC[lastd], changed, W)) return false;
+                if (R_ON) { base(); for (int d : ds) if (d != lastd) { int t = nb(p, d); if (t >= 0) { why.push_back({t, ACC[d]}); yfail(macc[t][d], why); } } }
+                if (q >= 0 && !force_disj(q, ACC[lastd], macc[q][lastd], why, changed)) return false;
             }
         } else if (k == KI) {
             Mask od = BIT(VAL(KO, o));
@@ -399,17 +433,39 @@ static bool unit_rules(bool& changed) {
                 int e = es[j];
                 int r = nb(p, OPP(e));
                 if (r < 0) { if (portKind[p][OPP(e)] == 1) portfed = 1; continue; }
-                if (dom[r] & PUSH[e]) { cnt++; laste = e; }
+                if (push_poss(r, e)) { cnt++; laste = e; }
             }
             if (!portfed) {
                 if (cnt == 0) return false;
                 if (cnt == 1) {
                     int r = nb(p, OPP(laste));
-                    if (R_ON) { base(); for (int j = 0; j < ne; j++) { int e = es[j]; if (e == laste) continue; int t = nb(p, OPP(e)); if (t >= 0) why.push_back({t, PUSH[e]}); } }
-                    if (!setdom(r, dom[r] & PUSH[laste], changed, W)) return false;
+                    if (R_ON) { base(); for (int j = 0; j < ne; j++) { int e = es[j]; if (e == laste) continue; int t = nb(p, OPP(e)); if (t >= 0) { why.push_back({t, PUSH[e]}); yfail(mpush[t][e], why); } } }
+                    if (!force_disj(r, PUSH[laste], mpush[r][laste], why, changed)) return false;
                 }
             }
         }
+    }
+    return true;
+}
+
+// Per machine type, sum of its Y = count. Reasons cite only Y cells: the Ys that hold (at most count) or the Ys that
+// are gone (at least count).
+static bool count_rules(bool& changed) {
+    static Pairs why;
+    for (int t = 0; t < (int)mtypes.size(); t++) {
+        int one = 0, poss = 0, cnt = mtypes[t].count;
+        for (int y = 0; y < NY; y++) if (places[y].type == t) { Mask m = dom[YC0 + y]; one += m == BIT(1); poss += (m & BIT(1)) != 0; }
+        if (one < cnt && poss > cnt) continue;
+        bool up = poss <= cnt;                                          // the open Ys must hold, else they must go
+        why.clear();
+        for (int y = 0; y < NY; y++) {
+            if (places[y].type != t) continue;
+            Mask m = dom[YC0 + y];
+            if (up ? !(m & BIT(1)) : m == BIT(1)) why.push_back({YC0 + y, up ? BIT(1) : BIT(0)});
+        }
+        if (one > cnt || poss < cnt) { if (R_ON) { CR_dec = false; CRp = why; } return false; }
+        for (int y = 0; y < NY; y++)
+            if (places[y].type == t && !single(dom[YC0 + y]) && !setdom(YC0 + y, up ? BIT(1) : BIT(0), changed, R_ON ? &why : nullptr)) return false;
     }
     return true;
 }
@@ -539,15 +595,45 @@ static void cut_bwd(const vector<char>& S, Pairs& out) {
         }
     }
 }
+// Machines in reach: the piece in front of a possible output is a source, a piece that can push into a possible input a
+// sink (a machine is a source and a sink of flow, so no path needs to pass through it). Why a placement adds no start
+// outside S: its Y is gone, or the end tile cannot take part.
+static bool mach_side(const Place& pl, int i, int& r, int& d) {        // i < 0: the output front, else input i's pusher
+    if (i < 0) { r = nb(pl.ot, pl.od); d = pl.od; }
+    else { r = nb(pl.ins[i].first, pl.ins[i].second); d = OPP(pl.ins[i].second); }
+    return r >= 0;
+}
+static void mach_starts(bool fwd, vector<int>& st) {
+    for (int y = 0; y < NY; y++) {
+        auto& pl = places[y];
+        if (!(dom[YC0 + y] & BIT(1))) continue;
+        for (int i = fwd ? -1 : 0; i < (fwd ? 0 : (int)pl.ins.size()); i++) {
+            int r, d;
+            if (mach_side(pl, i, r, d) && (dom[r] & (fwd ? ACC[d] : PUSH[d]))) st.push_back(r);
+        }
+    }
+}
+static void mach_cut(bool fwd, const vector<char>& S, Pairs& out) {
+    for (int y = 0; y < NY; y++) {
+        auto& pl = places[y];
+        for (int i = fwd ? -1 : 0; i < (fwd ? 0 : (int)pl.ins.size()); i++) {
+            int r, d;
+            if (!mach_side(pl, i, r, d) || S[r]) continue;
+            if (dom[YC0 + y] & BIT(1)) out.push_back({r, fwd ? ACC[d] : PUSH[d]}); else out.push_back({YC0 + y, BIT(1)});
+        }
+    }
+}
 static bool reach(bool& changed) {
     static vector<int> st;
     static vector<char> f, b;
     static Pairs whyf, whyb;
     st.clear(); whyf.clear(); whyb.clear();
     for (auto& pt : ins) if (pt.live) st.push_back(pt.cell);
+    if (NY) mach_starts(true, st);
     bfs_fwd(st, f);
     st.clear();
     for (auto& pt : outs) st.push_back(pt.cell);
+    if (NY) mach_starts(false, st);
     bfs_bwd(st, b);
     bool hf = false, hb = false;
     for (int p = 0; p < N; p++) {
@@ -555,8 +641,8 @@ static bool reach(bool& changed) {
         if (!(dom[p] & ~BIT_E)) continue;
         const Pairs* W = nullptr;
         if (R_ON) {
-            if (!f[p]) { if (!hf) { cut_fwd(f, whyf); hf = true; } W = &whyf; }
-            else { if (!hb) { cut_bwd(b, whyb); hb = true; } W = &whyb; }
+            if (!f[p]) { if (!hf) { cut_fwd(f, whyf); if (NY) mach_cut(true, f, whyf); hf = true; } W = &whyf; }
+            else { if (!hb) { cut_bwd(b, whyb); if (NY) mach_cut(false, b, whyb); hb = true; } W = &whyb; }
         }
         if (!setdom(p, dom[p] & BIT_E, changed, W)) return false;
     }
@@ -579,11 +665,11 @@ static bool reach(bool& changed) {
                 any = true;
                 for (int c = 0; c < NC; c++) if (lv[i]->vec[c] > 0) got[j * NC + c] = 1;
             }
-        if (!any) { if (R_ON) { lane(i); CRp.clear(); cut_fwd(f, CRp); CR_dec = false; } return false; }
+        if (!any && !NY) { if (R_ON) { lane(i); CRp.clear(); cut_fwd(f, CRp); CR_dec = false; } return false; }   // (a lane may end in machines)
     }
     for (size_t j = 0; j < outs.size(); j++)
         for (int c = 0; c < NC; c++)
-            if (outs[j].vec[c] > 0 && !got[j * NC + c]) {
+            if (outs[j].vec[c] > 0 && !got[j * NC + c] && !made[c]) {   // (machines only absorb what they do not make)
                 if (R_ON) {
                     CRp.clear(); CR_dec = false;
                     for (size_t i = 0; i < lv.size(); i++) if (lv[i]->vec[c] > 0) { lane(i); cut_fwd(f, CRp); }
@@ -1340,7 +1426,7 @@ vector<FRow> frows;
 // Link literals: cells N .. NT-1 with values 0 (absent) and 1 (present), one per surface link and channel key,
 // defined by the tiles (see lit_prop). Flow existence cites the literal, so a nogood says "no link" in one item.
 int NT = 0;
-vector<int> key_lit, lit_key;                          // key -> literal cell or -1; literal cell - N -> key
+vector<int> key_lit, lit_key;                          // key -> literal cell or -1; literal cell - LIT0 -> key
 // The reason item for "hi_j <= fb[0][j]". A flow that is 0 because its key is absent cites the absence itself (the
 // literal lacks 1, or the tile lacks the entry/exit value), so no "flow <= 0" atom reaches a clause.
 static pair<int, Mask> hi_item(int j) {
@@ -1367,8 +1453,8 @@ static bool key_possible(const FKey& k, Pairs* why) {
     int p = k.p, d = k.d;
     if (k.kind == 0) {
         int q = nb(p, d);
-        if (!(dom[p] & PUSH[d])) { if (why) why->push_back({p, PUSH[d]}); return false; }
-        if (!(dom[q] & ACC[d])) { if (why) why->push_back({q, ACC[d]}); return false; }
+        if (!push_poss(p, d)) { if (why) { why->push_back({p, PUSH[d]}); yfail(mpush[p][d], *why); } return false; }
+        if (!acc_poss(q, d)) { if (why) { why->push_back({q, ACC[d]}); yfail(macc[q][d], *why); } return false; }
         return true;
     }
     if (k.kind == 1 || k.kind == 2) {
@@ -1400,13 +1486,17 @@ static bool lit_prop(int k, bool& changed) {
     static Pairs why;
     why.clear();
     if ((dom[c] & T) && !key_possible(fkeys[k], &why)) return setdom(c, dom[c] & F, changed, &why);   // reason only if new
-    if (fkeys[k].kind == 0) {
+    if (fkeys[k].kind == 0) {                                          // ends may be machines (see acc_poss)
         int q = nb(p, d);
-        bool cp = !(dom[p] & ~PUSH[d]), cq = !(dom[q] & ~ACC[d]);
-        if (cp && cq) { why = {{p, ALL & ~PUSH[d]}, {q, ALL & ~ACC[d]}}; return setdom(c, dom[c] & T, changed, &why); }
-        if (dom[c] == T) { why = {{c, F}}; return setdom(p, dom[p] & PUSH[d], changed, &why) && setdom(q, dom[q] & ACC[d], changed, &why); }
-        if (dom[c] == F && cp) { why = {{c, T}, {p, ALL & ~PUSH[d]}}; return setdom(q, dom[q] & ~ACC[d], changed, &why); }
-        if (dom[c] == F && cq) { why = {{c, T}, {q, ALL & ~ACC[d]}}; return setdom(p, dom[p] & ~PUSH[d], changed, &why); }
+        int yp = ysure(mpush[p][d]), yq = ysure(macc[q][d]);
+        bool tp = !(dom[p] & ~PUSH[d]), tq = !(dom[q] & ~ACC[d]), cp = tp || yp >= 0, cq = tq || yq >= 0;
+        pair<int, Mask> wp = tp ? make_pair(p, ALL & ~PUSH[d]) : make_pair(yp, BIT(0));   // why p surely pushes d
+        pair<int, Mask> wq = tq ? make_pair(q, ALL & ~ACC[d]) : make_pair(yq, BIT(0));
+        auto none = [&](const vector<int>& ys) { for (int y : ys) if (!setdom(y, dom[y] & BIT(0), changed, &why)) return false; return true; };
+        if (cp && cq) { why = {wp, wq}; return setdom(c, dom[c] & T, changed, &why); }
+        if (dom[c] == T) { why = {{c, F}}; static Pairs w2; w2 = why; return force_disj(p, PUSH[d], mpush[p][d], why, changed) && force_disj(q, ACC[d], macc[q][d], w2, changed); }
+        if (dom[c] == F && cp) { why = {{c, T}, wp}; return setdom(q, dom[q] & ~ACC[d], changed, &why) && none(macc[q][d]); }
+        if (dom[c] == F && cq) { why = {{c, T}, wq}; return setdom(p, dom[p] & ~PUSH[d], changed, &why) && none(mpush[p][d]); }
         return true;
     }
     Mask bi = BIT(VAL(KI, d)), bo = BIT(VAL(KO, d));
@@ -1475,11 +1565,13 @@ static bool lcg_build() {
             if ((dom[p] & BIT(VAL(KO, d))) && r >= 0 && uk[r][d] >= 0) { xk[p][d] = fkeys.size(); fkeys.push_back({2, p, d}); }
         }
     int K = fkeys.size(), NV = K * NC;
-    key_lit.assign(K, -1); lit_key.clear(); NT = N;
-    for (int k = 0; k < K; k++)
+    key_lit.assign(K, -1); lit_key.clear(); NT = LIT0;
+    for (int k = 0; k < K; k++) {
         if ((fkeys[k].kind == 0 || fkeys[k].kind == 3) && NT < MAXN) { key_lit[k] = NT; lit_key.push_back(k); dom[NT++] = BIT(0) | BIT(1); }
-    memset(ev_lvl + N * 17, 0, sizeof(int) * (NT - N) * 17);
-    memset(ev_pos + N * 17, -1, sizeof(int) * (NT - N) * 17);
+        else if (fkeys[k].kind == 0 && NY) { fprintf(stderr, "too large: machines need a literal per link\n"); exit(2); }
+    }
+    memset(ev_lvl + LIT0 * 17, 0, sizeof(int) * (NT - LIT0) * 17);
+    memset(ev_pos + LIT0 * 17, -1, sizeof(int) * (NT - LIT0) * 17);
     for (int s = 0; s < 2; s++) { fb[s].assign(NV, s == 0 ? D : 0); fhist[s].assign(NV, {}); }
     ng_rewatch = true;
     bevs.clear();
@@ -1502,20 +1594,22 @@ static bool lcg_build() {
             }
     for (int p = 0; p < N; p++) {
         if (dom[p] == BIT_E) continue;
-        FRow cap{{}, D, false, {}};
+        Pairs nomach;                                                  // balance and capacity hold unless p is a machine tile
+        for (int y : ycover[p]) nomach.push_back({y, BIT(0)});
+        FRow cap{{}, D, false, nomach};
         for (int c = 0; c < NC; c++) {
-            FRow r{{}, port(p, 2, c) - port(p, 1, c), true, {}};     // inflow - outflow = drain - src
+            FRow r{{}, port(p, 2, c) - port(p, 1, c), true, nomach};  // inflow - outflow = drain - src
             for (int d = 0; d < 4; d++) {
                 int q = nb(p, OPP(d));
                 if (q >= 0) { add(r, lk[q][d], c, 1); add(cap, lk[q][d], c, 1); }
                 add(r, xk[p][d], c, 1); add(cap, xk[p][d], c, 1);
                 add(r, lk[p][d], c, -1); add(r, ek[p][d], c, -1);
             }
-            if (r.a.empty()) { if (r.b) return false; } else { frows.push_back(r); rc.push_back({p, c}); }
+            if (r.a.empty() && (!r.b || nomach.empty())) { if (r.b) return false; } else { frows.push_back(r); rc.push_back({p, c}); }
             cap.b -= port(p, 1, c);
         }
-        if (cap.b < 0) return false;
-        if (!cap.a.empty()) { frows.push_back(cap); rc.push_back({-1, -1}); }
+        if (cap.b < 0 && nomach.empty()) return false;
+        if (!cap.a.empty() || cap.b < 0) { frows.push_back(cap); rc.push_back({-1, -1}); }
         for (int o = 0; o < 4; o++) {                                  // splitter S o at p: an output that is certainly
             Mask so = BIT(VAL(KS, o));                                 // used carries the share; any other carries the
             if (!(dom[p] & so)) continue;                              // share or nothing
@@ -1540,7 +1634,7 @@ static bool lcg_build() {
     // cannot add rows up, and these sums are what most leaf refutations of the LP combined.
     size_t nb0 = frows.size();
     vector<long long> acc(NV, 0);
-    for (int axis = 0; lcg_cuts && axis < 2; axis++)
+    for (int axis = 0; lcg_cuts && !NY && axis < 2; axis++)        // (balance rows under machines do not add up)
         for (int x = 0; x < (axis ? H : W) - 1; x++)
             for (int c = 0; c < NC; c++) {
                 FRow r{{}, 0, true, {}};
@@ -1554,14 +1648,19 @@ static bool lcg_build() {
                 for (int j : touched) { if (acc[j]) { unit &= llabs(acc[j]) == 1; r.a.push_back({j, (int)acc[j]}); } acc[j] = 0; }
                 if (unit && !r.a.empty()) frows.push_back(r);
             }
-    var_rows.assign(NV, {}); cell_keys.assign(N, {}); cell_rows.assign(N, {});
+    var_rows.assign(NV, {}); cell_keys.assign(LIT0, {}); cell_rows.assign(LIT0, {});
     for (int i = 0; i < (int)frows.size(); i++) {
         for (auto& t : frows[i].a) var_rows[t.first].push_back({i, frows[i].eq ? 3 : t.second > 0 ? 2 : 1});
         for (auto& e : frows[i].enf) cell_rows[e.first].push_back({i, e.second});
     }
     for (int k = 0; k < K; k++) {                                      // cells a key's existence or back-filter reads
         auto& fk = fkeys[k];
-        if (fk.kind == 0) { cell_keys[fk.p].push_back(k); cell_keys[nb(fk.p, fk.d)].push_back(k); }
+        if (fk.kind == 0) {
+            int q = nb(fk.p, fk.d);
+            cell_keys[fk.p].push_back(k); cell_keys[q].push_back(k);
+            for (int y : mpush[fk.p][fk.d]) cell_keys[y].push_back(k);
+            for (int y : macc[q][fk.d]) cell_keys[y].push_back(k);
+        }
         else if (fk.kind != 3) cell_keys[fk.p].push_back(k);
         else for (int n = -REACH; n <= REACH; n++) {
             int q = n < 0 ? nbn(fk.p, OPP(fk.d), -n) : nbn(fk.p, fk.d, n);
@@ -1604,7 +1703,7 @@ static bool lcg_prop(bool& changed) {
     while (true) {
         for (; lcg_qhead < trail.size(); lcg_qhead++) {
             int e = trail[lcg_qhead].first;
-            if (e >= N) pushk(lit_key[e - N]);
+            if (e >= LIT0) pushk(lit_key[e - LIT0]);
             else if (e >= 0) { for (int k : cell_keys[e]) pushk(k); for (auto& rm : cell_rows[e]) if (!(dom[e] & ~rm.second)) pushe(rm.first); }
             else {
                 int j = -1 - e, side = trail[lcg_qhead].second;
@@ -1890,6 +1989,7 @@ static bool local_fix() {
         if (lf_all) { for (int p = 0; p < N; p++) add(p); lf_all = false; lf_qhead = trail.size(); }
         for (; lf_qhead < trail.size(); lf_qhead++) {
             int q = trail[lf_qhead].first;
+            if (q >= YC0 && q < LIT0) for (int r : ywatch[q - YC0]) add(r);
             if (q < 0 || q >= N) continue;
             for (int d = 0; d < 4; d++) for (int n = 1; n <= REACH; n++) { int r = nbn(q, d, n); if (r < 0) break; add(r); }
         }
@@ -1912,7 +2012,8 @@ static bool local_fix() {
             }
         }
         if (!unit_rules(changed)) return false;
-        bool sr = use_sat && !(lcg_on && lcg_lean);
+        if (NY && !count_rules(changed)) return false;
+        bool sr = use_sat && !(lcg_on && lcg_lean) && !NY;   // (the checks without reasons know no machines)
         if (sr && !sat_rules(changed)) return false;
         if (sr && !outsplit_rules(changed)) return false;
         if (!nogoods.empty() && !ng_off && !nogood_prop(changed)) return false;
@@ -1924,7 +2025,7 @@ static bool propagate() {
     while (true) {
         if (!local_fix()) return false;
         bool ch2 = false, due = reach_all;                              // reach reads tiles only: skip it when none changed
-        for (size_t t = reach_qhead; t < trail.size() && !due; t++) due = trail[t].first >= 0 && trail[t].first < N;
+        for (size_t t = reach_qhead; t < trail.size() && !due; t++) due = trail[t].first >= 0 && trail[t].first < LIT0;   // tiles, Y
         reach_all = false; reach_qhead = trail.size();
         fail_code = 1;
         if (due && !reach(ch2)) return false;
@@ -1936,7 +2037,7 @@ static bool propagate() {
             if (!lcg_prop(chb)) return false;
             fail_code = 0;
             if (chb) continue;
-        } else if (use_bounds) {
+        } else if (use_bounds && !NY) {
             bool chb = false;
             fail_code = 6;
             if (!lp_check(lp_maxvars, 1, &chb)) return false;
@@ -1945,7 +2046,7 @@ static bool propagate() {
         }
         break;
     }
-    if (!(lcg_on && lcg_lean)) {
+    if (!(lcg_on && lcg_lean) && !NY) {
         fail_code = 2;
         if (!flow_lb()) return false;
         fail_code = 3;
@@ -1958,7 +2059,7 @@ static bool propagate() {
     bool run = lp_gapmax > 0 ? ++lp_tick >= lp_gap : lpk <= 1 || path_depth() % lpk == 0;
     double cap = lp_share + lp_k * leaf_rate;
     if (lcg_on && cap < 1 && lp_work / 6 > cap * (lp_work / 6 + prop_work)) run = false;
-    if (use_lp && run) {                          // adaptive: AIMD on the gap between LP calls (prune: halve, else +1)
+    if (use_lp && run && (lcg_on || !NY)) {                          // adaptive: AIMD on the gap between LP calls (prune: halve, else +1)
         lp_tick = 0;
         bool ok = true;
         if (lcg_on) ok = lcg_lp();
@@ -1975,6 +2076,7 @@ static bool propagate() {
 // ------------------------------------------------------------------ exact leaf check (check.py semantics)
 // returns 1 ok, 0 fail, -1 uncertain (overflow)
 static int leaf_check() {
+    if (NY) return -1;                                                  // machines: no exact leaf check yet
     vector<int> idx(N, -1), cells;
     for (int p = 0; p < N; p++) if (dom[p] != BIT_E) { idx[p] = cells.size(); cells.push_back(p); }
     int n = cells.size();
@@ -2903,7 +3005,9 @@ static int cdcl_solve() {
         if (timed_out) { R_ON = false; return 2; }
         int p = -1, v = -1;                                             // the open literal of most activity
         double best = -1;
-        for (int q = 0; q < (lcg_on ? NT : N); q++) {
+        for (int q = YC0; q < LIT0; q++)                               // machines first: place the most active open Y
+            if (!single(dom[q]) && max(vact[q * 17], vact[q * 17 + 1]) > best) { best = max(vact[q * 17], vact[q * 17 + 1]); p = q; v = 1; }
+        for (int q = p < 0 ? 0 : NT; q < (lcg_on ? NT : N); q++) {
             if (single(dom[q])) continue;
             for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; p = q; v = w; } }
         }
@@ -3022,20 +3126,122 @@ static bool setup_ports(const vector<Port>& ports) {
     return true;
 }
 
+// ---- machine geometry (bmsolver/machines.json) and placements
+struct MRot { int o; vector<array<int, 2>> tiles; vector<array<int, 3>> ins, outs; };
+map<int, vector<MRot>> mgeo;
+vector<vector<int>> mrots;                                             // per type: allowed rotations, empty = all
+static void load_geometry(const string& file) {
+    ifstream f(file);
+    if (!f) { fprintf(stderr, "cannot read %s (--machines-json)\n", file.c_str()); exit(2); }
+    stringstream ss; ss << f.rdbuf();
+    string txt = ss.str();
+    JParser jp(txt);
+    JV g = jp.parse();
+    for (auto& kv : g.obj)
+        for (auto& r : kv.second["rots"].arr) {
+            MRot m; m.o = r["o"].i();
+            for (auto& t : r["tiles"].arr) m.tiles.push_back({(int)t[0].i(), (int)t[1].i()});
+            for (auto& t : r["inputs"].arr) m.ins.push_back({(int)t[0].i(), (int)t[1].i(), (int)t[2].i()});
+            for (auto& t : r["outputs"].arr) m.outs.push_back({(int)t[0].i(), (int)t[1].i(), (int)t[2].i()});
+            mgeo[atoi(kv.first.c_str())].push_back(m);
+        }
+}
+// Every placement that fits on the active ports (model.py: inside, on no fixed tile), less the ones that can never be
+// part of a valid layout: an output across the window edge needs an out port there wanting exactly make, and an in
+// port straight into an input must carry one kind (pure feed).
+static void setup_machines() {
+    places.clear(); ywatch.clear();
+    for (int p = 0; p < N; p++) { ycover[p].clear(); for (int d = 0; d < 4; d++) { macc[p][d].clear(); mpush[p][d].clear(); } }
+    vector<char> fixd(N, 0);
+    for (auto& ft : fixedTiles) fixd[ft.first] = 1;
+    for (int t = 0; t < (int)mtypes.size(); t++)
+        for (auto& r : mgeo[mtypes[t].bid]) {
+            if (!mrots[t].empty() && find(mrots[t].begin(), mrots[t].end(), r.o) == mrots[t].end()) continue;
+            for (int ay = -4; ay < H + 4; ay++)
+                for (int ax = -4; ax < W + 4; ax++) {
+                    Place pl{t, ax, ay, r.o, {}, {}, -1, -1};
+                    auto cell = [&](int a, int b) { int x = ax + a, y = ay + b; return x < 0 || y < 0 || x >= W || y >= H ? -1 : y * W + x; };
+                    bool ok = true;
+                    for (auto& tt : r.tiles) { int c = cell(tt[0], tt[1]); if (c < 0 || fixd[c]) ok = false; else pl.tiles.push_back(c); }
+                    if (!ok) continue;
+                    pl.ot = cell(r.outs[0][0], r.outs[0][1]); pl.od = r.outs[0][2];
+                    if (nb(pl.ot, pl.od) < 0) {
+                        if (portKind[pl.ot][pl.od] != 2) continue;
+                        for (int c = 0; c < NC; c++) if (portVec[pl.ot][pl.od][c] != mtypes[t].make[c]) ok = false;
+                    }
+                    for (auto& in : r.ins) {
+                        int c = cell(in[0], in[1]), s = in[2], kinds = 0;
+                        pl.ins.push_back({c, s});
+                        if (nb(c, s) < 0 && portKind[c][s] == 1) for (int k = 0; k < NC; k++) kinds += portVec[c][s][k] > 0;
+                        if (kinds > 1) ok = false;
+                    }
+                    if (ok) places.push_back(pl);
+                }
+        }
+    NY = places.size(); LIT0 = YC0 + NY; NT = LIT0;
+    if (LIT0 > MAXN) { fprintf(stderr, "too large: %d placements\n", NY); exit(2); }
+    for (int y = 0; y < NY; y++) {
+        auto& pl = places[y];
+        int yc = YC0 + y;
+        vector<int> w;
+        for (int t : pl.tiles) ycover[t].push_back(yc);
+        mpush[pl.ot][pl.od].push_back(yc);
+        if (nb(pl.ot, pl.od) >= 0) w.push_back(nb(pl.ot, pl.od));
+        for (auto& in : pl.ins) {
+            macc[in.first][OPP(in.second)].push_back(yc);
+            if (nb(in.first, in.second) >= 0) w.push_back(nb(in.first, in.second));
+        }
+        ywatch.push_back(w);
+    }
+}
+// Clauses of the machine model, as root nogoods (the nogood DB propagates them with reasons):
+// cover: Y -> each of its tiles is empty (so a piece rules Y out) and at most one Y per tile; output: Y -> the tile in
+// front accepts the output direction, as a piece or a machine input (gamesim links a machine output straight into a
+// machine input); ports: an out port's tile pushes across it, as a piece or a machine output, and an in port's tile
+// accepts from it, as a piece or a machine input.
+static void machine_clauses() {
+    std::set<pair<int, int>> pairs;
+    for (int y = 0; y < NY; y++) {
+        auto& pl = places[y];
+        int yc = YC0 + y;
+        for (int t : pl.tiles) {
+            nogoods.push_back({{yc, BIT(1)}, {t, ALL & ~BIT_E}});
+            for (int z : ycover[t]) if (z > yc) pairs.insert({yc, z});
+        }
+        int q = nb(pl.ot, pl.od);
+        if (q < 0) continue;
+        vector<pair<int, Mask>> ng = {{yc, BIT(1)}, {q, ALL & ~ACC[pl.od]}};
+        for (int z : macc[q][pl.od]) ng.push_back({z, BIT(0)});
+        nogoods.push_back(ng);
+    }
+    for (auto& pr : pairs) nogoods.push_back({{pr.first, BIT(1)}, {pr.second, BIT(1)}});
+    for (int p = 0; p < N; p++)
+        for (int d = 0; d < 4; d++) {
+            if (nb(p, d) >= 0 || !portKind[p][d]) continue;
+            bool out = portKind[p][d] == 2;
+            auto& ys = out ? mpush[p][d] : macc[p][OPP(d)];
+            if (ys.empty()) continue;
+            vector<pair<int, Mask>> ng = {{p, ALL & ~(out ? PUSH[d] : ACC[OPP(d)])}};
+            for (int y : ys) ng.push_back({y, BIT(0)});
+            nogoods.push_back(ng);
+        }
+}
+
 static bool init_domains() {
     trail.clear(); trail_ev.clear(); trail_pool.clear(); evtrail.clear(); rpool.clear();
     for (int p = 0; p < N; p++) dom[p] = ALL;
+    for (int y = YC0; y < LIT0; y++) dom[y] = BIT(0) | BIT(1);
     bool ch = false;
     for (auto& ft : fixedTiles) if (!setdom(ft.first, dom[ft.first] & ft.second, ch)) return false;
     for (int p = 0; p < N; p++)
-        for (int d = 0; d < 4; d++) {
+        for (int d = 0; d < 4; d++) {                                  // (a machine there makes the tile empty)
             if (nb(p, d) >= 0) continue;
-            if (portKind[p][d] == 2) { if (!setdom(p, dom[p] & PUSH[d], ch)) return false; }
-            else if (portKind[p][d] == 1) { if (!setdom(p, dom[p] & ACC[OPP(d)], ch)) return false; }
+            if (portKind[p][d] == 2) { if (!setdom(p, dom[p] & (PUSH[d] | (mpush[p][d].empty() ? 0 : BIT_E)), ch)) return false; }
+            else if (portKind[p][d] == 1) { if (!setdom(p, dom[p] & (ACC[OPP(d)] | (macc[p][OPP(d)].empty() ? 0 : BIT_E)), ch)) return false; }
         }
     trail.clear(); trail_ev.clear(); trail_pool.clear(); evtrail.clear(); rpool.clear();
-    memset(ev_lvl, 0, sizeof(int) * N * 17);
-    memset(ev_pos, -1, sizeof(int) * N * 17);
+    memset(ev_lvl, 0, sizeof(int) * LIT0 * 17);
+    memset(ev_pos, -1, sizeof(int) * LIT0 * 17);
     ng_qhead = 0; ng_rewatch = true; lf_all = true; reach_all = true;
     return true;
 }
@@ -3089,19 +3295,37 @@ int main(int argc, char** argv) {
         else if (a == "--wmode" && i + 1 < argc) wmode = atoi(argv[++i]);
         else if (a == "--branch" && i + 1 < argc) branch_mode = atoi(argv[++i]);
         else if (a == "--lpmax" && i + 1 < argc) lp_maxvars = atoi(argv[++i]);
+        else if (a == "--machines-json" && i + 1 < argc) geofile = argv[++i];
     }
     ifstream f(path);
     stringstream ss; ss << f.rdbuf();
     string txt = ss.str();
     JParser jp(txt);
     JV spec = jp.parse();
-    W = spec["W"].i(); H = spec["H"].i(); N = W * H; NT = N;
+    W = spec["W"].i(); H = spec["H"].i(); N = W * H; NT = N; YC0 = LIT0 = N;
     if (N > MAXN) { fprintf(stderr, "too large\n"); return 2; }
     nb_init();
     D = spec["D"].i() * (DS ? DS : 1); NC = spec.has("ncom") ? spec["ncom"].i() : 1;
     if (N > MAXN || NC > MAXC) { fprintf(stderr, "too large\n"); return 2; }
     if (spec.has("ports")) for (auto& a : spec["ports"].arr) fixedPorts.push_back(read_port(a));
     if (spec.has("fixed")) for (auto& a : spec["fixed"].arr) fixedTiles.push_back({(int)(a[1].i() * W + a[0].i()), code_mask(a[2])});
+    if (spec.has("machines") && spec["machines"].size()) {
+        if (spec.has("closed_edges") && spec["closed_edges"].b) { fprintf(stderr, "closed_edges is not supported\n"); return 2; }
+        if (!use_cdcl || !use_lcg || !DS) { fprintf(stderr, "machines need CDCL, LCG and --dstrict\n"); return 2; }
+        if (geofile.empty()) { string a0 = argv[0]; size_t k = a0.rfind('/'); geofile = (k == string::npos ? string(".") : a0.substr(0, k)) + "/../bmsolver/machines.json"; }
+        load_geometry(geofile);
+        for (auto& m : spec["machines"].arr) {
+            MType t{(int)m["bid"].i(), (int)m["count"].i(), {}, {}};
+            for (size_t c = 0; c < m["need"].size(); c++) t.need[c] = m["need"][c].i() * DS;
+            for (size_t c = 0; c < m["make"].size(); c++) { t.make[c] = m["make"][c].i() * DS; if (t.make[c] > 0) made[c] = true; }
+            if (!mgeo.count(t.bid)) { fprintf(stderr, "unknown machine %d\n", t.bid); return 2; }
+            if (m.has("partial") && m["partial"].b) { fprintf(stderr, "partial machines are not supported\n"); return 2; }
+            for (auto& r : mgeo[t.bid]) if (r.outs.size() != 1 || r.ins.empty()) { fprintf(stderr, "machine %d: one output and some input needed\n", t.bid); return 2; }
+            vector<int> rots;
+            if (m.has("rots") && m["rots"].t == JV::ARR) for (auto& o : m["rots"].arr) rots.push_back(o.i());
+            mtypes.push_back(t); mrots.push_back(rots);
+        }
+    }
     if (spec.has("port_options"))
         for (auto& g : spec["port_options"].arr) {
             vector<vector<Port>> grp;
@@ -3115,8 +3339,9 @@ int main(int argc, char** argv) {
     while (!done) {
         vector<Port> ports = fixedPorts;
         for (size_t g = 0; g < portGroups.size(); g++) for (auto& pt : portGroups[g][sel[g]]) ports.push_back(pt);
-        if (setup_ports(ports) && init_domains()) {
+        if (setup_ports(ports) && (setup_machines(), init_domains())) {
             nogoods.clear(); ng_lbd.clear(); ng_used.clear(); ng_rewatch = true;
+            machine_clauses();
             have_root = false; probed_root = false;
             int r = 0;
             long long k = 0;
@@ -3148,10 +3373,15 @@ int main(int argc, char** argv) {
             }
             printf("\n");
         }
+        for (int y = 0; y < NY; y++)
+            if (dom[YC0 + y] == BIT(1)) printf("MACHINE %d %d %d %d\n", places[y].type, places[y].ax, places[y].ay, places[y].o);
         printf("OPTIONS");
         for (int s : foundSel) printf(" %d", s);
         printf("\n");
-    } else if (exhaustive && uncertain == 0) printf("STATUS INFEASIBLE\n");
+    } else if (exhaustive && uncertain == 0) {
+        printf("STATUS INFEASIBLE\n");
+        if (!mtypes.empty()) printf("SCOPE belts, splitters, undergrounds and whole machines (no arms, storage or partial machines), pinned ports, real flows\n");
+    }
     else printf("STATUS UNKNOWN\n");
     printf("TIME %.3f NODES %lld FAILS %lld LEAVES %lld UNCERTAIN %lld LP %lld/%lld/%lld/%lld RESTARTS %lld NOGOODS %zu PROBES %lld/%lld LEARNED %lld/%lld BOUNDS %lld/%lld/%lld EXACT\n", el, nodes, fails, leaves, uncertain, lp_calls, lp_prunes, lp_cert_fail, lp_warm, n_restarts, nogoods.size(), probes, probe_removed, learned, learn_checks, bnd_calls, bnd_fails, bnd_filters);
     if (use_cdcl) printf("CDCL conflicts %lld learned %lld avglen %.1f badreasons %lld gexpl %lld/%lld lcg %lld/%lld lp %lld/%lld/%lld mindrop %lld/%lld reprobe %lld/%lld %.1fs\n", conflicts, learned_cdcl, learned_cdcl ? (double)learned_cdcl_len / learned_cdcl : 0.0, bad_reasons, gexpl, gexpl_checks, lcg_props, lcg_fails, lcglp_calls, lcglp_prunes, lcglp_warm, min_dropped, bin_dropped, rp_probes, rp_fixed, reprobe_time);

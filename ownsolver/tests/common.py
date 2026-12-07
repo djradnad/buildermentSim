@@ -347,7 +347,9 @@ def machine_check(win, grid, placed):
             if c is None or od not in push_dirs(c):
                 return False, 'output port %s not pushed' % ((p, od),)
             sinks.add((p, od))
-    # machine outputs: the piece in front takes the product (a source there), or an out port does
+    # machine outputs: the piece in front takes the product (a source there), or a machine input there does (gamesim
+    # links a machine output straight into a machine input), or an out port does
+    direct_mm = []                                                        # (from machine, to machine)
     for k, (ti, mts, ins, outs) in enumerate(parts):
         make = [Fraction(b, D) for b in win.machines[ti]['make']]
         if len(outs) != 1:
@@ -358,6 +360,9 @@ def machine_check(win, grid, placed):
             if win.ports[(t, od)][0] != 'out':
                 return False, 'machine %d pushes into an input port' % k
             direct_out[(t, od)] = [a + b for a, b in zip(direct_out.get((t, od), [Fraction(0)] * nc), make)]
+            continue
+        if q in mtile and (q, od) in acc_side:
+            direct_mm.append((k, acc_side[(q, od)]))
             continue
         c = tiles.get(q)
         if c is None or not accepts(c, od):
@@ -393,6 +398,11 @@ def machine_check(win, grid, placed):
         if sum(1 for x in v if x) > 1:
             return False, 'mixed feed %s into machine %d' % (s_, k)
         got_in[k] = [a + b for a, b in zip(got_in[k], v)]
+    for k, k2 in direct_mm:
+        make = [Fraction(b, D) for b in win.machines[parts[k][0]]['make']]
+        if sum(1 for x in make if x) > 1:
+            return False, 'mixed feed from machine %d into machine %d' % (k, k2)
+        got_in[k2] = [a + b for a, b in zip(got_in[k2], make)]
     for k, (ti, mts, ins, outs) in enumerate(parts):
         need = [Fraction(b, D) for b in win.machines[ti]['need']]
         if got_in[k] != need:
@@ -413,4 +423,6 @@ def machine_check(win, grid, placed):
             return False, 'stuck %s' % (p,)
         if sum(v) == 0:
             return False, 'idle piece %s' % (p,)
+    if direct_mm:                                                         # allowed (gamesim), not yet confirmed in game
+        return True, 'ok (%d machine-to-machine links, unconfirmed in game)' % len(direct_mm)
     return True, 'ok'
