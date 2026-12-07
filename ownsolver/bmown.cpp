@@ -1427,6 +1427,8 @@ vector<FRow> frows;
 // defined by the tiles (see lit_prop). Flow existence cites the literal, so a nogood says "no link" in one item.
 int NT = 0;
 vector<int> key_lit, lit_key;                          // key -> literal cell or -1; literal cell - LIT0 -> key
+vector<int> kc0, kkey;                                 // key -> first pure-feed literal or -1; pure-feed literal - first -> key
+static inline void ev_init(int c) { memset(ev_lvl + c * 17, 0, sizeof(int) * 17); memset(ev_pos + c * 17, -1, sizeof(int) * 17); }
 // The reason item for "hi_j <= fb[0][j]". A flow that is 0 because its key is absent cites the absence itself (the
 // literal lacks 1, or the tile lacks the entry/exit value), so no "flow <= 0" atom reaches a clause.
 static pair<int, Mask> hi_item(int j) {
@@ -1620,14 +1622,47 @@ static bool lcg_build() {
                     bool v1 = nb(p, d1) >= 0, v2 = nb(p, d2) >= 0;
                     if ((v1 ? lk[p][d1] < 0 : portKind[p][d1] != 2) || (v2 ? lk[p][d2] < 0 : portKind[p][d2] != 2)) continue;
                     if (!v1 && !v2) continue;
-                    for (int c = 0; c < NC; c++) {                     // f1 - f2 <= 0, port shares as constants
-                        FRow r{{}, 0, false, {{p, so}}};
-                        if (v1) add(r, lk[p][d1], c, 1); else r.b -= portVec[p][d1][c];
-                        if (v2) { add(r, lk[p][d2], c, -1); r.enf.push_back({nb(p, d2), ACC[d2]}); } else r.b += portVec[p][d2][c];
-                        frows.push_back(r); rc.push_back({-1, -1});
-                    }
+                    Pairs used = {{v2 ? nb(p, d2) : -1, ACC[d2]}};    // d2 certainly used: a piece there accepts d2,
+                    if (v2) for (int y : macc[nb(p, d2)][d2]) used.push_back({y, BIT(1)});   // or a machine input does
+                    for (auto& u : used)
+                        for (int c = 0; c < NC; c++) {                 // f1 - f2 <= 0, port shares as constants
+                            FRow r{{}, 0, false, {{p, so}}};
+                            if (v1) add(r, lk[p][d1], c, 1); else r.b -= portVec[p][d1][c];
+                            if (v2) { add(r, lk[p][d2], c, -1); r.enf.push_back(u); } else r.b += portVec[p][d2][c];
+                            frows.push_back(r); rc.push_back({-1, -1});
+                        }
                 }
         }
+    }
+    for (int y = 0; y < NY; y++) {                                     // machine y: inflow = need, outflow = make
+        auto& pl = places[y];
+        auto& mt = mtypes[pl.type];
+        for (int c = 0; c < NC; c++) {
+            FRow in{{}, mt.need[c], true, {{YC0 + y, BIT(1)}}};
+            for (auto& i : pl.ins) {
+                int r = nb(i.first, i.second);
+                if (r >= 0) add(in, lk[r][OPP(i.second)], c, 1);
+                else if (portKind[i.first][i.second] == 1) in.b -= portVec[i.first][i.second][c];
+            }
+            frows.push_back(in); rc.push_back({-1, -1});
+            if (nb(pl.ot, pl.od) < 0) continue;                        // an out port wanting make (setup_machines)
+            FRow out{{}, mt.make[c], true, {{YC0 + y, BIT(1)}}};
+            add(out, lk[pl.ot][pl.od], c, 1);
+            frows.push_back(out); rc.push_back({-1, -1});
+        }
+    }
+    // pure feeds: per link into a possible machine input and commodity c, a literal K <-> (flow of c > 0) (exact with
+    // --dstrict: lo >= 1 reads "> 0"); while a machine takes the link, at most one K holds
+    kc0.assign(K, -1); kkey.clear();
+    for (int k = 0; k < K && NC > 1; k++) {
+        auto& fk = fkeys[k];
+        if (fk.kind != 0 || macc[nb(fk.p, fk.d)][fk.d].empty()) continue;
+        if (NT + NC > MAXN) { fprintf(stderr, "too large: pure-feed literals\n"); exit(2); }
+        kc0[k] = NT;
+        for (int c = 0; c < NC; c++) { kkey.push_back(k); ev_init(NT); dom[NT++] = BIT(0) | BIT(1); }
+        for (int y : macc[nb(fk.p, fk.d)][fk.d])
+            for (int a = 0; a < NC; a++)
+                for (int b = a + 1; b < NC; b++) nogoods.push_back({{kc0[k] + a, BIT(1)}, {kc0[k] + b, BIT(1)}, {y, BIT(1)}});
     }
     // cuts: per grid line and commodity, the sum of the balance rows (cell and channel) on one side. Inner links cancel,
     // so the row reads: flow back across the line - flow forward = the ports' net on that side. Interval propagation
@@ -1668,6 +1703,7 @@ static bool lcg_build() {
         }
     }
     for (auto& r : frows) if (DS && (long long)r.a.size() >= DS) { fprintf(stderr, "dstrict off: a row has %zu terms\n", r.a.size()); DS = 0; }
+    if (NY && !DS) { fprintf(stderr, "machines need --dstrict\n"); exit(2); }
     lcg_all = true; lcg_qhead = 0; lcg_x.clear();
     return true;
 }
@@ -1703,7 +1739,7 @@ static bool lcg_prop(bool& changed) {
     while (true) {
         for (; lcg_qhead < trail.size(); lcg_qhead++) {
             int e = trail[lcg_qhead].first;
-            if (e >= LIT0) pushk(lit_key[e - LIT0]);
+            if (e >= LIT0) pushk(e - LIT0 < (int)lit_key.size() ? lit_key[e - LIT0] : kkey[e - LIT0 - lit_key.size()]);
             else if (e >= 0) { for (int k : cell_keys[e]) pushk(k); for (auto& rm : cell_rows[e]) if (!(dom[e] & ~rm.second)) pushe(rm.first); }
             else {
                 int j = -1 - e, side = trail[lcg_qhead].second;
@@ -1742,6 +1778,16 @@ static bool lcg_prop(bool& changed) {
                 } else ok = setdom(p, dom[p] & ~BIT(VAL(fk.kind == 1 ? KI : KO, d)), changed, &why);
                 if (!ok) return fail();
             }
+            if (kc0[k] >= 0)
+                for (int c = 0; c < NC; c++) {                         // pure-feed literal K <-> flow > 0
+                    int kc = kc0[k] + c, j = k * NC + c;
+                    size_t tz = trail.size();
+                    if (dom[kc] == BIT(0)) { why = {{kc, BIT(1)}}; if (!setb(j, 0, 0, why)) return fail(); }
+                    if (dom[kc] == BIT(1)) { why = {{kc, BIT(0)}}; if (!setb(j, 1, 1, why)) return fail(); }
+                    if (trail.size() != tz) changed = true;
+                    if (!single(dom[kc]) && fb[0][j] == 0) { why = {hi_item(j)}; if (!setdom(kc, BIT(0), changed, &why)) return fail(); }
+                    if (!single(dom[kc]) && fb[1][j] >= 1) { why = {{aenc(j, 1), 1}}; if (!setdom(kc, BIT(1), changed, &why)) return fail(); }
+                }
             continue;
         }
         if (rq.empty() || work++ > cap) break;
