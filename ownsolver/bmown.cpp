@@ -2514,7 +2514,7 @@ static int dfs() {
 // nogoods, reach cuts) and DEC (= all decisions up to that level) for the rest, which is always valid.
 bool use_cdcl = true;              // default: CDCL; --dfs = plain DFS
 long long cdcl_db = 4000;
-bool phase_on = false, rglucose = false;   // --phase: phase saving (a cell's last value first); --rglucose: glucose restarts
+bool phase_on = false, rglucose = true;    // --phase: phase saving (a cell's last value first); glucose restarts (default; --rluby: Luby only)
 static std::deque<int> lbdq; static std::deque<size_t> trq;
 static long long lbdq_sum = 0, lbd_sum = 0, lbd_n = 0; static double trq_sum = 0;
 int db_tier2 = 6;                  // --dbtier L: learned nogoods with lbd <= L that propagated since the last reduction stay
@@ -3070,6 +3070,7 @@ int main(int argc, char** argv) {
         else if (a == "--minmode" && i + 1 < argc) minmode = atoi(argv[++i]);
         else if (a == "--phase") phase_on = true;
         else if (a == "--rglucose") rglucose = true;
+        else if (a == "--rluby") rglucose = false;
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
         else if (a == "--bin1") bin1_on = true;
         else if (a == "--reprobe" && i + 1 < argc) reprobe_ratio = atof(argv[++i]);
