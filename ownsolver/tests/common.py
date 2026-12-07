@@ -177,6 +177,10 @@ def exact_check(win, grid):
                 return False, 'input port %s not accepted' % (p,)
             srcs[p] = [a + Fraction(b, D) for a, b in zip(srcs.get(p, [0] * win.ncom), v)]
         elif k == 'out':
+            from bmsolver.pieces import push_dirs as _pd     # a port drains only what its tile pushes across it
+            c = tiles.get(p)                                  # (flows() would give any tile there a phantom drain)
+            if c is None or od not in _pd(c):
+                return False, 'output port %s not pushed' % ((p, od),)
             sinks.add((p, od))
             want[(p, od)] = [Fraction(b, D) for b in v]
     # pieces pushing out across an edge with no port (belts/exits/splitter fronts would spill, splitter sides
