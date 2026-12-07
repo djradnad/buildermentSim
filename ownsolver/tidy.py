@@ -1,17 +1,29 @@
-"""Tidy a valid layout by local moves that keep it exact: fewer splitters, fewer pieces, splitters off the edge.
+"""Tidy a valid layout by local moves that keep it exact: least gold first (john's clean-up goal), then the most
+empty tiles open to the outside, then the largest empty gap, then fewer splitters and splitters off the edge.
 
-  python3 ownsolver/tidy.py SPEC.json GRID.txt [--out FILE] [--reach R]
+  python3 ownsolver/tidy.py SPEC.json GRID.txt [--out FILE] [--reach R] [--compound]
 
 GRID holds one row per line, 2 chars per tile ('..' empty). Moves, each kept only when the result passes
-common.exact_check and bmsolver/check.py and lowers the cost (splitters, pieces, splitters in the end columns,
-splitters on the border), compared in that order:
+common.exact_check and bmsolver/check.py, lowers the cost, and gives every output its full planned rate in the
+game simulator (bmsolver/gsim: at least 99% of the port's rate in items/min; --nogsim skips that). The input
+must pass the same checks, and the result is checked again. The cost, compared in this order:
+  - gold to build (game data, bmsolver/cleanup.GOLD: belt 4, splitter 10, each underground end 10);
+  - empty tiles connected to the outside through empty tiles (more is better: room for outside builds);
+  - the largest connected empty area (more is better: an inner gap outside builds can hop through);
+  - splitters, splitters in the end columns, splitters on the border.
+The moves:
   - a splitter becomes a belt facing any way it pushes (straight on, or a curve to either side);
   - a splitter moves to a belt or empty tile up to --reach steps away (any facing), its old tile becomes a belt
     (any facing) or empty, and the pieces that no longer carry flow go (this can free a whole side branch);
   - a belt turns to face another way (pieces left without flow go: a shortcut past a detour);
-  - a belt is removed.
+  - a belt is removed;
+  - a straight run of belts becomes an underground pair (entrance at its start, exit at its end, the belts between go);
+  - an underground pair becomes a straight run of belts over empty tiles (cheaper when the gap is short);
+  - (only when no single move helps, --compound) two edits at once: a splitter becomes a belt, or any piece goes or
+    an underground end becomes a belt, together with any piece (or empty) on a tile up to 2 steps from it.
 Pieces no input reaches are dropped after every move. Repeats until no move helps."""
 import argparse
+import itertools
 import json
 import os
 import sys
@@ -19,19 +31,68 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'tests'))
 from common import from_json, parse_grid, exact_check, check_py, reachable, grid_text  # noqa: E402
-from bmsolver.pieces import push_dirs  # noqa: E402
+from bmsolver.pieces import push_dirs, step, UG_REACH  # noqa: E402
+from bmsolver.cleanup import GOLD  # noqa: E402
+
+ITEMS = ['Copper Ore', 'Iron Ore', 'Stone', 'Coal', 'Wood Log', 'Tungsten Ore']
+USE_GSIM = True
+
+CODES = [None] + ['%s%d' % (k, d) for k in 'BSIO' for d in range(4)]
 
 
 def valid(win, g):
     try:
         return exact_check(win, g)[0] and check_py(win, g)[0]
-    except KeyError:            # design.flows on a layout with no piece on an output port tile: not valid
+    except KeyError:            # defensive: a checker indexing a port the layout leaves empty
         return False
+
+
+def gsim_ok(win, g):
+    """every output port gets its planned rate (items/min) in the game simulator"""
+    if not USE_GSIM:
+        return True
+    from bmsolver import gsim
+    if win.ncom > len(ITEMS):
+        raise SystemExit('gsim check: more commodities than item names')
+    rep = gsim.run(win, g, [], items=ITEMS[:win.ncom], per_unit=480 / win.D, recipes=[])
+    for (p, d), (k, v) in win.ports.items():
+        if k != 'out':
+            continue
+        want = sum(v) * 480 / win.D
+        got = rep['outputs'].get('%d,%d' % step(p, d, 2), {})
+        got = sum(got.values()) if isinstance(got, dict) else 0
+        if got < want * 0.99:
+            return False
+    return True
+
+
+def empty_areas(win, g):
+    """(empty tiles connected to the outside, size of the largest connected empty area)"""
+    free = {(x, y) for x in range(win.W) for y in range(win.H) if (x, y) not in g}
+    seen, outside, largest = set(), 0, 0
+    for s in sorted(free):
+        if s in seen:
+            continue
+        comp, stack, edge = 0, [s], False
+        seen.add(s)
+        while stack:
+            p = stack.pop()
+            comp += 1
+            edge |= p[0] in (0, win.W - 1) or p[1] in (0, win.H - 1)
+            for d in range(4):
+                q = step(p, d)
+                if q in free and q not in seen:
+                    seen.add(q)
+                    stack.append(q)
+        outside += comp if edge else 0
+        largest = max(largest, comp)
+    return outside, largest
 
 
 def cost(win, g):
     sp = [p for p, c in g.items() if c[0] == 'S']
-    return (len(sp), len(g), sum(p[0] in (0, win.W - 1) for p in sp),
+    out_e, gap = empty_areas(win, g)
+    return (sum(GOLD[c[0]] for c in g.values()), -out_e, -gap, len(sp), sum(p[0] in (0, win.W - 1) for p in sp),
             sum(p[0] in (0, win.W - 1) or p[1] in (0, win.H - 1) for p in sp))
 
 
@@ -63,25 +124,81 @@ def moves(win, g, reach=4):
     for p, c in sorted(g.items()):
         if c[0] == 'B':
             yield {k: v for k, v in g.items() if k != p}
+    for p, c in sorted(g.items()):                                      # belt run p .. q -> underground p .. q
+        if c[0] != 'B':
+            continue
+        d = int(c[1])
+        for n in range(2, UG_REACH + 1):
+            q = step(p, d, n)
+            if g.get(step(p, d, n - 1)) != c or not win.inside(q):
+                break
+            if g.get(q) != c:
+                continue
+            h = {k: v for k, v in g.items() if not any(k == step(p, d, i) for i in range(1, n))}
+            h[p], h[q] = 'I%d' % d, 'O%d' % d
+            yield h
+    for p, c in sorted(g.items()):                                      # underground p .. q -> belt run over empties
+        if c[0] != 'I':
+            continue
+        d = int(c[1])
+        for n in range(1, UG_REACH + 1):
+            q = step(p, d, n)
+            if g.get(q) == 'O%d' % d:
+                mid = [step(p, d, i) for i in range(1, n)]
+                if all(t not in g for t in mid):
+                    h = dict(g)
+                    for t in [p, q] + mid:
+                        h[t] = 'B%d' % d
+                    yield h
+                break
+
+
+def compound(win, g):
+    """two edits at once (see the module doc): a primary edit and one tile within 2 steps"""
+    prim = []
+    for p, c in sorted(g.items()):
+        if c[0] == 'S':
+            prim += [(p, 'B%d' % d) for d in range(4)]
+        if c[0] in 'IO':
+            prim.append((p, 'B' + c[1]))
+        prim.append((p, None))
+    for (p, a) in prim:
+        for dx, dy in itertools.product(range(-2, 3), repeat=2):
+            q = (p[0] + dx, p[1] + dy)
+            if q == p or not win.inside(q):
+                continue
+            for b in CODES:
+                if g.get(q) == b:
+                    continue
+                h = dict(g)
+                for t, v in ((p, a), (q, b)):
+                    if v is None:
+                        h.pop(t, None)
+                    else:
+                        h[t] = v
+                yield h
 
 
 def win_tiles(win):
     return [(x, y) for x in range(win.W) for y in range(win.H)]
 
 
-def tidy(win, g, reach=4, log=None):
+def tidy(win, g, reach=4, log=None, use_compound=False):
     g = reachable(win, g)
     best = cost(win, g)
     improved = True
     while improved:
         improved = False
-        for h in moves(win, g, reach):
-            h = reachable(win, h)
-            k = cost(win, h)
-            if k < best and valid(win, h):
-                g, best, improved = h, k, True
-                if log:
-                    log('cost %s' % (best,))
+        for gen in (moves(win, g, reach),) + ((compound(win, g),) if use_compound else ()):
+            for h in gen:
+                h = reachable(win, h)
+                k = cost(win, h)
+                if k < best and valid(win, h) and gsim_ok(win, h):
+                    g, best, improved = h, k, True
+                    if log:
+                        log('cost %s' % (best,))
+                    break
+            if improved:
                 break
     return g
 
@@ -92,16 +209,23 @@ def main():
     ap.add_argument('grid')
     ap.add_argument('--out', default='')
     ap.add_argument('--reach', type=int, default=4)
+    ap.add_argument('--compound', action='store_true')
+    ap.add_argument('--nogsim', action='store_true')
     a = ap.parse_args()
+    global USE_GSIM
+    USE_GSIM = not a.nogsim
     win = from_json(json.load(open(a.spec)))
     win.fixed = {}
     g = {p: v for p, v in parse_grid(open(a.grid).read().strip()).items() if v}
     if not valid(win, g):
         sys.exit('input fails the exact check')
-    g = tidy(win, g, a.reach, log=lambda s: print(s, flush=True))
-    assert valid(win, g)
+    if USE_GSIM and not gsim_ok(win, g):
+        sys.exit('input fails gsim')
+    g = tidy(win, g, a.reach, log=lambda s: print(s, flush=True), use_compound=a.compound)
+    assert valid(win, g) and gsim_ok(win, g)
     text = grid_text(g, win.W, win.H)
-    print('splitters %d pieces %d' % cost(win, g)[:2])
+    k = cost(win, g)
+    print('gold %d outside-empty %d gap %d splitters %d pieces %d' % (k[0], -k[1], -k[2], k[3], len(g)))
     print(text)
     if a.out:
         open(a.out, 'w').write(text + '\n')
