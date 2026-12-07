@@ -6,6 +6,7 @@
 #include <climits>
 #include <random>
 #include <functional>
+#include <deque>
 #include <unordered_set>
 #include <map>
 #include <chrono>
@@ -125,6 +126,7 @@ bool deciding = false;
 // conflict reason of the last failure
 bool CR_dec = true;
 Pairs CRp;
+static signed char saved_phase[MAXN];
 static inline bool setdom(int p, Mask m, bool& changed, const Pairs* why = nullptr) {
     if (m == dom[p]) return true;
     if (!m) {
@@ -150,6 +152,7 @@ static inline bool setdom(int p, Mask m, bool& changed, const Pairs* why = nullp
         }
     }
     dom[p] = m;
+    if (single(m)) saved_phase[p] = __builtin_ctz(m);
     changed = true;
     return true;
 }
@@ -2498,6 +2501,9 @@ static int dfs() {
 // nogoods, reach cuts) and DEC (= all decisions up to that level) for the rest, which is always valid.
 bool use_cdcl = true;              // default: CDCL; --dfs = plain DFS
 long long cdcl_db = 4000;
+bool phase_on = false, rglucose = false;   // --phase: phase saving (a cell's last value first); --rglucose: glucose restarts
+static std::deque<int> lbdq; static std::deque<size_t> trq;
+static long long lbdq_sum = 0, lbd_sum = 0, lbd_n = 0; static double trq_sum = 0;
 int db_tier2 = 6;                  // --dbtier L: learned nogoods with lbd <= L that propagated since the last reduction stay
 long long last_reduce = 0;
 bool gexplain = false;   // --gexpl: widened reasons for global failures (fewer conflicts, slower overall)
@@ -2856,6 +2862,7 @@ static int reprobe() {                                   // 0: the root fails (I
 static int cdcl_solve() {
     R_ON = true; curlvl = 0; decs.clear(); lvl_mark.clear();
     imp.clear(); probeq.clear(); fill(pmark.begin(), pmark.end(), 0); rp_cursor = 0;   // the cache is per root
+    memset(saved_phase, -1, sizeof saved_phase); lbdq.clear(); trq.clear(); lbdq_sum = lbd_sum = lbd_n = 0; trq_sum = 0;
     last_reduce = conflicts;
     CR_dec = true;
     if (!propagate()) { R_ON = false; return 0; }
@@ -2880,6 +2887,7 @@ static int cdcl_solve() {
             if (single(dom[q])) continue;
             for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; p = q; v = w; } }
         }
+        if (phase_on && p >= 0 && saved_phase[p] >= 0 && (dom[p] & BIT(saved_phase[p]))) v = saved_phase[p];   // phase saving
         bool conflict = false;
         if (p < 0) {
             leaves++; leaf_rate += 0.001;                               // leaf_rate: leaves per node, decay 0.999
@@ -2904,6 +2912,7 @@ static int cdcl_solve() {
             if (curlvl == 0) { R_ON = false; return 0; }
             vector<pair<int, Mask>> items; int bj;
             analyze(items, bj);
+            size_t trail_now = trail.size();
             vector<int> ls;                                              // LBD: distinct levels, before the backjump
             for (auto& it : items) ls.push_back(hold_level(it));
             sort(ls.begin(), ls.end());
@@ -2934,9 +2943,18 @@ static int cdcl_solve() {
             learned_cdcl++; learned_cdcl_len += items.size();
             vbump /= 0.98;
             if (vbump > 1e100) { for (auto& a : vact) a *= 1e-100; vbump *= 1e-100; }
-            if (since > limit && curlvl > 0) {        // restart: back to the root, keep every nogood
+            bool restart = since > limit;
+            if (rglucose) {                           // glucose: recent LBD well above the overall average
+                lbd_sum += lbd; lbd_n++;
+                lbdq.push_back(lbd); lbdq_sum += lbd; if (lbdq.size() > 50) { lbdq_sum -= lbdq.front(); lbdq.pop_front(); }
+                trq.push_back(trail_now); trq_sum += trail_now; if (trq.size() > 5000) { trq_sum -= trq.front(); trq.pop_front(); }
+                if (conflicts > 10000 && lbdq.size() == 50 && trq.size() == 5000 && trail_now > 1.4 * trq_sum / 5000.0) { lbdq.clear(); lbdq_sum = 0; }   // block
+                restart = lbdq.size() == 50 && lbdq_sum / 50.0 * 0.8 > (double)lbd_sum / lbd_n;
+            }
+            if (restart && curlvl > 0) {              // restart: back to the root, keep every nogood
                 undo(lvl_mark[0]); decs.clear(); lvl_mark.clear(); curlvl = 0;
                 since = 0; limit = base_fails * luby(k++); n_restarts++;
+                lbdq.clear(); lbdq_sum = 0;
                 if (!reprobe()) { R_ON = false; return 0; }
                 if (timed_out) { R_ON = false; return 2; }
             }
@@ -3035,6 +3053,8 @@ int main(int argc, char** argv) {
         else if (a == "--nomin") minmode = 0;
         else if (a == "--checkmin") checkmin = true;
         else if (a == "--minmode" && i + 1 < argc) minmode = atoi(argv[++i]);
+        else if (a == "--phase") phase_on = true;
+        else if (a == "--rglucose") rglucose = true;
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
         else if (a == "--reprobe" && i + 1 < argc) reprobe_ratio = atof(argv[++i]);
         else if (a == "--cdcldb" && i + 1 < argc) cdcl_db = atoll(argv[++i]);
