@@ -6,7 +6,9 @@ empty tiles open to the outside, then the largest empty gap, then fewer splitter
 GRID holds one row per line, 2 chars per tile ('..' empty). Moves, each kept only when the result passes
 common.exact_check and bmsolver/check.py, lowers the cost, and gives every output its full planned rate in the
 game simulator (bmsolver/gsim: at least 99% of the port's rate in items/min; --nogsim skips that). The input
-must pass the same checks, and the result is checked again. The cost, compared in this order:
+must pass the same checks, and the result is checked again. This optimises gold under the catalogue rule (the exact
+property plus full in-game throughput), not in-game mixing: splitters can lock so that an output carries fewer item
+kinds in the game; --min-items N also requires N kinds on every output in gsim. The cost, compared in this order:
   - gold to build (game data, bmsolver/cleanup.GOLD: belt 4, splitter 10, each underground end 10);
   - empty tiles connected to the outside through empty tiles (more is better: room for outside builds);
   - the largest connected empty area (more is better: an inner gap outside builds can hop through);
@@ -18,9 +20,11 @@ The moves:
   - a belt turns to face another way (pieces left without flow go: a shortcut past a detour);
   - a belt is removed;
   - a straight run of belts becomes an underground pair (entrance at its start, exit at its end, the belts between go);
-  - an underground pair becomes a straight run of belts over empty tiles (cheaper when the gap is short);
-  - (only when no single move helps, --compound) two edits at once: a splitter becomes a belt, or any piece goes or
-    an underground end becomes a belt, together with any piece (or empty) on a tile up to 2 steps from it.
+  - an underground pair becomes belts over empty tiles: a shortest route from entrance to exit, straight or around
+    pieces in the way (cheaper when the route is short);
+  - (only when no single move helps, --compound) two edits at once: a splitter becomes a belt, or any piece goes, or
+    an underground end becomes a belt, or a whole underground pair becomes belts (as above), together with any piece
+    (or empty) on a tile up to 2 steps from it.
 Pieces no input reaches are dropped after every move. Repeats until no move helps."""
 import argparse
 import itertools
@@ -36,6 +40,7 @@ from bmsolver.cleanup import GOLD  # noqa: E402
 
 ITEMS = ['Copper Ore', 'Iron Ore', 'Stone', 'Coal', 'Wood Log', 'Tungsten Ore']
 USE_GSIM = True
+MIN_ITEMS = 0           # --min-items N: every output must also carry at least N item kinds in gsim (in-game mixing)
 
 CODES = [None] + ['%s%d' % (k, d) for k in 'BSIO' for d in range(4)]
 
@@ -60,8 +65,10 @@ def gsim_ok(win, g):
             continue
         want = sum(v) * 480 / win.D
         got = rep['outputs'].get('%d,%d' % step(p, d, 2), {})
-        got = sum(got.values()) if isinstance(got, dict) else 0
-        if got < want * 0.99:
+        vals = list(got.values()) if isinstance(got, dict) else []
+        if sum(vals) < want * 0.99:
+            return False
+        if MIN_ITEMS and sum(1 for x in vals if x > 0.01 * want) < MIN_ITEMS:
             return False
     return True
 
@@ -137,41 +144,81 @@ def moves(win, g, reach=4):
             h = {k: v for k, v in g.items() if not any(k == step(p, d, i) for i in range(1, n))}
             h[p], h[q] = 'I%d' % d, 'O%d' % d
             yield h
-    for p, c in sorted(g.items()):                                      # underground p .. q -> belt run over empties
+    for p, c in sorted(g.items()):                                      # underground p .. q -> belts over empties
         if c[0] != 'I':
             continue
         d = int(c[1])
         for n in range(1, UG_REACH + 1):
             q = step(p, d, n)
             if g.get(q) == 'O%d' % d:
-                mid = [step(p, d, i) for i in range(1, n)]
-                if all(t not in g for t in mid):
+                for path in belt_paths(win, g, p, q):
                     h = dict(g)
-                    for t in [p, q] + mid:
-                        h[t] = 'B%d' % d
+                    for t in path[1:-1]:
+                        h.pop(t, None)                                  # (the straight hop's tiles stay empty)
+                    for t, u in zip(path, path[1:]):
+                        h[t] = 'B%d' % next(e for e in range(4) if step(t, e) == u)
+                    h[q] = 'B%d' % d
                     yield h
                 break
 
 
+def belt_paths(win, g, p, q, maxlen=7):
+    """shortest belt routes p .. q through empty tiles (4-connected, inside the window): the straight run when it
+    is free, and a shortest detour around pieces in the way (each at most maxlen tiles)"""
+    from collections import deque
+    prev, dq = {p: None}, deque([p])
+    while dq:
+        t = dq.popleft()
+        if t == q:
+            break
+        for e in range(4):
+            u = step(t, e)
+            if u in prev or not win.inside(u) or (u in g and u != q):
+                continue
+            prev[u] = t
+            dq.append(u)
+    if q not in prev:
+        return []
+    path, t = [], q
+    while t is not None:
+        path.append(t)
+        t = prev[t]
+    path.reverse()
+    return [path] if len(path) <= maxlen else []
+
+
 def compound(win, g):
     """two edits at once (see the module doc): a primary edit and one tile within 2 steps"""
-    prim = []
+    prim = []                                   # (tiles the edit is about, {tile: new code or None})
     for p, c in sorted(g.items()):
         if c[0] == 'S':
-            prim += [(p, 'B%d' % d) for d in range(4)]
+            prim += [([p], {p: 'B%d' % d}) for d in range(4)]
         if c[0] in 'IO':
-            prim.append((p, 'B' + c[1]))
-        prim.append((p, None))
-    for (p, a) in prim:
-        for dx, dy in itertools.product(range(-2, 3), repeat=2):
-            q = (p[0] + dx, p[1] + dy)
-            if q == p or not win.inside(q):
+            prim.append(([p], {p: 'B' + c[1]}))
+        prim.append(([p], {p: None}))
+        if c[0] == 'I':                         # a whole underground pair becomes belts over empty tiles
+            d = int(c[1])
+            for n in range(1, UG_REACH + 1):
+                q = step(p, d, n)
+                if g.get(q) == 'O%d' % d:
+                    for path in belt_paths(win, g, p, q):
+                        ed = {t: 'B%d' % next(e for e in range(4) if step(t, e) == u) for t, u in zip(path, path[1:])}
+                        ed[q] = 'B%d' % d
+                        prim.append((path, ed))
+                    break
+    for (ps, ed) in prim:
+        near = set()
+        for p in ps:
+            for dx, dy in itertools.product(range(-2, 3), repeat=2):
+                near.add((p[0] + dx, p[1] + dy))
+        for q in sorted(near):
+            if not win.inside(q):
                 continue
             for b in CODES:
-                if g.get(q) == b:
+                if ed.get(q, g.get(q)) == b:            # (on a tile of the primary edit, b replaces its code)
                     continue
                 h = dict(g)
-                for t, v in ((p, a), (q, b)):
+                for t, v in list(ed.items()) + [(q, b)]:
                     if v is None:
                         h.pop(t, None)
                     else:
@@ -211,9 +258,10 @@ def main():
     ap.add_argument('--reach', type=int, default=4)
     ap.add_argument('--compound', action='store_true')
     ap.add_argument('--nogsim', action='store_true')
+    ap.add_argument('--min-items', type=int, default=0)
     a = ap.parse_args()
-    global USE_GSIM
-    USE_GSIM = not a.nogsim
+    global USE_GSIM, MIN_ITEMS
+    USE_GSIM, MIN_ITEMS = not a.nogsim, a.min_items
     win = from_json(json.load(open(a.spec)))
     win.fixed = {}
     g = {p: v for p, v in parse_grid(open(a.grid).read().strip()).items() if v}
