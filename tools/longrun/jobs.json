@@ -1,3 +1,10 @@
 [
- {"name": "bpget_john4", "solver": "bpget", "spec": "t3rpc6 3g0q7a fxdl8z 44xcmb", "timeout": 0}
+ {"name": "race_big_dc35451_0", "solver": "race", "spec": "ownsolver/tests/specs/big_4_4_9x5.json ownsolver/tests/specs/big_5_5_8x5.json", "timeout": 300},
+ {"name": "race_big_dc35451_1", "solver": "race", "spec": "ownsolver/tests/specs/big_4_4_9x6.json ownsolver/tests/specs/big_5_5_12x10.json", "timeout": 300},
+ {"name": "race_big_dc35451_2", "solver": "race", "spec": "ownsolver/tests/specs/big_4_4_10x5.json ownsolver/tests/specs/big_5_5_28x5.json", "timeout": 300},
+ {"name": "race_big_dc35451_3", "solver": "race", "spec": "ownsolver/tests/specs/big_4_4_11x5.json ownsolver/tests/specs/big_6_6_7x7.json", "timeout": 300},
+ {"name": "race_big_dc35451_4", "solver": "race", "spec": "ownsolver/tests/specs/big_4_4_19x4.json ownsolver/tests/specs/big_6_6_8x7.json", "timeout": 300},
+ {"name": "race_big_dc35451_5", "solver": "race", "spec": "ownsolver/tests/specs/big_5_5_5x7.json ownsolver/tests/specs/big_6_6_9x6.json", "timeout": 300},
+ {"name": "race_big_dc35451_6", "solver": "race", "spec": "ownsolver/tests/specs/big_5_5_6x6.json ownsolver/tests/specs/big_6_6_13x10.json", "timeout": 300},
+ {"name": "race_big_dc35451_7", "solver": "race", "spec": "ownsolver/tests/specs/big_5_5_7x6.json ownsolver/tests/specs/big_6_6_28x6.json", "timeout": 300}
 ]
