@@ -6,6 +6,7 @@
 #include <climits>
 #include <random>
 #include <functional>
+#include <unordered_set>
 #include <map>
 #include <chrono>
 #include <cmath>
@@ -2228,17 +2229,19 @@ static void ng_attach(int i) {
 // erase the nogoods marked in drop and keep the other watches as they are (re-attaching mid-search could break the
 // watch invariant); ng_lbd follows the same remap
 static vector<int> ng_lbd;                             // per nogood: distinct decision levels when learned (0: keep)
+long long conflicts = 0;
+static vector<long long> ng_used;                      // per nogood: the conflict count when it last propagated or failed
 static void ng_erase(const vector<char>& drop) {
     vector<int> to(nogoods.size(), -1);
     size_t w = 0, watched = 0;
-    ng_lbd.resize(nogoods.size(), 0);
+    ng_lbd.resize(nogoods.size(), 0); ng_used.resize(nogoods.size(), 0);
     for (size_t i = 0; i < nogoods.size(); i++) {
         if (drop[i]) continue;
         if (i < ng_watched) watched++;
-        if (w != i) { nogoods[w] = move(nogoods[i]); ng_lbd[w] = ng_lbd[i]; }
+        if (w != i) { nogoods[w] = move(nogoods[i]); ng_lbd[w] = ng_lbd[i]; ng_used[w] = ng_used[i]; }
         to[i] = w++;
     }
-    nogoods.resize(w); ng_lbd.resize(w);
+    nogoods.resize(w); ng_lbd.resize(w); ng_used.resize(w);
     for (auto& wl : ng_watch) {
         size_t k = 0;
         for (auto& e : wl) if (to[e.i] >= 0) wl[k++] = {to[e.i], e.it, e.blk};
@@ -2276,6 +2279,7 @@ static bool ng_wake(int key, bool& changed) {
         else wl[x++] = e;
         if (k < (int)ng.size()) continue;
         int so = o < 0 ? 1 : item_state(ng[o]);                         // items 2.. hold: the other watch decides
+        if (so != 0 && (size_t)i < ng_used.size()) ng_used[i] = conflicts;
         if (so != 0 && !ng_fire(ng, so == 2 ? o : -1, changed)) return false;
     }
     return true;
@@ -2494,10 +2498,18 @@ static int dfs() {
 // nogoods, reach cuts) and DEC (= all decisions up to that level) for the rest, which is always valid.
 bool use_cdcl = true;              // default: CDCL; --dfs = plain DFS
 long long cdcl_db = 4000;
+int db_tier2 = 6;                  // --dbtier L: learned nogoods with lbd <= L that propagated since the last reduction stay
+long long last_reduce = 0;
 bool gexplain = false;   // --gexpl: widened reasons for global failures (fewer conflicts, slower overall)
 size_t perm_nogoods = 0;
-bool minimize = true;
-long long conflicts = 0, bad_reasons = 0, learned_cdcl = 0, learned_cdcl_len = 0;
+int minmode = 2;                   // clause minimization: 0 off, 1 simple, 2 recursive (through bound events)
+long long min_dropped = 0, bin_dropped = 0, val_checked = 0, val_fail = 0, val_fail_items = 0;
+bool checkmin = false;              // --checkmin: validate every minimized clause (debug, slow)
+// root implication cache (reprobe): removal event e -> the tile removal events that follow from it at the root
+static std::unordered_map<int, vector<int>> imp;
+static vector<char> pmark(MAXN * 17, 0);           // removal events queued or probed
+static vector<int> probeq;
+long long bad_reasons = 0, learned_cdcl = 0, learned_cdcl_len = 0;
 vector<pair<int, Mask>> decs;     // decision x_p in S
 // VSIDS over literals x_p = v (tiles and link literals): every removal event that conflict analysis marks is bumped
 // (bound events are not); activities decay by 0.98 per conflict.
@@ -2559,30 +2571,158 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
         if (ev_rl[ev] == -2) adddec(curlvl);
         else expand(ev_rs[ev], ev_rl[ev]);
     }
-    // minimization: drop a lower-level event whose reason is implied by events already in the analysis
-    auto implied = [&](int rs, int rl) {
+    // minimization. Simple (--minmode 1): drop a lower-level event whose reason items are all events already in the
+    // analysis. Recursive (default, --minmode 2): also through reason chains of events outside it, tile and bound
+    // events alike (MiniSat's redundancy test, extended to bound atoms). A bound item "hi_j <= b" is covered by the
+    // earliest event implying b when that event is already in the analysis (seen); if it stays in the clause as an
+    // atom with need[k], need[k] is tightened to <= b so the
+    // atom implies b (only committed when the whole test succeeds). Otherwise the earliest event implying b is
+    // checked recursively through its own reason, which proves its own value and so b. Later, stronger events never
+    // count, not even clause atoms: an atom kept now may still be dropped later through the event under test (a
+    // cycle). Events found redundant are marked seen (so later tests reuse them); a failed test unmarks what it marked.
+    vector<int> origlow; std::unordered_map<int, long long> origneed;                 // --checkmin: before minimization
+    if (checkmin) { origlow = low; for (int ev : low) if (ev >= BEV0) origneed[ev] = need[ev - BEV0]; }
+    static vector<char> inlow, poison;                                  // inlow: lower-level event kept in the clause
+    if (inlow.size() < seen_ev.size()) { inlow.resize(seen_ev.size(), 0); poison.resize(seen_ev.size(), 0); }
+    vector<int> poisoned;
+    unsigned levels = 0;                                                // abstract set of the clause's levels
+    for (int ev : low) { inlow[ev] = 1; levels |= 1u << (ev_level(ev) & 31); }
+    vector<int> rmarks;                                                 // events marked seen by the current test
+    vector<pair<int, long long>> tight;                                 // pending need tightenings (event, b)
+    long long budget = 0;
+    std::function<bool(int, int)> redundant;
+    auto covered = [&](int q, long long b, int depth) -> bool {         // the bound item (q, b) at the time of use
+        int j = (-1 - q) >> 1, side = (-1 - q) & 1;
+        auto& h = fhist[side][j];
+        size_t i0 = 0;
+        while (i0 < h.size() && !(side == 0 ? bevs[h[i0]].val <= b : bevs[h[i0]].val >= b)) i0++;
+        if (i0 == h.size() || bevs[h[i0]].lvl == 0) return true;      // the root bound or a root event
+        int k = h[i0];                                                  // the earliest event implying b: set before
+        if (seen_ev[BEV0 + k]) {                                        // the event that cites b, so never derived
+            if (inlow[BEV0 + k]) {                                      // from it; as a clause atom its need[k] must
+                long long nk = need[k];                                 // then imply b
+                if (side == 0 ? nk > b : nk < b) tight.push_back({k, b});
+            }
+            return true;
+        }
+        return redundant(BEV0 + k, depth + 1);
+    };
+    redundant = [&](int ev, int depth) -> bool {
+        if (ev_level(ev) == 0 || seen_ev[ev]) return true;
+        if (poison[ev] || depth > 64 || ++budget > 20000) return false;
+        int rs = ev < BEV0 ? ev_rs[ev] : bevs[ev - BEV0].rs, rl = ev < BEV0 ? ev_rl[ev] : bevs[ev - BEV0].rl;
+        if (rl < 0 || !(levels >> (ev_level(ev) & 31) & 1)) { poison[ev] = 1; poisoned.push_back(ev); return false; }
         for (int i = 0; i < rl; i++) {
             auto& pr = rpool[rs + i];
-            if (pr.first < 0) {          // a lower-level bound event enters the clause with need[k]: tighten it to cover b
-                int k = bound_event(pr.first, pr.second);
-                if (k < 0 || bevs[k].lvl == 0) continue;
-                if (!seen_ev[BEV0 + k]) return false;
-                if (bevs[k].lvl < curlvl) need[k] = bevs[k].side == 0 ? min(need[k], (long long)pr.second) : max(need[k], (long long)pr.second);
-                continue;
+            if (pr.first < 0) { if (!covered(pr.first, (long long)pr.second, depth)) { poison[ev] = 1; poisoned.push_back(ev); return false; } continue; }
+            for (Mask r = pr.second; r; r &= r - 1) {
+                int e2 = pr.first * 17 + __builtin_ctz(r);
+                if (!redundant(e2, depth + 1)) { poison[ev] = 1; poisoned.push_back(ev); return false; }
             }
-            for (Mask r = pr.second; r; r &= r - 1) { int ev = pr.first * 17 + __builtin_ctz(r); if (ev_lvl[ev] > 0 && !seen_ev[ev]) return false; }
         }
+        seen_ev[ev] = 1; rmarks.push_back(ev);
         return true;
     };
-    if (!bad && minimize) {
+    auto implied = [&](int rs, int rl) {                                // every reason item covered: the event can go
+        size_t m0 = rmarks.size();
+        tight.clear();
+        bool ok = true;
+        for (int i = 0; i < rl && ok; i++) {
+            auto& pr = rpool[rs + i];
+            if (pr.first < 0) {
+                if (minmode >= 2) { ok = covered(pr.first, (long long)pr.second, 0); continue; }
+                int j = (-1 - pr.first) >> 1, side = (-1 - pr.first) & 1;    // simple: the earliest event itself
+                int k = -1;
+                for (int x : fhist[side][j]) if (side == 0 ? bevs[x].val <= (long long)pr.second : bevs[x].val >= (long long)pr.second) { k = x; break; }
+                if (k < 0 || bevs[k].lvl == 0) continue;
+                if (!seen_ev[BEV0 + k]) { ok = false; continue; }
+                if (inlow[BEV0 + k] && (side == 0 ? need[k] > (long long)pr.second : need[k] < (long long)pr.second)) tight.push_back({k, (long long)pr.second});
+                continue;
+            }
+            for (Mask r = pr.second; r && ok; r &= r - 1) {
+                int e2 = pr.first * 17 + __builtin_ctz(r);
+                if (ev_level(e2) > 0 && !seen_ev[e2]) ok = minmode >= 2 && redundant(e2, 0);
+            }
+        }
+        if (!ok) { for (size_t i = m0; i < rmarks.size(); i++) seen_ev[rmarks[i]] = 0; rmarks.resize(m0); return false; }
+        for (auto& t : tight) { int k = t.first; need[k] = bevs[k].side == 0 ? min(need[k], t.second) : max(need[k], t.second); }
+        return true;
+    };
+    if (!bad && minmode) {
         size_t w = 0;
         for (int ev : low) {
             int rs = ev < BEV0 ? ev_rs[ev] : bevs[ev - BEV0].rs, rl = ev < BEV0 ? ev_rl[ev] : bevs[ev - BEV0].rl;
-            if (rl >= 0 && implied(rs, rl)) continue;
+            if (rl >= 0) {
+                inlow[ev] = 0;                                          // its own reason must not cite itself as kept
+                if (implied(rs, rl)) { min_dropped++; continue; }
+                inlow[ev] = 1;
+            }
             low[w++] = ev;
         }
         low.resize(w);
     }
+    // binary minimization: drop a lower-level tile event implied at the root by the UIP or by a kept event before it
+    // (root probing cache, see reprobe). Only events already kept count, so two equivalent events never drop each other.
+    if (!bad && minmode && !imp.empty()) {
+        static vector<int> istamp; static int ist = 0;
+        if (istamp.size() < (size_t)BEV0) istamp.assign(BEV0, 0);
+        ist++;
+        auto markimp = [&](int e) { auto it = imp.find(e); if (it != imp.end()) for (int f : it->second) istamp[f] = ist; };
+        if (uip >= 0 && uip < BEV0) markimp(uip);
+        size_t w = 0;
+        for (int ev : low) {
+            if (ev < BEV0 && istamp[ev] == ist) { inlow[ev] = 0; bin_dropped++; continue; }
+            low[w++] = ev;
+            if (ev < BEV0) markimp(ev);
+        }
+        low.resize(w);
+    }
+    // --checkmin (debug): the final clause must imply every event the analysis found (its original lower-level
+    // events with their need[k]). Closure of the kept events, the UIP and the root over the recorded reasons and the
+    // root implication cache (imp), to a fixpoint; an original event outside it is a minimization failure.
+    if (checkmin && !bad && minmode && (uip >= 0 || uip_dec)) {
+        val_checked++;
+        std::unordered_set<int> Dt; std::unordered_map<long long, long long> Db;   // key side*1e9+j -> best value
+        auto keyb = [](int side, int j) { return (long long)side * 1000000000LL + j; };
+        auto rootv = [&](int side, int j) -> long long { auto& h = fhist[side][j]; long long v = h.empty() ? fb[side][j] : bevs[h[0]].old;
+            for (int i : h) if (bevs[i].lvl == 0) v = bevs[i].val; return v; };
+        auto bsat = [&](int q, long long b) { int j = (-1 - q) >> 1, side = (-1 - q) & 1; long long v = rootv(side, j);
+            auto it = Db.find(keyb(side, j)); if (it != Db.end()) v = side == 0 ? min(v, it->second) : max(v, it->second);
+            return side == 0 ? v <= b : v >= b; };
+        auto addb = [&](int k, long long v) { auto key = keyb(bevs[k].side, bevs[k].j); auto it = Db.find(key);
+            if (it == Db.end()) Db[key] = v; else it->second = bevs[k].side == 0 ? min(it->second, v) : max(it->second, v); };
+        for (int ev : low) { if (ev < BEV0) Dt.insert(ev); else addb(ev - BEV0, need[ev - BEV0]); }
+        if (uip_dec) { for (int ev : evtrail) if (ev < BEV0 && ev_lvl[ev] == curlvl && ev_rl[ev] == -1) Dt.insert(ev); }   // the decision
+        else if (uip < BEV0) Dt.insert(uip); else addb(uip - BEV0, bevs[uip - BEV0].val);
+        std::unordered_set<int> Dbev;
+        bool ch = true;
+        while (ch) { ch = false;
+            for (int ev : evtrail) {
+                if (ev < BEV0 ? Dt.count(ev) : Dbev.count(ev)) continue;
+                if (ev_level(ev) == 0) { if (ev < BEV0) Dt.insert(ev); else { Dbev.insert(ev); addb(ev - BEV0, bevs[ev - BEV0].val); } ch = true; continue; }
+                int rs = ev < BEV0 ? ev_rs[ev] : bevs[ev - BEV0].rs, rl = ev < BEV0 ? ev_rl[ev] : bevs[ev - BEV0].rl;
+                if (ev < BEV0) { bool viaimp = false; for (int e : Dt) { auto it = imp.find(e); if (it != imp.end() && std::find(it->second.begin(), it->second.end(), ev) != it->second.end()) { viaimp = true; break; } } if (viaimp) { Dt.insert(ev); ch = true; continue; } }
+                if (rl < 0) continue;
+                bool ok = true;
+                for (int i = 0; i < rl && ok; i++) { auto& pr = rpool[rs + i];
+                    if (pr.first < 0) { ok = bsat(pr.first, (long long)pr.second); continue; }
+                    for (Mask r = pr.second; r && ok; r &= r - 1) { int e2 = pr.first * 17 + __builtin_ctz(r); if (ev_level(e2) > 0 && !Dt.count(e2)) ok = false; } }
+                if (!ok) continue;
+                ch = true;
+                if (ev < BEV0) Dt.insert(ev); else { Dbev.insert(ev); addb(ev - BEV0, bevs[ev - BEV0].val); }
+            }
+        }
+        int nf = 0;
+        for (int ev : origlow) {
+            if (ev < BEV0) { if (!Dt.count(ev)) nf++; }
+            else { auto& B = bevs[ev - BEV0]; if (!bsat(-1 - (2 * B.j + B.side), origneed[ev])) nf++; }
+        }
+        if (nf) { val_fail++; val_fail_items += nf; }
+    }
+    for (int ev : low) if (ev < BEV0 && !pmark[ev]) { pmark[ev] = 1; probeq.push_back(ev); }   // probe at the next restart
+    for (int ev : low) inlow[ev] = 0;
+    for (int ev : poisoned) poison[ev] = 0;
+    for (int ev : rmarks) seen_ev[ev] = 0;
     for (int ev : marked) seen_ev[ev] = 0;
     if (bad || (uip < 0 && !uip_dec)) {
         // safe fallback: the nogood of all decisions
@@ -2671,8 +2811,52 @@ static bool explain_global(int code) {
     gexpl++;
     return true;
 }
+// ---- root probing at restarts (--reprobe R: at most a share R of the run time, 0 off). Probes, with the LP off:
+// removal events that appeared in learned clauses (queue), then assignments x_q = v round robin. A probe sets the
+// literal at level 1 and propagates. If that fails, its negation holds at the root and is set there (sound: root
+// propagation only uses root facts, and the root only gains facts). If not, the tile removals it implied are cached
+// (imp) for binary minimization: an implication found at the root holds at every node.
+double reprobe_ratio = 0.1, reprobe_time = 0;
+long long rp_probes = 0, rp_fixed = 0;
+size_t rp_cursor = 0;
+static int reprobe() {                                   // 0: the root fails (INFEASIBLE), 1 done
+    auto now = [] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
+    double start = now();
+    if (reprobe_ratio <= 0 || reprobe_time > reprobe_ratio * start) return 1;
+    int ncell = lcg_on ? NT : N;
+    size_t total = (size_t)ncell * 17, steps = 0;
+    while (now() - start + reprobe_time <= reprobe_ratio * start + 1e-3) {
+        int q, w; bool assign;
+        if (!probeq.empty()) { int e = probeq.back(); probeq.pop_back(); q = e / 17; w = e % 17; assign = false;
+            if (!(dom[q] & BIT(w)) || single(dom[q])) continue; }
+        else {
+            if (++steps > total) break;
+            size_t c = rp_cursor++ % total; q = c / 17; w = c % 17; assign = true;
+            if (q >= ncell || single(dom[q]) || !(dom[q] & BIT(w))) continue;
+        }
+        rp_probes++;
+        size_t mk = trail.size(), evmk = evtrail.size();
+        Mask S = assign ? BIT(w) : dom[q] & ~BIT(w);
+        curlvl = 1; decs.push_back({q, S}); lvl_mark.push_back(mk);
+        bool ch = false;
+        deciding = true; bool ok = setdom(q, S, ch); deciding = false;
+        if (ok) { bool lp = use_lp; use_lp = false; ok = propagate(); use_lp = lp; }
+        vector<int> got;
+        if (ok && !assign) for (size_t i = evmk; i < evtrail.size(); i++) { int ev = evtrail[i]; if (ev < BEV0 && ev_rl[ev] != -1) got.push_back(ev); }
+        undo(mk); decs.clear(); lvl_mark.clear(); curlvl = 0;
+        if (timed_out) break;
+        if (ok) { if (!assign) imp[q * 17 + w] = move(got); continue; }
+        rp_fixed++;
+        CR_dec = true;
+        if (!setdom(q, assign ? dom[q] & ~BIT(w) : BIT(w), ch) || !propagate()) { reprobe_time += now() - start; return 0; }
+    }
+    reprobe_time += now() - start;
+    return 1;
+}
 static int cdcl_solve() {
     R_ON = true; curlvl = 0; decs.clear(); lvl_mark.clear();
+    imp.clear(); probeq.clear(); fill(pmark.begin(), pmark.end(), 0); rp_cursor = 0;   // the cache is per root
+    last_reduce = conflicts;
     CR_dec = true;
     if (!propagate()) { R_ON = false; return 0; }
     if (probe_depth >= 0) { if (!probe_all()) { R_ON = false; return 0; } if (timed_out) { R_ON = false; return 2; } }
@@ -2727,16 +2911,25 @@ static int cdcl_solve() {
             undo(lvl_mark[bj]); decs.resize(bj); lvl_mark.resize(bj); curlvl = bj;
             if ((long long)(nogoods.size() - perm_nogoods) >= db_limit) {  // forget half (sound: only weaker)
                 vector<size_t> ix;                                       // glue (lbd <= 2) stays; worst lbd, then oldest, go
-                ng_lbd.resize(nogoods.size(), 0);
-                for (size_t i = perm_nogoods; i < nogoods.size(); i++) if (ng_lbd[i] > 2) ix.push_back(i);
-                stable_sort(ix.begin(), ix.end(), [](size_t x, size_t y) { return ng_lbd[x] > ng_lbd[y]; });
+                ng_lbd.resize(nogoods.size(), 0); ng_used.resize(nogoods.size(), 0);
+                size_t ndrop = (nogoods.size() - perm_nogoods) / 2;
+                if (db_tier2) {                                          // tiered: lbd <= db_tier2 used since the last
+                    for (size_t i = perm_nogoods; i < nogoods.size(); i++)   // reduction also stays; of the rest the
+                        if (ng_lbd[i] > 2 && !(ng_lbd[i] <= db_tier2 && ng_used[i] >= last_reduce)) ix.push_back(i);
+                    stable_sort(ix.begin(), ix.end(), [](size_t x, size_t y) { return ng_used[x] != ng_used[y] ? ng_used[x] < ng_used[y] : ng_lbd[x] > ng_lbd[y]; });
+                    ndrop = ix.size() / 2;                               // least recently used half goes
+                    last_reduce = conflicts;
+                } else {
+                    for (size_t i = perm_nogoods; i < nogoods.size(); i++) if (ng_lbd[i] > 2) ix.push_back(i);
+                    stable_sort(ix.begin(), ix.end(), [](size_t x, size_t y) { return ng_lbd[x] > ng_lbd[y]; });
+                }
                 vector<char> drop(nogoods.size(), 0);
-                for (size_t t = 0; t < ix.size() && t < (nogoods.size() - perm_nogoods) / 2; t++) drop[ix[t]] = 1;
+                for (size_t t = 0; t < ix.size() && t < ndrop; t++) drop[ix[t]] = 1;
                 ng_erase(drop);
                 db_limit += cdcl_db / 4;                                 // grow, so a glue-heavy DB is not sorted every conflict
             }
-            ng_lbd.resize(nogoods.size(), 0);
-            ng_lbd.push_back(lbd);
+            ng_lbd.resize(nogoods.size(), 0); ng_used.resize(nogoods.size(), 0);
+            ng_lbd.push_back(lbd); ng_used.push_back(conflicts);
             nogoods.push_back(items);
             learned_cdcl++; learned_cdcl_len += items.size();
             vbump /= 0.98;
@@ -2744,6 +2937,8 @@ static int cdcl_solve() {
             if (since > limit && curlvl > 0) {        // restart: back to the root, keep every nogood
                 undo(lvl_mark[0]); decs.clear(); lvl_mark.clear(); curlvl = 0;
                 since = 0; limit = base_fails * luby(k++); n_restarts++;
+                if (!reprobe()) { R_ON = false; return 0; }
+                if (timed_out) { R_ON = false; return 2; }
             }
             CR_dec = true;
             conflict = !propagate();
@@ -2837,7 +3032,11 @@ int main(int argc, char** argv) {
         else if (a == "--gexpl") gexplain = true;
         else if (a == "--nolcg") use_lcg = false;
         else if (a == "--nolean") lcg_lean = false;
-        else if (a == "--nomin") minimize = false;
+        else if (a == "--nomin") minmode = 0;
+        else if (a == "--checkmin") checkmin = true;
+        else if (a == "--minmode" && i + 1 < argc) minmode = atoi(argv[++i]);
+        else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
+        else if (a == "--reprobe" && i + 1 < argc) reprobe_ratio = atof(argv[++i]);
         else if (a == "--cdcldb" && i + 1 < argc) cdcl_db = atoll(argv[++i]);
         else if (a == "--vorder" && i + 1 < argc) vorder = atoi(argv[++i]);
         else if (a == "--nolearnlp") learn_lp = false;
@@ -2874,7 +3073,7 @@ int main(int argc, char** argv) {
         vector<Port> ports = fixedPorts;
         for (size_t g = 0; g < portGroups.size(); g++) for (auto& pt : portGroups[g][sel[g]]) ports.push_back(pt);
         if (setup_ports(ports) && init_domains()) {
-            nogoods.clear(); ng_lbd.clear(); ng_rewatch = true;
+            nogoods.clear(); ng_lbd.clear(); ng_used.clear(); ng_rewatch = true;
             have_root = false; probed_root = false;
             int r = 0;
             long long k = 0;
@@ -2912,7 +3111,8 @@ int main(int argc, char** argv) {
     } else if (exhaustive && uncertain == 0) printf("STATUS INFEASIBLE\n");
     else printf("STATUS UNKNOWN\n");
     printf("TIME %.3f NODES %lld FAILS %lld LEAVES %lld UNCERTAIN %lld LP %lld/%lld/%lld/%lld RESTARTS %lld NOGOODS %zu PROBES %lld/%lld LEARNED %lld/%lld BOUNDS %lld/%lld/%lld EXACT\n", el, nodes, fails, leaves, uncertain, lp_calls, lp_prunes, lp_cert_fail, lp_warm, n_restarts, nogoods.size(), probes, probe_removed, learned, learn_checks, bnd_calls, bnd_fails, bnd_filters);
-    if (use_cdcl) printf("CDCL conflicts %lld learned %lld avglen %.1f badreasons %lld gexpl %lld/%lld lcg %lld/%lld lp %lld/%lld/%lld\n", conflicts, learned_cdcl, learned_cdcl ? (double)learned_cdcl_len / learned_cdcl : 0.0, bad_reasons, gexpl, gexpl_checks, lcg_props, lcg_fails, lcglp_calls, lcglp_prunes, lcglp_warm);
+    if (use_cdcl) printf("CDCL conflicts %lld learned %lld avglen %.1f badreasons %lld gexpl %lld/%lld lcg %lld/%lld lp %lld/%lld/%lld mindrop %lld/%lld reprobe %lld/%lld %.1fs\n", conflicts, learned_cdcl, learned_cdcl ? (double)learned_cdcl_len / learned_cdcl : 0.0, bad_reasons, gexpl, gexpl_checks, lcg_props, lcg_fails, lcglp_calls, lcglp_prunes, lcglp_warm, min_dropped, bin_dropped, rp_probes, rp_fixed, reprobe_time);
+    if (checkmin) printf("CHECKMIN checked %lld fail %lld items %lld\n", val_checked, val_fail, val_fail_items);
     printf("FAILCODES"); for (int i = 0; i < 8; i++) printf(" %lld", fail_by_code[i]); printf("\n");
     if (learned) printf("AVG_NOGOOD_LEN %.1f\n", (double)learned_len / learned);
     return 0;
