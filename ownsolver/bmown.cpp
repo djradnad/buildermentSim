@@ -2838,15 +2838,19 @@ static bool explain_global(int code) {
 // propagation only uses root facts, and the root only gains facts). If not, the tile removals it implied are cached
 // (imp) for binary minimization: an implication found at the root holds at every node.
 double reprobe_ratio = 0.1, reprobe_time = 0;
+double reprobe_det = 0;     // --reprobe-det K: deterministic budget instead of wall clock: at most K probes per conflict
+                            // so far (plus K * 1000 at the start), so A/B runs repeat node for node
 long long rp_probes = 0, rp_fixed = 0;
 size_t rp_cursor = 0;
 static int reprobe() {                                   // 0: the root fails (INFEASIBLE), 1 done
     auto now = [] { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
     double start = now();
-    if (reprobe_ratio <= 0 || reprobe_time > reprobe_ratio * start) return 1;
+    auto budget = [&] { return reprobe_det > 0 ? rp_probes < reprobe_det * (double)(conflicts + 1000)
+                                               : now() - start + reprobe_time <= reprobe_ratio * start + 1e-3; };
+    if (reprobe_det > 0 ? !budget() : (reprobe_ratio <= 0 || reprobe_time > reprobe_ratio * start)) return 1;
     int ncell = lcg_on ? NT : N;
     size_t total = (size_t)ncell * 17, steps = 0;
-    while (now() - start + reprobe_time <= reprobe_ratio * start + 1e-3) {
+    while (budget()) {
         int q, w; bool assign;
         if (!probeq.empty()) { int e = probeq.back(); probeq.pop_back(); q = e / 17; w = e % 17; assign = false;
             if (!(dom[q] & BIT(w)) || single(dom[q])) continue; }
@@ -3073,6 +3077,7 @@ int main(int argc, char** argv) {
         else if (a == "--rluby") rglucose = false;
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
         else if (a == "--bin1") bin1_on = true;
+        else if (a == "--reprobe-det" && i + 1 < argc) reprobe_det = atof(argv[++i]);
         else if (a == "--reprobe" && i + 1 < argc) reprobe_ratio = atof(argv[++i]);
         else if (a == "--cdcldb" && i + 1 < argc) cdcl_db = atoll(argv[++i]);
         else if (a == "--vorder" && i + 1 < argc) vorder = atoi(argv[++i]);
