@@ -2121,14 +2121,22 @@ static bool propagate() {
 
 // ------------------------------------------------------------------ exact leaf check (check.py semantics)
 // returns 1 ok, 0 fail, -1 uncertain (overflow)
+// Machines (as tests/common.machine_check): the piece in front of a machine output gets make as a source, a piece's push
+// into a machine input is one of its outputs (a splitter counts it in its share), and each machine must get exactly
+// need from those pushes and from in ports on its input sides, one kind per push.
+static int mach_side_at(int y, int q, int d) {                          // y's input at q taking items moving d, or -1
+    for (int i = 0; i < (int)places[y].ins.size(); i++) if (places[y].ins[i].first == q && OPP(places[y].ins[i].second) == d) return i;
+    return -1;
+}
 static int leaf_check() {
-    if (NY) return -1;                                                  // machines: no exact leaf check yet
+    vector<int> ym(N, -1);                                              // the placement holding at a tile, or -1
+    for (int y = 0; y < NY; y++) if (dom[YC0 + y] == BIT(1)) for (int t : places[y].tiles) ym[t] = y;
     vector<int> idx(N, -1), cells;
     for (int p = 0; p < N; p++) if (dom[p] != BIT_E) { idx[p] = cells.size(); cells.push_back(p); }
     int n = cells.size();
     // outs per tile: link targets (tile index) and sinks (port dirs)
     vector<vector<int>> to(n);
-    vector<vector<int>> sinks(n);
+    vector<vector<int>> sinks(n), feeds(n);
     for (int i = 0; i < n; i++) {
         int p = cells[i], v = only(dom[p]), k = KIND(v), o = DIRV(v);
         if (k == KI) {
@@ -2144,17 +2152,37 @@ static int leaf_check() {
             int d = ds[j], q = nb(p, d);
             if (q < 0) { if (portKind[p][d] == 2) sinks[i].push_back(d); continue; }
             if (dom[q] & ACC[d]) to[i].push_back(idx[q]);
+            else if (ym[q] >= 0 && mach_side_at(ym[q], q, d) >= 0) feeds[i].push_back(ym[q]);
         }
     }
     vector<int> nout(n);
-    for (int i = 0; i < n; i++) nout[i] = to[i].size() + sinks[i].size();
+    for (int i = 0; i < n; i++) nout[i] = to[i].size() + sinks[i].size() + feeds[i].size();
+    vector<vector<long long>> msrc(N);
+    vector<pair<int, int>> mfeed;                                       // machine output straight into machine input
+    for (int y = 0; y < NY; y++) {
+        if (dom[YC0 + y] != BIT(1)) continue;
+        auto& pl = places[y];
+        auto& mt = mtypes[pl.type];
+        int q = nb(pl.ot, pl.od);
+        bool any = false;
+        for (int c = 0; c < NC; c++) any |= mt.make[c] > 0;
+        if (q < 0) { if (portKind[pl.ot][pl.od] != 2) { if (any) return 0; } continue; }   // (port wants make: setup)
+        if (ym[q] >= 0 && mach_side_at(ym[q], q, pl.od) >= 0) { mfeed.push_back({y, ym[q]}); continue; }   // into a machine
+        if (!(dom[q] & ACC[pl.od])) { if (any) return 0; continue; }   // output not taken
+        msrc[q].resize(NC, 0);
+        for (int c = 0; c < NC; c++) msrc[q][c] += mt.make[c];
+    }
+    for (auto& pt : ins)                                                // every in port is accepted
+        if (dom[pt.cell] == BIT_E && (ym[pt.cell] < 0 || mach_side_at(ym[pt.cell], pt.cell, OPP(pt.d)) < 0)) return 0;
+    for (auto& pt : outs)                                               // every out port is pushed
+        if (dom[pt.cell] == BIT_E && (ym[pt.cell] < 0 || places[ym[pt.cell]].ot != pt.cell || places[ym[pt.cell]].od != pt.d)) return 0;
     // exact solve (also decides singular cases exactly)
     qctx.overflow = false;
     vector<vector<Q>> A(n, vector<Q>(n + NC));
     for (int i = 0; i < n; i++) {
         A[i][i] = Q(1);
         int p = cells[i];
-        for (int c = 0; c < NC; c++) A[i][n + c] = Q((long long)llround(srcv[p][c]));
+        for (int c = 0; c < NC; c++) A[i][n + c] = Q((long long)llround(srcv[p][c]) + (msrc[p].empty() ? 0 : msrc[p][c]));
     }
     for (int i = 0; i < n; i++) {
         int k = KIND(only(dom[cells[i]]));
@@ -2189,6 +2217,35 @@ static int leaf_check() {
             for (auto& op : outs) if (op.cell == p && op.d == d)
                 for (int c = 0; c < NC; c++)
                     if (cmpq(mulq(A[i][n + c], sh), Q((long long)op.vec[c])) != 0) return qctx.overflow ? -1 : 0;
+    }
+    vector<vector<Q>> got(NY);
+    for (int i = 0; i < n; i++) {
+        if (feeds[i].empty()) continue;
+        Q sh = KIND(only(dom[cells[i]])) == KS ? Q((i128)1, (i128)nout[i]) : Q(1);
+        int kinds = 0;
+        for (int c = 0; c < NC; c++) kinds += !A[i][n + c].zero();
+        if (kinds > 1) return qctx.overflow ? -1 : 0;                    // mixed feed into a machine
+        for (int y : feeds[i]) {
+            got[y].resize(NC, Q(0));
+            for (int c = 0; c < NC; c++) got[y][c] = addq(got[y][c], mulq(A[i][n + c], sh));
+        }
+    }
+    for (auto& mf : mfeed) {
+        auto& mk = mtypes[places[mf.first].type].make;
+        int kinds = 0;
+        for (int c = 0; c < NC; c++) kinds += mk[c] > 0;
+        if (kinds > 1) return 0;                                        // mixed feed into a machine
+        got[mf.second].resize(NC, Q(0));
+        for (int c = 0; c < NC; c++) got[mf.second][c] = addq(got[mf.second][c], Q((long long)mk[c]));
+    }
+    for (int y = 0; y < NY; y++) {
+        if (dom[YC0 + y] != BIT(1)) continue;
+        got[y].resize(NC, Q(0));
+        for (auto& in : places[y].ins)
+            if (nb(in.first, in.second) < 0 && portKind[in.first][in.second] == 1)
+                for (int c = 0; c < NC; c++) got[y][c] = addq(got[y][c], Q((long long)portVec[in.first][in.second][c]));
+        for (int c = 0; c < NC; c++)
+            if (cmpq(got[y][c], Q((long long)mtypes[places[y].type].need[c])) != 0) return qctx.overflow ? -1 : 0;
     }
     if (qctx.overflow) return -1;
     return 1;
@@ -3419,8 +3476,16 @@ int main(int argc, char** argv) {
             }
             printf("\n");
         }
-        for (int y = 0; y < NY; y++)
-            if (dom[YC0 + y] == BIT(1)) printf("MACHINE %d %d %d %d\n", places[y].type, places[y].ax, places[y].ay, places[y].o);
+        vector<int> ym(N, -1);
+        for (int y = 0; y < NY; y++) if (dom[YC0 + y] == BIT(1)) for (int t : places[y].tiles) ym[t] = y;
+        int m2m = 0;
+        for (int y = 0; y < NY; y++) {
+            if (dom[YC0 + y] != BIT(1)) continue;
+            printf("MACHINE %d %d %d %d\n", places[y].type, places[y].ax, places[y].ay, places[y].o);
+            int q = nb(places[y].ot, places[y].od);
+            if (q >= 0 && ym[q] >= 0 && mach_side_at(ym[q], q, places[y].od) >= 0) m2m++;
+        }
+        if (m2m) printf("UNCONFIRMED %d machine-to-machine links (not confirmed in game)\n", m2m);
         printf("OPTIONS");
         for (int s : foundSel) printf(" %d", s);
         printf("\n");
