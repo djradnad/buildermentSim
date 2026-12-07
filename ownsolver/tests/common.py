@@ -3,7 +3,9 @@
 A spec here is a model.Window with pinned ports (no free positions). JSON spec format (what the own solver reads):
   {"name", "W", "H", "D", "ncom",
    "ports": [[x, y, d, "in"|"out", [units per commodity]], ...],   d = direction pointing OUT of the window
-   "fixed": [[x, y, "B1"|null], ...]}                               tiles forced (null = forced empty)
+   "fixed": [[x, y, "B1"|null], ...],                               tiles forced (null = forced empty)
+   "machines": [{"bid", "count", "need": [units], "make": [units], "rots": null|[o]}, ...],   optional
+   "closed_edges": false}                                           optional
 D units = one full belt. Every port sits on the window edge; other edges have nothing outside.
 """
 import json
@@ -112,9 +114,15 @@ def pin(win, design):
 
 def to_json(win, name=None):
     assert not win.port_options, 'free port positions not exported'
-    return dict(name=name or getattr(win, 'name', ''), W=win.W, H=win.H, D=win.D, ncom=win.ncom,
-                ports=[[p[0], p[1], d, k, list(v)] for (p, d), (k, v) in sorted(win.ports.items())],
-                fixed=[[p[0], p[1], c] for p, c in sorted(win.fixed.items())])
+    js = dict(name=name or getattr(win, 'name', ''), W=win.W, H=win.H, D=win.D, ncom=win.ncom,
+              ports=[[p[0], p[1], d, k, list(v)] for (p, d), (k, v) in sorted(win.ports.items())],
+              fixed=[[p[0], p[1], c] for p, c in sorted(win.fixed.items())])
+    if win.machines:
+        assert not any(m.get('partial') for m in win.machines), 'partial machines are not exported'
+        js['machines'] = [dict(bid=m['bid'], count=m['count'], need=list(m['need']), make=list(m['make']),
+                               rots=m.get('rots')) for m in win.machines]
+        js['closed_edges'] = bool(win.closed_edges)
+    return js
 
 
 def from_json(js):
@@ -123,6 +131,8 @@ def from_json(js):
         win.ports[((x, y), d)] = (k, list(v))
     win.fixed = {(x, y): c for x, y, c in js.get('fixed', [])}
     win.name = js.get('name', '')
+    win.machines = [dict(m) for m in js.get('machines', [])]
+    win.closed_edges = bool(js.get('closed_edges', False))
     return win
 
 
@@ -239,3 +249,168 @@ def check_py(win, grid):
     rates = [Fraction(sum(win.ports[(p, opposite(d))][1]), win.D) for p, d in ins]
     r = check(Design(tiles), ins, outs, rates=rates, mix=win.ncom > 1)
     return r['ok'], r
+
+
+# ---- machines (RESEARCH 9, step 1: no arms, no partial machines) -------------------------------------------------
+MACHINE_GEO = json.load(open(os.path.join(ROOT, 'bmsolver', 'machines.json')))
+
+
+def machine_parts(win, placed):
+    """placed: [(type index, (ax, ay), o)] -> [(type, tiles, inputs [(tile, side)], outputs [(tile, d)])], from
+    machines.json (side: the edge items come in across; an input takes items moving opposite to it)"""
+    out = []
+    for ti, (ax, ay), o in placed:
+        r = next(r for r in MACHINE_GEO[str(win.machines[ti]['bid'])]['rots'] if r['o'] == o)
+        out.append((ti, [(ax + a, ay + b) for a, b in r['tiles']], [((ax + a, ay + b), d) for a, b, d in r['inputs']],
+                    [((ax + a, ay + b), d) for a, b, d in r['outputs']]))
+    return out
+
+
+def machine_check(win, grid, placed):
+    """Independent exact check of a layout with machines (belts, splitters, undergrounds; no arms). Each placed
+    machine takes in exactly need and puts out exactly make (per commodity), every belt link into a machine carries
+    one kind (pure feeds), a machine's output is taken by the piece in front of it (or an out port), output ports
+    get their targets, nothing overfull, stuck or idle. Steady state with every sink drained, as design.flows.
+    Uses only design.flows/links and machines.json. Returns (ok, reason)."""
+    from bmsolver.pieces import push_dirs, accepts, step
+    tiles = {p: c for p, c in grid.items() if c}
+    nc, D = win.ncom, win.D
+    if any(c[0] == 'A' for c in tiles.values()):
+        return False, 'arms are not supported by this check'
+    for p in tiles:
+        if not win.inside(p):
+            return False, 'tile outside window %s' % (p,)
+    for ti, a, o in placed:                                   # rotations: allowed by the spec and in machines.json
+        if not 0 <= ti < len(win.machines):
+            return False, 'unknown machine type %d' % ti
+        rots = win.machines[ti].get('rots')
+        if rots is not None and o not in rots:
+            return False, 'machine type %d rotation %d not allowed' % (ti, o)
+        if not any(r['o'] == o for r in MACHINE_GEO[str(win.machines[ti]['bid'])]['rots']):
+            return False, 'machine type %d has no rotation %d' % (ti, o)
+    parts = machine_parts(win, placed)
+    for ti, mt in enumerate(win.machines):
+        if mt.get('partial'):
+            return False, 'partial machines are not supported by this check'
+        if sum(1 for q in parts if q[0] == ti) != mt['count']:
+            return False, 'machine type %d: %d placed, want %d' % (ti, sum(1 for q in parts if q[0] == ti), mt['count'])
+    mtile = {}
+    for k, (ti, mts, ins, outs) in enumerate(parts):
+        for t in mts:
+            if not win.inside(t) or t in tiles or t in mtile or t in win.fixed and win.fixed[t]:
+                return False, 'machine %d tile %s not free' % (k, t)
+            mtile[t] = k
+    # pieces no input or machine output reaches carry nothing (strays, as in exact_check): dropped first
+    d = Design(tiles)
+    nxt = {}
+    for p, q, k in d.links():
+        nxt.setdefault(p, []).append(q)
+    stack = [p for (p, od), (kind, v) in win.ports.items() if kind == 'in' and p in tiles]
+    stack += [step(t, od) for ti, mts, ins, outs in parts for t, od in outs if step(t, od) in tiles]
+    reach = set()
+    while stack:
+        p = stack.pop()
+        if p not in reach:
+            reach.add(p)
+            stack += nxt.get(p, [])
+    if len(reach) < len(tiles):
+        tiles = {p: c for p, c in tiles.items() if p in reach}
+        d = Design(tiles)
+    srcs, sinks, want = {}, set(), {}
+    direct_in = {k: [Fraction(0)] * nc for k in range(len(parts))}     # input ports straight into a machine
+    direct_out = {}                                                       # out port fed by a machine output
+    acc_side = {}                                                         # (machine tile, moving dir) -> machine
+    for k, (ti, mts, ins, outs) in enumerate(parts):
+        for t, side in ins:
+            acc_side[(t, opposite(side))] = k
+    for (p, od), (kind, v) in win.ports.items():
+        vec = [Fraction(b, D) for b in v]
+        if kind == 'in':
+            mv = opposite(od)
+            if p in mtile:
+                k = acc_side.get((p, mv))
+                if k is None:
+                    return False, 'input port %s not accepted by machine' % (p,)
+                if sum(1 for x in vec if x) > 1:
+                    return False, 'mixed feed from input port %s into machine %d' % (p, k)
+                direct_in[k] = [a + b for a, b in zip(direct_in[k], vec)]
+                continue
+            c = tiles.get(p)
+            if c is None or not accepts(c, mv):
+                return False, 'input port %s not accepted' % (p,)
+            srcs[p] = [a + b for a, b in zip(srcs.get(p, [Fraction(0)] * nc), vec)]
+        else:
+            want[(p, od)] = vec
+            if p in mtile:
+                continue                                                  # checked with the machine outputs
+            c = tiles.get(p)
+            if c is None or od not in push_dirs(c):
+                return False, 'output port %s not pushed' % ((p, od),)
+            sinks.add((p, od))
+    # machine outputs: the piece in front takes the product (a source there), or an out port does
+    for k, (ti, mts, ins, outs) in enumerate(parts):
+        make = [Fraction(b, D) for b in win.machines[ti]['make']]
+        if len(outs) != 1:
+            return False, 'machine %d: %d output tiles' % (k, len(outs))
+        (t, od), = outs
+        q = step(t, od)
+        if (t, od) in win.ports:
+            if win.ports[(t, od)][0] != 'out':
+                return False, 'machine %d pushes into an input port' % k
+            direct_out[(t, od)] = [a + b for a, b in zip(direct_out.get((t, od), [Fraction(0)] * nc), make)]
+            continue
+        c = tiles.get(q)
+        if c is None or not accepts(c, od):
+            if any(make):
+                return False, 'machine %d output at %s not taken' % (k, t)
+            continue
+        srcs[q] = [a + b for a, b in zip(srcs.get(q, [Fraction(0)] * nc), make)]
+    # belt links into machine inputs are sinks; a push into any other machine tile goes nowhere (stuck if loaded)
+    feed = {}
+    for p, c in tiles.items():
+        for dd in push_dirs(c):
+            q = step(p, dd)
+            if q in mtile and (q, dd) in acc_side:
+                sinks.add((p, dd))
+                feed[(p, dd)] = acc_side[(q, dd)]
+    for p, c in tiles.items():
+        for dd in push_dirs(c):
+            q = step(p, dd)
+            if not win.inside(q) and (p, dd) not in sinks and c[0] in 'BO':
+                return False, 'piece %s %s pushes out of window with no port' % (p, c)
+            if win.closed_edges and not win.inside(q) and (p, dd) not in win.ports and c[0] == 'S':
+                return False, 'splitter %s %s faces a closed edge' % (p, c)
+    if not srcs:
+        inflow, drained = {}, {}
+    else:
+        try:
+            inflow, drained = flows(d, srcs, sinks)
+        except ValueError:
+            return False, 'loop with no exit'
+    got_in = {k: list(direct_in[k]) for k in range(len(parts))}
+    for s_, k in feed.items():
+        v = drained.get(s_, [Fraction(0)] * nc)
+        if sum(1 for x in v if x) > 1:
+            return False, 'mixed feed %s into machine %d' % (s_, k)
+        got_in[k] = [a + b for a, b in zip(got_in[k], v)]
+    for k, (ti, mts, ins, outs) in enumerate(parts):
+        need = [Fraction(b, D) for b in win.machines[ti]['need']]
+        if got_in[k] != need:
+            return False, 'machine %d at %s gets %s want %s' % (k, mts[0], [str(x) for x in got_in[k]], [str(x) for x in need])
+    for s_, w in want.items():
+        g = direct_out.get(s_) if s_[0] in mtile else drained.get(s_, [Fraction(0)] * nc)
+        if g is None or list(g) != w:
+            return False, 'port %s gets %s want %s' % (s_, [str(x) for x in (g or [])], [str(x) for x in w])
+    outs_n = {p: 0 for p in tiles}
+    for p, q, k in d.links():
+        outs_n[p] += 1
+    sink_t = {p for p, _ in sinks}
+    for p in tiles:
+        v = inflow.get(p, [0] * nc)
+        if sum(v) > 1:
+            return False, 'overfull %s' % (p,)
+        if sum(v) > 0 and outs_n[p] == 0 and p not in sink_t:
+            return False, 'stuck %s' % (p,)
+        if sum(v) == 0:
+            return False, 'idle piece %s' % (p,)
+    return True, 'ok'
