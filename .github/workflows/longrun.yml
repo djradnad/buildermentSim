@@ -37,6 +37,8 @@ jobs:
         run: make -C ownsolver && python ownsolver/lns.py ${{ matrix.job.spec }} --timeout ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'bench'
         run: make -C ownsolver && python ownsolver/tests/abbench.py ${{ matrix.job.spec }} --timeout ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'place'
+        run: make -C ownsolver && python tools/longrun/place.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'bpget'
         run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       - if: always()
