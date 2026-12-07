@@ -10,5 +10,10 @@ sv = cp_model.CpSolver()
 p = sv.parameters
 p.max_time_in_seconds, p.num_workers, p.log_search_progress = float(sys.argv[2]), 1, True
 p.cp_model_presolve, p.linearization_level, p.cp_model_probing_level = False, 0, 0
-t = time.time(); st = sv.Solve(model.Model(win).m)
+mod = model.Model(win)
+t = time.time(); st = sv.Solve(mod.m)
 print(sv.StatusName(st), 'conflicts', sv.NumConflicts(), 'branches', sv.NumBranches(), 'time %.1f' % (time.time() - t), flush=True)
+if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):                  # the layout, one row per line ('..' empty)
+    g = mod.grid(sv)
+    print('GRID')
+    print('\n'.join(''.join(g.get((x, y)) or '..' for x in range(win.W)) for y in range(win.H)), flush=True)
