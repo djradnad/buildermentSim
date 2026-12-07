@@ -191,6 +191,8 @@ def flows(design, sources, sinks):
     Returns (inflow per tile, {(tile, direction): amounts leaving through each sink})."""
     tiles = design.tiles
     ncom = len(next(iter(sources.values())))
+    # a port drains only what its tile pushes across it: a piece that doesn't push in d (or no piece) gets no sink
+    sinks = [(p, d) for p, d in sinks if p in tiles and d in push_dirs(tiles[p])]
     outs = {p: [] for p in tiles}
     for p, q, kind in design.links():
         outs[p].append(q)

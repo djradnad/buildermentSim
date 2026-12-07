@@ -168,6 +168,7 @@ def exact_check(win, grid):
     if stray:
         tiles = {p: c for p, c in tiles.items() if p in reach}
         d = Design(tiles)
+    from bmsolver.pieces import push_dirs, step
     srcs, sinks, want = {}, set(), {}
     for (p, od), (k, v) in win.ports.items():
         if k == 'in':
@@ -177,15 +178,13 @@ def exact_check(win, grid):
                 return False, 'input port %s not accepted' % (p,)
             srcs[p] = [a + Fraction(b, D) for a, b in zip(srcs.get(p, [0] * win.ncom), v)]
         elif k == 'out':
-            from bmsolver.pieces import push_dirs as _pd     # a port drains only what its tile pushes across it
-            c = tiles.get(p)                                  # (flows() would give any tile there a phantom drain)
-            if c is None or od not in _pd(c):
+            c = tiles.get(p)                                  # a port drains only what its tile pushes across it
+            if c is None or od not in push_dirs(c):          # (flows() gave any tile there a phantom drain)
                 return False, 'output port %s not pushed' % ((p, od),)
             sinks.add((p, od))
             want[(p, od)] = [Fraction(b, D) for b in v]
     # pieces pushing out across an edge with no port (belts/exits/splitter fronts would spill, splitter sides
     # facing a portless edge are ignored by the game -> flows() only counts linked outputs + sinks)
-    from bmsolver.pieces import push_dirs, step
     for p, c in tiles.items():
         for dd in push_dirs(c):
             q = step(p, dd)
