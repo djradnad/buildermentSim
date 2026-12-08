@@ -3185,6 +3185,78 @@ static void inprocess() {
     for (size_t i = perm_nogoods; i < n && !any; i++) any = del[i];
     if (any) { ng_erase(del); ng_rewatch = true; }
 }
+// ---- cube-and-conquer (RESEARCH 10.8). --cubegen N --warm S --out FILE: after S seconds of normal search, at a
+// restart (level 0, root facts only), grow a binary tree: each expanded node branches on its open literal of most
+// activity, x_p = v (lit [p, v, 1]) and x_p != v ([p, v, 0]); each child is propagated (LP as configured) and a
+// failing child stays a leaf marked refuted (an untrusted hint: it is solved like any other leaf). The open leaf with
+// the most open values is expanded next, until N open leaves exist. The whole tree goes to FILE. --cube FILE i
+// applies leaf i's path as root domain removals after the LCG build and solves normally; its INFEASIBLE holds only
+// under those removals (printed as SCOPE). Coverage of the tree is checked outside bmown (tools/longrun/cubecheck.py).
+int cube_n = 0; double cube_warm = 120; string cube_out, cube_file; int cube_leaf = -1;
+vector<array<int, 3>> cube_lits;                       // --cube: the leaf's path
+struct CNode { int parent; array<int, 3> lit; vector<int> kids; bool refuted; long long open; };
+static bool cube_apply(const vector<array<int, 3>>& lits) {      // at level 1; caller undoes
+    bool ch = false, ok = true;
+    deciding = true;
+    for (auto& l : lits) { ok = setdom(l[0], l[2] ? dom[l[0]] & BIT(l[1]) : dom[l[0]] & ~BIT(l[1]), ch); if (!ok) break; }
+    deciding = false;
+    return ok && propagate();
+}
+static void cubegen() {
+    int ncell = lcg_on ? NT : N;
+    vector<CNode> T{{-1, {-1, -1, -1}, {}, false, 0}};
+    auto path = [&](int x) { vector<array<int, 3>> l; for (; T[x].parent >= 0; x = T[x].parent) l.push_back(T[x].lit); reverse(l.begin(), l.end()); return l; };
+    auto at1 = [&](int x, bool pick, int& bp, int& bv) {               // open values under node x (-1: refuted)
+        size_t mk = trail.size();
+        curlvl = 1; decs.push_back({0, dom[0]}); lvl_mark.push_back(mk);
+        long long o = -1;
+        if (cube_apply(path(x))) {
+            o = 0; double best = -1; bp = bv = -1;
+            for (int q = 0; q < ncell; q++) {
+                o += __builtin_popcount(dom[q]) - 1;
+                if (pick && !single(dom[q])) for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; bp = q; bv = w; } }
+            }
+        }
+        undo(mk); decs.clear(); lvl_mark.clear(); curlvl = 0;
+        return o;
+    };
+    int bp, bv;
+    T[0].open = at1(0, false, bp, bv);
+    int nopen = T[0].open > 0 ? 1 : 0;
+    while (nopen < cube_n) {
+        int x = -1;
+        for (int i = 0; i < (int)T.size(); i++) if (T[i].kids.empty() && !T[i].refuted && T[i].open > 0 && (x < 0 || T[i].open > T[x].open)) x = i;
+        if (x < 0) break;
+        at1(x, true, bp, bv);
+        if (bp < 0) { T[x].open = 0; nopen--; continue; }
+        nopen--;
+        for (int eq = 1; eq >= 0; eq--) {
+            T[x].kids.push_back(T.size());
+            T.push_back({x, {bp, bv, eq}, {}, false, 0});
+            int c = T.size() - 1, d1, d2;
+            T[c].open = at1(c, false, d1, d2);
+            T[c].refuted = T[c].open < 0;
+            if (!T[c].refuted) nopen++;
+        }
+    }
+    FILE* f = fopen(cube_out.c_str(), "w");
+    if (!f) { fprintf(stderr, "cannot write %s\n", cube_out.c_str()); return; }
+    fprintf(f, "{\"n\": %d, \"nodes\": [\n", cube_n);
+    vector<int> leaves; int nref = 0;
+    for (int i = 0; i < (int)T.size(); i++) {
+        if (T[i].kids.empty()) { leaves.push_back(i); nref += T[i].refuted; }
+        fprintf(f, "  {\"id\": %d, \"parent\": %d, ", i, T[i].parent);
+        if (T[i].parent < 0) fprintf(f, "\"lit\": null, "); else fprintf(f, "\"lit\": [%d, %d, %d], ", T[i].lit[0], T[i].lit[1], T[i].lit[2]);
+        fprintf(f, "\"children\": [");
+        for (size_t k = 0; k < T[i].kids.size(); k++) fprintf(f, "%s%d", k ? ", " : "", T[i].kids[k]);
+        fprintf(f, "], \"refuted\": %s}%s\n", T[i].refuted ? "true" : "false", i + 1 < (int)T.size() ? "," : "");
+    }
+    fprintf(f, "], \"leaves\": [");
+    for (size_t k = 0; k < leaves.size(); k++) fprintf(f, "%s%d", k ? ", " : "", leaves[k]);
+    fprintf(f, "]}\n");
+    fclose(f);
+    printf("CUBES nodes %zu leaves %zu refuted %d open %d\n", T.size(), leaves.size(), nref, nopen);
+}
 static int cdcl_solve() {
     R_ON = true; curlvl = 0; decs.clear(); lvl_mark.clear();
     imp.clear(); bin1.clear(); bin1_n = 0; probeq.clear(); fill(pmark.begin(), pmark.end(), 0); rp_cursor = 0;   // the cache is per root
@@ -3196,6 +3268,14 @@ static int cdcl_solve() {
     if (use_lcg && D < (1LL << 31) - 2) {
         if (!lcg_build()) { R_ON = false; return 0; }
         lcg_on = true;
+        if (!propagate()) { R_ON = false; return 0; }
+    }
+    if (!cube_lits.empty()) {                                           // --cube: the leaf's root removals
+        bool ch = false;
+        for (auto& l : cube_lits) {
+            if (l[0] < 0 || l[0] >= (lcg_on ? NT : N) || l[1] < 0 || l[1] >= 17) { fprintf(stderr, "cube literal out of range\n"); exit(2); }
+            if (!setdom(l[0], l[2] ? dom[l[0]] & BIT(l[1]) : dom[l[0]] & ~BIT(l[1]), ch)) { R_ON = false; return 0; }
+        }
         if (!propagate()) { R_ON = false; return 0; }
     }
     for (int q = 0; q < N; q++) rootdom[q] = dom[q];
@@ -3286,6 +3366,7 @@ static int cdcl_solve() {
                 if (!reprobe()) { R_ON = false; return 0; }
                 if (timed_out) { R_ON = false; return 2; }
                 if (inproc_on) inprocess();
+                if (cube_n && chrono::duration<double>(chrono::steady_clock::now() - t0).count() >= cube_warm) { cubegen(); R_ON = false; return 3; }
             }
             CR_dec = true;
             conflict = !propagate();
@@ -3490,6 +3571,10 @@ int main(int argc, char** argv) {
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
         else if (a == "--bin1") bin1_on = true;
         else if (a == "--inproc") inproc_on = true;
+        else if (a == "--cubegen" && i + 1 < argc) cube_n = atoi(argv[++i]);
+        else if (a == "--warm" && i + 1 < argc) cube_warm = atof(argv[++i]);
+        else if (a == "--out" && i + 1 < argc) cube_out = argv[++i];
+        else if (a == "--cube" && i + 2 < argc) { cube_file = argv[++i]; cube_leaf = atoi(argv[++i]); }
         else if (a == "--inproc-corrupt") inproc_on = inproc_corrupt = true;
         else if (a == "--reprobe-det" && i + 1 < argc) reprobe_det = atof(argv[++i]);
         else if (a == "--reprobe" && i + 1 < argc) reprobe_ratio = atof(argv[++i]);
@@ -3509,6 +3594,20 @@ int main(int argc, char** argv) {
     string txt = ss.str();
     JParser jp(txt);
     JV spec = jp.parse();
+    if (cube_n && cube_out.empty()) { fprintf(stderr, "--cubegen needs --out\n"); return 2; }
+    if (!cube_file.empty()) {                                           // the leaf's path, root first
+        ifstream cf(cube_file); stringstream cs; cs << cf.rdbuf(); string ct = cs.str();
+        JParser cp(ct); JV tree = cp.parse();
+        if (!tree.has("leaves") || cube_leaf < 0 || cube_leaf >= (int)tree["leaves"].size()) { fprintf(stderr, "no leaf %d in %s\n", cube_leaf, cube_file.c_str()); return 2; }
+        int x = tree["leaves"][cube_leaf].i();
+        while (tree["nodes"][x]["parent"].i() >= 0) {
+            auto& l = tree["nodes"][x]["lit"];
+            cube_lits.push_back({(int)l[0].i(), (int)l[1].i(), (int)l[2].i()});
+            x = tree["nodes"][x]["parent"].i();
+        }
+        reverse(cube_lits.begin(), cube_lits.end());
+    }
+    if ((cube_n || !cube_file.empty()) && (spec.has("port_options") || !use_cdcl)) { fprintf(stderr, "cubes need CDCL and fixed ports\n"); return 2; }
     W = spec["W"].i(); H = spec["H"].i(); N = W * H; NT = N; YC0 = LIT0 = N;
     if (N > MAXN) { fprintf(stderr, "too large\n"); return 2; }
     nb_init();
@@ -3553,6 +3652,7 @@ int main(int argc, char** argv) {
             int r = 0;
             long long k = 0;
             if (use_cdcl) { r = cdcl_solve(); lcg_on = false; }
+            if (r == 3) { printf("STATUS CUBES\n"); return 0; }
             while (!use_cdcl) {
                 restart_now = false; path.clear();
                 restart_limit = base_fails * luby(k++);
@@ -3595,6 +3695,7 @@ int main(int argc, char** argv) {
         printf("\n");
     } else if (exhaustive && uncertain == 0) {
         printf("STATUS INFEASIBLE\n");
+        if (!cube_file.empty()) printf("SCOPE cube %s leaf %d only (%zu root literals)\n", cube_file.c_str(), cube_leaf, cube_lits.size());
         if (!mtypes.empty()) printf("SCOPE belts, splitters, undergrounds and whole machines (no arms, storage or partial machines), pinned ports, real flows\n");
     }
     else printf("STATUS UNKNOWN\n");
