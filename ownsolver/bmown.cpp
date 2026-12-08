@@ -3147,6 +3147,9 @@ static void inprocess() {
     for (size_t A : ord) {
         if (cmp >= CAP) break;
         if (del[A] || str[A]) continue;
+        bool dup = false;                                               // the merge walk needs distinct keys
+        for (size_t i = 1; i < S[A].size(); i++) dup |= S[A][i].first == S[A][i - 1].first;
+        if (dup) continue;
         const vector<int>* best = nullptr;
         bool none = false;
         for (auto& it : S[A]) { auto f = occ.find(it.first); if (f == occ.end()) { none = true; break; } if (!best || f->second.size() < best->size()) best = &f->second; }
@@ -3154,6 +3157,9 @@ static void inprocess() {
         for (int B : *best) {
             if ((size_t)B == A || del[B] || str[B] || S[B].size() < S[A].size()) continue;
             auto& a = S[A]; auto& b = S[B];
+            bool bdup = false;
+            for (size_t i = 1; i < b.size(); i++) bdup |= b[i].first == b[i - 1].first;
+            if (bdup) continue;
             size_t i = 0, j = 0; int miss = -1; bool ok = true;
             for (; i < a.size() && ok; i++) {
                 cmp++;
@@ -3192,8 +3198,36 @@ static void inprocess() {
 // the most open values is expanded next, until N open leaves exist. The whole tree goes to FILE. --cube FILE i
 // applies leaf i's path as root domain removals after the LCG build and solves normally; its INFEASIBLE holds only
 // under those removals (printed as SCOPE). Coverage of the tree is checked outside bmown (tools/longrun/cubecheck.py).
+static string sha256(const string& m) {                               // FIPS 180-4, for the cube tree's spec stamp
+    static const uint32_t K[64] = {0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+        0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,
+        0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,
+        0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,
+        0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,
+        0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2};
+    uint32_t h[8] = {0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
+    string d = m; d += (char)0x80; while (d.size() % 64 != 56) d += (char)0;
+    uint64_t bits = (uint64_t)m.size() * 8; for (int i = 7; i >= 0; i--) d += (char)(bits >> (8 * i));
+    auto ror = [](uint32_t x, int n) { return (x >> n) | (x << (32 - n)); };
+    for (size_t o = 0; o < d.size(); o += 64) {
+        uint32_t w[64];
+        for (int i = 0; i < 16; i++) w[i] = (uint32_t)(uint8_t)d[o + 4 * i] << 24 | (uint32_t)(uint8_t)d[o + 4 * i + 1] << 16 | (uint32_t)(uint8_t)d[o + 4 * i + 2] << 8 | (uint8_t)d[o + 4 * i + 3];
+        for (int i = 16; i < 64; i++) w[i] = w[i - 16] + (ror(w[i - 15], 7) ^ ror(w[i - 15], 18) ^ (w[i - 15] >> 3)) + w[i - 7] + (ror(w[i - 2], 17) ^ ror(w[i - 2], 19) ^ (w[i - 2] >> 10));
+        uint32_t a = h[0], b = h[1], c = h[2], e4 = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+        for (int i = 0; i < 64; i++) {
+            uint32_t t1 = hh + (ror(e, 6) ^ ror(e, 11) ^ ror(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i];
+            uint32_t t2 = (ror(a, 2) ^ ror(a, 13) ^ ror(a, 22)) + ((a & b) ^ (a & c) ^ (b & c));
+            hh = g; g = f; f = e; e = e4 + t1; e4 = c; c = b; b = a; a = t1 + t2;
+        }
+        h[0] += a; h[1] += b; h[2] += c; h[3] += e4; h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
+    }
+    char out[65]; for (int i = 0; i < 8; i++) snprintf(out + 8 * i, 9, "%08x", h[i]);
+    return out;
+}
+string spec_path, spec_sha;                                     // the solved spec (cube stamp)
 int cube_n = 0; double cube_warm = 120; string cube_out, cube_file; int cube_leaf = -1;
 vector<array<int, 3>> cube_lits;                       // --cube: the leaf's path
+int cube_nt = -1, cube_ny = -1; long long cube_ds = -1;
 struct CNode { int parent; array<int, 3> lit; vector<int> kids; bool refuted; long long open; };
 static bool cube_apply(const vector<array<int, 3>>& lits) {      // at level 1; caller undoes
     bool ch = false, ok = true;
@@ -3241,7 +3275,8 @@ static void cubegen() {
     }
     FILE* f = fopen(cube_out.c_str(), "w");
     if (!f) { fprintf(stderr, "cannot write %s\n", cube_out.c_str()); return; }
-    fprintf(f, "{\"n\": %d, \"nodes\": [\n", cube_n);
+    fprintf(f, "{\"n\": %d, \"spec\": \"%s\", \"sha256\": \"%s\", \"W\": %d, \"H\": %d, \"NT\": %d, \"NY\": %d, \"DS\": %lld, \"nodes\": [\n",
+            cube_n, spec_path.c_str(), spec_sha.c_str(), W, H, NT, NY, DS);
     vector<int> leaves; int nref = 0;
     for (int i = 0; i < (int)T.size(); i++) {
         if (T[i].kids.empty()) { leaves.push_back(i); nref += T[i].refuted; }
@@ -3270,7 +3305,8 @@ static int cdcl_solve() {
         lcg_on = true;
         if (!propagate()) { R_ON = false; return 0; }
     }
-    if (!cube_lits.empty()) {                                           // --cube: the leaf's root removals
+    if (!cube_file.empty()) {                                           // --cube: the leaf's root removals
+        if (NT != cube_nt || NY != cube_ny || DS != cube_ds) { fprintf(stderr, "cube tree NT %d NY %d DS %lld, this run %d %d %lld: variable layout differs\n", cube_nt, cube_ny, cube_ds, NT, NY, DS); exit(2); }
         bool ch = false;
         for (auto& l : cube_lits) {
             if (l[0] < 0 || l[0] >= (lcg_on ? NT : N) || l[1] < 0 || l[1] >= 17) { fprintf(stderr, "cube literal out of range\n"); exit(2); }
@@ -3594,10 +3630,14 @@ int main(int argc, char** argv) {
     string txt = ss.str();
     JParser jp(txt);
     JV spec = jp.parse();
+    spec_path = path; spec_sha = sha256(txt);
     if (cube_n && cube_out.empty()) { fprintf(stderr, "--cubegen needs --out\n"); return 2; }
     if (!cube_file.empty()) {                                           // the leaf's path, root first
         ifstream cf(cube_file); stringstream cs; cs << cf.rdbuf(); string ct = cs.str();
         JParser cp(ct); JV tree = cp.parse();
+        if (!tree.has("sha256") || tree["sha256"].str != spec_sha) { fprintf(stderr, "cube tree is for another spec (sha256)\n"); return 2; }
+        cube_nt = tree["NT"].i(); cube_ny = tree["NY"].i(); cube_ds = tree["DS"].i();
+        if (tree["W"].i() != spec["W"].i() || tree["H"].i() != spec["H"].i()) { fprintf(stderr, "cube tree box differs\n"); return 2; }
         if (!tree.has("leaves") || cube_leaf < 0 || cube_leaf >= (int)tree["leaves"].size()) { fprintf(stderr, "no leaf %d in %s\n", cube_leaf, cube_file.c_str()); return 2; }
         int x = tree["leaves"][cube_leaf].i();
         while (tree["nodes"][x]["parent"].i() >= 0) {
