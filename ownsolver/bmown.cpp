@@ -3084,6 +3084,107 @@ static int reprobe() {                                   // 0: the root fails (I
     reprobe_time += now() - start;
     return 1;
 }
+// ---- --inproc: learned-nogood inprocessing at restarts (level 0, after reprobe; at most once per 2000 learned).
+// Items: tile (p, M) "x_p in M"; atom (code, b) "hi_j <= b" / "lo_j >= b". Item b implies item a only on the same
+// key: M_b subset of M_a, or the same atom with a tighter bound (never a tile item to an atom).
+// 1. Root simplification: a learned nogood with an item false at the root is satisfied (deleted); an item true at
+//    the root is removed (never the last one).
+// 2. Subsumption: A subsumes learned B when every item of A is implied by an item of B; B is deleted, a learned A
+//    keeps B's lbd and use if better.
+// 3. Self-subsuming resolution: A's items all implied by B's but one tile item (p, Ma) where B has (p, Mb).
+//    Resolving on x_p gives B's item (p, Mb | Ma) (B and A forbid x_p in Mb and in Ma under B's other items); if
+//    that covers p's root domain the item is removed. Subsumers are all nogoods (root-simplified copies), victims
+//    learned only; a deleted or strengthened nogood is no subsumer, and B is strengthened at most once per call,
+//    so each new B follows from the DB as it stands by one resolution step. The DB is only written after the pass, so with --checkmin every
+//    strengthened B is checked RUP against the unchanged DB (its items asserted at level 1 must fail propagation).
+// Budget: 2M item comparisons per call (deterministic). --inproc-corrupt (negative control for --checkmin): the
+// strengthened item also takes one root value outside Mb | Ma.
+bool inproc_on = false, inproc_corrupt = false;
+long long ip_calls = 0, ip_rootdel = 0, ip_rootitems = 0, ip_sub = 0, ip_str = 0, ip_strrem = 0, ip_chk = 0, ip_chkfail = 0;
+static long long ip_last = 0;
+static bool rup_fails(const vector<pair<int, Mask>>& ng) {        // asserting every item fails propagation
+    size_t mk = trail.size();
+    curlvl = 1; decs.push_back({-1, 0}); lvl_mark.push_back(mk);
+    bool ch = false, ok = true;
+    deciding = true;
+    for (auto& it : ng) {
+        if (it.first >= 0) ok = setdom(it.first, dom[it.first] & it.second, ch);
+        else { int j = (-1 - it.first) >> 1, side = (-1 - it.first) & 1; ok = setb(j, side, (long long)it.second, {}); }
+        if (!ok) break;
+    }
+    deciding = false;
+    if (ok) { bool lp = use_lp; use_lp = false; ok = propagate(); use_lp = lp; }
+    undo(mk); decs.clear(); lvl_mark.clear(); curlvl = 0;
+    return !ok;
+}
+static void inprocess() {
+    if (learned_cdcl - ip_last < 2000) return;
+    ip_last = learned_cdcl; ip_calls++;
+    size_t n = nogoods.size();
+    ng_lbd.resize(n, 0); ng_used.resize(n, 0);
+    auto bykey = [](const pair<int, Mask>& x, const pair<int, Mask>& y) { return x.first < y.first; };
+    vector<vector<pair<int, Mask>>> S(n);
+    vector<char> del(n, 0), dead(n, 0), mod(n, 0), str(n, 0);   // dead: satisfied at the root (no subsumer either)
+    for (size_t i = 0; i < n; i++) {
+        auto& c = S[i];
+        bool sat = false;
+        for (auto& it : nogoods[i]) { int st = item_state(it); if (st == 0) { sat = true; break; } if (st == 2) c.push_back(it); }
+        if (sat) { dead[i] = 1; if (i >= perm_nogoods) { del[i] = 1; ip_rootdel++; } continue; }
+        if (c.empty()) { dead[i] = 1; continue; }               // every item holds: left to propagation
+        if (i >= perm_nogoods && c.size() < nogoods[i].size()) { mod[i] = 1; ip_rootitems += nogoods[i].size() - c.size(); }
+        sort(c.begin(), c.end(), bykey);
+    }
+    std::unordered_map<int, vector<int>> occ;
+    for (size_t i = perm_nogoods; i < n; i++) if (!dead[i]) for (auto& it : S[i]) occ[it.first].push_back((int)i);
+    vector<size_t> ord;
+    for (size_t i = 0; i < n; i++) if (!dead[i]) ord.push_back(i);
+    stable_sort(ord.begin(), ord.end(), [&](size_t x, size_t y) { return S[x].size() < S[y].size(); });
+    auto implies = [](const pair<int, Mask>& b, const pair<int, Mask>& a) {
+        if (a.first >= 0) return (b.second & ~a.second) == 0;
+        long long vb = (long long)b.second, va = (long long)a.second;
+        return ((-1 - a.first) & 1) == 0 ? vb <= va : vb >= va; };
+    long long cmp = 0; const long long CAP = 2000000;
+    for (size_t A : ord) {
+        if (cmp >= CAP) break;
+        if (del[A] || str[A]) continue;
+        const vector<int>* best = nullptr;
+        bool none = false;
+        for (auto& it : S[A]) { auto f = occ.find(it.first); if (f == occ.end()) { none = true; break; } if (!best || f->second.size() < best->size()) best = &f->second; }
+        if (none || !best) continue;
+        for (int B : *best) {
+            if ((size_t)B == A || del[B] || str[B] || S[B].size() < S[A].size()) continue;
+            auto& a = S[A]; auto& b = S[B];
+            size_t i = 0, j = 0; int miss = -1; bool ok = true;
+            for (; i < a.size() && ok; i++) {
+                cmp++;
+                while (j < b.size() && b[j].first < a[i].first) j++, cmp++;
+                if (j == b.size() || b[j].first != a[i].first) { ok = false; break; }
+                if (!implies(b[j], a[i])) { if (a[i].first < 0 || miss >= 0) { ok = false; break; } miss = (int)j; }
+            }
+            if (!ok) continue;
+            if (miss < 0) {
+                del[B] = 1; ip_sub++;
+                if (A >= perm_nogoods) { ng_lbd[A] = min(ng_lbd[A], ng_lbd[B]); ng_used[A] = max(ng_used[A], ng_used[B]); }
+                continue;
+            }
+            int p = b[miss].first;
+            Mask ma = 0; for (auto& it : a) if (it.first == p) ma = it.second;
+            Mask nm = b[miss].second | ma;
+            if (nm == b[miss].second) continue;
+            if (inproc_corrupt) { Mask out = dom[p] & ~nm; if (out) nm |= out & -out; }
+            auto nb = b;
+            if ((dom[p] & ~nm) == 0) { nb.erase(nb.begin() + miss); ip_strrem++; } else nb[miss].second = nm;
+            if (nb.empty()) continue;
+            if (checkmin) { ip_chk++; if (!rup_fails(nb)) ip_chkfail++; }
+            b = move(nb); mod[B] = str[B] = 1; ip_str++;
+        }
+    }
+    bool any = false;
+    for (size_t i = perm_nogoods; i < n; i++) if (mod[i] && !del[i]) { nogoods[i] = S[i]; any = true; }
+    if (any) ng_rewatch = true;
+    for (size_t i = perm_nogoods; i < n && !any; i++) any = del[i];
+    if (any) { ng_erase(del); ng_rewatch = true; }
+}
 static int cdcl_solve() {
     R_ON = true; curlvl = 0; decs.clear(); lvl_mark.clear();
     imp.clear(); bin1.clear(); bin1_n = 0; probeq.clear(); fill(pmark.begin(), pmark.end(), 0); rp_cursor = 0;   // the cache is per root
@@ -3184,6 +3285,7 @@ static int cdcl_solve() {
                 lbdq.clear(); lbdq_sum = 0;
                 if (!reprobe()) { R_ON = false; return 0; }
                 if (timed_out) { R_ON = false; return 2; }
+                if (inproc_on) inprocess();
             }
             CR_dec = true;
             conflict = !propagate();
@@ -3387,6 +3489,8 @@ int main(int argc, char** argv) {
         else if (a == "--rluby") rglucose = false;
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
         else if (a == "--bin1") bin1_on = true;
+        else if (a == "--inproc") inproc_on = true;
+        else if (a == "--inproc-corrupt") inproc_on = inproc_corrupt = true;
         else if (a == "--reprobe-det" && i + 1 < argc) reprobe_det = atof(argv[++i]);
         else if (a == "--reprobe" && i + 1 < argc) reprobe_ratio = atof(argv[++i]);
         else if (a == "--cdcldb" && i + 1 < argc) cdcl_db = atoll(argv[++i]);
@@ -3497,6 +3601,7 @@ int main(int argc, char** argv) {
     printf("TIME %.3f NODES %lld FAILS %lld LEAVES %lld UNCERTAIN %lld LP %lld/%lld/%lld/%lld RESTARTS %lld NOGOODS %zu PROBES %lld/%lld LEARNED %lld/%lld BOUNDS %lld/%lld/%lld EXACT\n", el, nodes, fails, leaves, uncertain, lp_calls, lp_prunes, lp_cert_fail, lp_warm, n_restarts, nogoods.size(), probes, probe_removed, learned, learn_checks, bnd_calls, bnd_fails, bnd_filters);
     if (use_cdcl) printf("CDCL conflicts %lld learned %lld avglen %.1f badreasons %lld gexpl %lld/%lld lcg %lld/%lld lp %lld/%lld/%lld mindrop %lld/%lld reprobe %lld/%lld %.1fs\n", conflicts, learned_cdcl, learned_cdcl ? (double)learned_cdcl_len / learned_cdcl : 0.0, bad_reasons, gexpl, gexpl_checks, lcg_props, lcg_fails, lcglp_calls, lcglp_prunes, lcglp_warm, min_dropped, bin_dropped, rp_probes, rp_fixed, reprobe_time);
     if (checkmin) printf("CHECKMIN checked %lld fail %lld items %lld\n", val_checked, val_fail, val_fail_items);
+    if (inproc_on) printf("INPROC calls %lld rootdel %lld rootitems %lld subsumed %lld strengthened %lld itemsremoved %lld checked %lld fail %lld\n", ip_calls, ip_rootdel, ip_rootitems, ip_sub, ip_str, ip_strrem, ip_chk, ip_chkfail);
     printf("FAILCODES"); for (int i = 0; i < 8; i++) printf(" %lld", fail_by_code[i]); printf("\n");
     if (learned) printf("AVG_NOGOOD_LEN %.1f\n", (double)learned_len / learned);
     return 0;
