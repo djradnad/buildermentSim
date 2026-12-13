@@ -470,6 +470,78 @@ static bool count_rules(bool& changed) {
     return true;
 }
 
+// ---- C1 line capacity (--c1; RESEARCH 10.11). Cut the box along a straight line between two rows or columns. The
+// net flow crossing it in direction d is the port balance (in - out) of the cells behind the line, since no machine
+// makes or takes flow. Each surface link across the line and each hop-channel segment across it carries at most one
+// belt (D), and links or channels the other way only lower the net, so at least need = ceil(net / D) of the possible
+// carriers in direction d must exist: fewer is a conflict, exactly need forces every surface carrier (each then
+// carries more than net - (need - 1) D > 0). Only upper bounds on link flows are used, so this holds for real flows.
+struct C1Line { int d; vector<int> from; long long need; };          // from: the cells just behind the line, moving d
+static vector<C1Line> c1lines;
+bool c1_on = false;
+long long c1_fails = 0, c1_forces = 0;
+static void c1_init() {
+    c1lines.clear();
+    if (!c1_on || NY) return;
+    for (int d = 0; d < 4; d++) {
+        bool hz = DX[d] != 0;
+        int len = hz ? W : H, wid = hz ? H : W, sg = hz ? DX[d] : DY[d];
+        for (int c = 0; c < len; c++) {
+            if (c + sg < 0 || c + sg >= len) continue;
+            long long net = 0;
+            for (int p = 0; p < N; p++) {
+                int k = hz ? p % W : p / W;
+                if (sg * (k - c) > 0) continue;                         // ahead of the line
+                for (int e = 0; e < 4; e++) for (int q = 0; q < NC; q++)
+                    net += portKind[p][e] == 1 ? portVec[p][e][q] : portKind[p][e] == 2 ? -portVec[p][e][q] : 0;
+            }
+            if (net <= 0) continue;
+            C1Line L; L.d = d; L.need = (net + D - 1) / D;
+            for (int i = 0; i < wid; i++) L.from.push_back(hz ? i * W + c : c * W + i);
+            c1lines.push_back(L);
+        }
+    }
+}
+// Is a hop channel in direction d across the line possible in the lane of p (p just behind it)? Else add why not.
+static bool c1_chan(int p, int d, Pairs* why) {
+    Mask id = BIT(VAL(KI, d)), od = BIT(VAL(KO, d));
+    for (int a = 0; a < REACH; a++) {
+        int r = nbn(p, OPP(d), a);
+        if (r < 0 || !(dom[r] & id)) continue;
+        for (int b = 1; a + b <= REACH; b++) { int q = nbn(p, d, b); if (q < 0) break; if (dom[q] & od) return true; }
+    }
+    if (why) {                                                          // every entrance or exit that could pair is gone
+        for (int a = 0; a < REACH; a++) { int r = nbn(p, OPP(d), a); if (r < 0) break; if (!(dom[r] & id)) why->push_back({r, id}); }
+        for (int b = 1; b <= REACH; b++) { int q = nbn(p, d, b); if (q < 0) break; if (!(dom[q] & od)) why->push_back({q, od}); }
+    }
+    return false;
+}
+static bool c1_rules(bool& changed) {
+    static Pairs why;
+    for (auto& L : c1lines) {
+        int d = L.d;
+        long long cap = 0;
+        for (int p : L.from) cap += ((dom[p] & PUSH[d]) && (dom[nb(p, d)] & ACC[d])) + c1_chan(p, d, nullptr);
+        if (cap > L.need) continue;
+        why.clear();
+        if (R_ON) for (int p : L.from) {
+            int q = nb(p, d);
+            if (!(dom[p] & PUSH[d])) why.push_back({p, PUSH[d]});
+            else if (!(dom[q] & ACC[d])) why.push_back({q, ACC[d]});
+            if (!c1_chan(p, d, nullptr)) c1_chan(p, d, &why);
+        }
+        if (cap < L.need) { c1_fails++; if (R_ON) { CR_dec = false; CRp = why; } return false; }
+        for (int p : L.from) {
+            int q = nb(p, d);
+            if (!(dom[p] & PUSH[d]) || !(dom[q] & ACC[d])) continue;
+            if ((dom[p] & ~PUSH[d]) || (dom[q] & ~ACC[d])) c1_forces++;
+            if (!setdom(p, dom[p] & PUSH[d], changed, R_ON ? &why : nullptr)) return false;
+            if (!setdom(q, dom[q] & ACC[d], changed, R_ON ? &why : nullptr)) return false;
+        }
+    }
+    return true;
+}
+
 // ------------------------------------------------------------------ reachability
 static int qbuf[MAXN];
 static void bfs_fwd(const vector<int>& starts, vector<char>& seen) {
@@ -2059,6 +2131,7 @@ static bool local_fix() {
         }
         if (!unit_rules(changed)) return false;
         if (NY && !count_rules(changed)) return false;
+        if (!c1lines.empty() && !c1_rules(changed)) return false;
         bool sr = use_sat && !(lcg_on && lcg_lean) && !NY;   // (the checks without reasons know no machines)
         if (sr && !sat_rules(changed)) return false;
         if (sr && !outsplit_rules(changed)) return false;
@@ -3612,6 +3685,7 @@ int main(int argc, char** argv) {
         else if (a == "--rluby") rglucose = false;
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
         else if (a == "--bin1") bin1_on = true;
+        else if (a == "--c1") c1_on = true;
         else if (a == "--inproc") inproc_on = true;
         else if (a == "--cubegen" && i + 1 < argc) cube_n = atoi(argv[++i]);
         else if (a == "--warm" && i + 1 < argc) cube_warm = atof(argv[++i]);
@@ -3703,6 +3777,7 @@ int main(int argc, char** argv) {
         vector<Port> ports = fixedPorts;
         for (size_t g = 0; g < portGroups.size(); g++) for (auto& pt : portGroups[g][sel[g]]) ports.push_back(pt);
         if (setup_ports(ports) && (setup_machines(), init_domains())) {
+            c1_init();
             nogoods.clear(); ng_lbd.clear(); ng_used.clear(); ng_rewatch = true;
             machine_clauses();
             have_root = false; probed_root = false;
@@ -3758,6 +3833,7 @@ int main(int argc, char** argv) {
     else printf("STATUS UNKNOWN\n");
     printf("TIME %.3f NODES %lld FAILS %lld LEAVES %lld UNCERTAIN %lld LP %lld/%lld/%lld/%lld RESTARTS %lld NOGOODS %zu PROBES %lld/%lld LEARNED %lld/%lld BOUNDS %lld/%lld/%lld EXACT\n", el, nodes, fails, leaves, uncertain, lp_calls, lp_prunes, lp_cert_fail, lp_warm, n_restarts, nogoods.size(), probes, probe_removed, learned, learn_checks, bnd_calls, bnd_fails, bnd_filters);
     if (use_cdcl) printf("CDCL conflicts %lld learned %lld avglen %.1f badreasons %lld gexpl %lld/%lld lcg %lld/%lld lp %lld/%lld/%lld mindrop %lld/%lld reprobe %lld/%lld %.1fs\n", conflicts, learned_cdcl, learned_cdcl ? (double)learned_cdcl_len / learned_cdcl : 0.0, bad_reasons, gexpl, gexpl_checks, lcg_props, lcg_fails, lcglp_calls, lcglp_prunes, lcglp_warm, min_dropped, bin_dropped, rp_probes, rp_fixed, reprobe_time);
+    if (c1_on) printf("C1 lines %zu fails %lld forces %lld\n", c1lines.size(), c1_fails, c1_forces);
     if (checkmin) printf("CHECKMIN checked %lld fail %lld items %lld\n", val_checked, val_fail, val_fail_items);
     if (inproc_on) printf("INPROC calls %lld rootdel %lld rootitems %lld subsumed %lld strengthened %lld itemsremoved %lld checked %lld fail %lld\n", ip_calls, ip_rootdel, ip_rootitems, ip_sub, ip_str, ip_strrem, ip_chk, ip_chkfail);
     printf("FAILCODES"); for (int i = 0; i < 8; i++) printf(" %lld", fail_by_code[i]); printf("\n");
