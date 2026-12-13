@@ -1,5 +1,18 @@
 [
- {"name": "dd_3_3_17x3", "solver": "own", "spec": "tools/longrun/specs/b33_17x3.json", "timeout": 20500, "args": "--dumpdeep 2000"},
- {"name": "dd_4_4_14x4", "solver": "own", "spec": "tools/longrun/specs/bw_4_4_14x4.json", "timeout": 20500, "args": "--dumpdeep 2000"},
- {"name": "dd_4_4_17x4", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--dumpdeep 2000"}
+ {"name": "f7_chain_3_3_20x3_s1", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "1 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_3_3_20x3_s2", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "2 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_3_3_20x3_s3", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "3 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_3_3_20x3_s4", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "4 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_3_3_20x3_s5", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "5 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_3_3_20x3_s6", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "6 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_3_3_20x3_s7", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "7 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_3_3_20x3_s8", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "8 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_4_4_20x4_s1", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "1 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_4_4_20x4_s2", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "2 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_4_4_20x4_s3", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "3 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_4_4_20x4_s4", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "4 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_4_4_20x4_s5", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "5 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_4_4_20x4_s6", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "6 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_4_4_20x4_s7", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "7 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
+ {"name": "f7_chain_4_4_20x4_s8", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "8 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"}
 ]
