@@ -472,9 +472,10 @@ static bool count_rules(bool& changed) {
 
 // ---- C1 line capacity (--c1; RESEARCH 10.11). Cut the box along a straight line between two rows or columns. The
 // net flow crossing it in direction d is the port balance (in - out) of the cells behind the line, since no machine
-// makes or takes flow. Each surface link across the line and each hop-channel segment across it carries at most one
-// belt (D), and links or channels the other way only lower the net, so at least need = ceil(net / D) of the possible
-// carriers in direction d must exist: fewer is a conflict, exactly need forces every surface carrier (each then
+// makes or takes flow. Each surface link across the line carries at most one belt (D), and so does each hop-channel
+// segment across it: all flow in a segment leaves at the lane's next exit (first exit), which pushes at most D. Links
+// or channels the other way only lower the net, so at least need = ceil(net / D) of the possible carriers in
+// direction d must exist: fewer is a conflict, exactly need forces every surface carrier (each then
 // carries more than net - (need - 1) D > 0). Only upper bounds on link flows are used, so this holds for real flows.
 struct C1Line { int d; vector<int> from; long long need; };          // from: the cells just behind the line, moving d
 static vector<C1Line> c1lines;
@@ -3371,6 +3372,31 @@ static void cubegen() {
     fclose(f);
     printf("CUBES nodes %zu leaves %zu refuted %d open %d\n", T.size(), leaves.size(), nref, nopen);
 }
+// --dumpdeep N (RESEARCH 10.11 D1): every N restarts, print the deepest state reached since the last print (most tiles
+// fixed at a conflict), one row per line, '??' where the tile is still open. Read-only: the search is unchanged.
+int dumpdeep = 0;
+static int dd_best = -1;
+static vector<Mask> dd_dom;
+static void dd_note() {
+    int f = 0;
+    for (int p = 0; p < N; p++) f += single(dom[p]);
+    if (f > dd_best) { dd_best = f; dd_dom.assign(dom, dom + N); }
+}
+static void dd_print() {
+    if (dd_best < 0) return;
+    printf("DEEP restart %lld conflicts %lld fixed %d open %d\n", n_restarts, conflicts, dd_best, N - dd_best);
+    for (int y = 0; y < H; y++) {
+        for (int x = 0; x < W; x++) {
+            Mask m = dd_dom[y * W + x];
+            if (!single(m)) printf("??");
+            else if (!only(m)) printf("..");
+            else printf("%c%d", KCH[KIND(only(m))], DIRV(only(m)));
+        }
+        printf("\n");
+    }
+    fflush(stdout);
+    dd_best = -1;
+}
 static int cdcl_solve() {
     R_ON = true; curlvl = 0; decs.clear(); lvl_mark.clear();
     imp.clear(); bin1.clear(); bin1_n = 0; probeq.clear(); fill(pmark.begin(), pmark.end(), 0); rp_cursor = 0;   // the cache is per root
@@ -3432,6 +3458,7 @@ static int cdcl_solve() {
         }
         while (conflict) {
             conflicts++; fails++; since++;
+            if (dumpdeep) dd_note();
             if (curlvl == 0) { R_ON = false; return 0; }
             vector<pair<int, Mask>> items; int bj;
             analyze(items, bj);
@@ -3477,6 +3504,7 @@ static int cdcl_solve() {
             if (restart && curlvl > 0) {              // restart: back to the root, keep every nogood
                 undo(lvl_mark[0]); decs.clear(); lvl_mark.clear(); curlvl = 0;
                 since = 0; limit = base_fails * luby(k++); n_restarts++;
+                if (dumpdeep && n_restarts % dumpdeep == 0) dd_print();
                 lbdq.clear(); lbdq_sum = 0;
                 if (!reprobe()) { R_ON = false; return 0; }
                 if (timed_out) { R_ON = false; return 2; }
@@ -3686,6 +3714,7 @@ int main(int argc, char** argv) {
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
         else if (a == "--bin1") bin1_on = true;
         else if (a == "--c1") c1_on = true;
+        else if (a == "--dumpdeep" && i + 1 < argc) dumpdeep = atoi(argv[++i]);
         else if (a == "--inproc") inproc_on = true;
         else if (a == "--cubegen" && i + 1 < argc) cube_n = atoi(argv[++i]);
         else if (a == "--warm" && i + 1 < argc) cube_warm = atof(argv[++i]);

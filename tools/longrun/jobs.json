@@ -1,13 +1,5 @@
 [
- {"name": "c1b_6_6_9x6", "solver": "bench", "spec": "ownsolver/tests/specs/big_6_6_9x6.json", "timeout": 600, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"},
- {"name": "c1b_4_4_9x4", "solver": "bench", "spec": "ownsolver/tests/specs/ka_4_4_9x4_in_0_1_2_3_out_0_1_2_3.json", "timeout": 600, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"},
- {"name": "c1b_3_3_14x3_s1", "solver": "bench", "spec": "tools/longrun/specs/b33_14x3.json", "timeout": 9000, "args": "--seeds 1 --configs 'base=;c1=--c1'"},
- {"name": "c1b_3_3_14x3_s2", "solver": "bench", "spec": "tools/longrun/specs/b33_14x3.json", "timeout": 9000, "args": "--seeds 2 --configs 'base=;c1=--c1'"},
- {"name": "c1b_3_3_14x3_s3", "solver": "bench", "spec": "tools/longrun/specs/b33_14x3.json", "timeout": 9000, "args": "--seeds 3 --configs 'base=;c1=--c1'"},
- {"name": "c1b_4_4_12x4_base_s1", "solver": "own", "spec": "tools/longrun/specs/bw_4_4_12x4.json", "timeout": 20500, "args": "--vnoise 1"},
- {"name": "c1b_4_4_12x4_c1_s1", "solver": "own", "spec": "tools/longrun/specs/bw_4_4_12x4.json", "timeout": 20500, "args": "--vnoise 1 --c1"},
- {"name": "c1b_4_4_12x4_base_s2", "solver": "own", "spec": "tools/longrun/specs/bw_4_4_12x4.json", "timeout": 20500, "args": "--vnoise 2"},
- {"name": "c1b_4_4_12x4_c1_s2", "solver": "own", "spec": "tools/longrun/specs/bw_4_4_12x4.json", "timeout": 20500, "args": "--vnoise 2 --c1"},
- {"name": "c1b_4_4_12x4_base_s3", "solver": "own", "spec": "tools/longrun/specs/bw_4_4_12x4.json", "timeout": 20500, "args": "--vnoise 3"},
- {"name": "c1b_4_4_12x4_c1_s3", "solver": "own", "spec": "tools/longrun/specs/bw_4_4_12x4.json", "timeout": 20500, "args": "--vnoise 3 --c1"}
+ {"name": "dd_3_3_17x3", "solver": "own", "spec": "tools/longrun/specs/b33_17x3.json", "timeout": 20500, "args": "--dumpdeep 2000"},
+ {"name": "dd_4_4_14x4", "solver": "own", "spec": "tools/longrun/specs/bw_4_4_14x4.json", "timeout": 20500, "args": "--dumpdeep 2000"},
+ {"name": "dd_4_4_17x4", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 20500, "args": "--dumpdeep 2000"}
 ]
