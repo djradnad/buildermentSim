@@ -3275,8 +3275,14 @@ static void cubegen() {
     }
     FILE* f = fopen(cube_out.c_str(), "w");
     if (!f) { fprintf(stderr, "cannot write %s\n", cube_out.c_str()); return; }
-    fprintf(f, "{\"n\": %d, \"spec\": \"%s\", \"sha256\": \"%s\", \"W\": %d, \"H\": %d, \"NT\": %d, \"NY\": %d, \"DS\": %lld, \"nodes\": [\n",
+    fprintf(f, "{\"n\": %d, \"spec\": \"%s\", \"sha256\": \"%s\", \"W\": %d, \"H\": %d, \"NT\": %d, \"NY\": %d, \"DS\": %lld, ",
             cube_n, spec_path.c_str(), spec_sha.c_str(), W, H, NT, NY, DS);
+    if (!cube_file.empty()) {                                           // a re-split: its parent leaf and that leaf's whole path
+        fprintf(f, "\"parent_tree\": \"%s\", \"parent_leaf\": %d, \"root_lits\": [", cube_file.c_str(), cube_leaf);
+        for (size_t k = 0; k < cube_lits.size(); k++) fprintf(f, "%s[%d, %d, %d]", k ? ", " : "", cube_lits[k][0], cube_lits[k][1], cube_lits[k][2]);
+        fprintf(f, "], ");
+    }
+    fprintf(f, "\"nodes\": [\n");
     vector<int> leaves; int nref = 0;
     for (int i = 0; i < (int)T.size(); i++) {
         if (T[i].kids.empty()) { leaves.push_back(i); nref += T[i].refuted; }
@@ -3632,21 +3638,32 @@ int main(int argc, char** argv) {
     JV spec = jp.parse();
     spec_path = path; spec_sha = sha256(txt);
     if (cube_n && cube_out.empty()) { fprintf(stderr, "--cubegen needs --out\n"); return 2; }
-    if (!cube_file.empty()) {                                           // the leaf's path, root first
-        ifstream cf(cube_file); stringstream cs; cs << cf.rdbuf(); string ct = cs.str();
+    // the leaf's path, root first; a re-split tree (made under --cube) first applies its parent leaf's path
+    std::function<bool(const string&, int, int)> load_cube = [&](const string& file, int leaf, int depth) {
+        ifstream cf(file); stringstream cs; cs << cf.rdbuf(); string ct = cs.str();
         JParser cp(ct); JV tree = cp.parse();
-        if (!tree.has("sha256") || tree["sha256"].str != spec_sha) { fprintf(stderr, "cube tree is for another spec (sha256)\n"); return 2; }
+        if (depth > 16) { fprintf(stderr, "cube trees nest too deep\n"); return false; }
+        if (!tree.has("sha256") || tree["sha256"].str != spec_sha) { fprintf(stderr, "cube tree %s is for another spec (sha256)\n", file.c_str()); return false; }
+        if (cube_nt >= 0 && (tree["NT"].i() != cube_nt || tree["NY"].i() != cube_ny || tree["DS"].i() != cube_ds)) { fprintf(stderr, "nested cube trees differ in layout\n"); return false; }
         cube_nt = tree["NT"].i(); cube_ny = tree["NY"].i(); cube_ds = tree["DS"].i();
-        if (tree["W"].i() != spec["W"].i() || tree["H"].i() != spec["H"].i()) { fprintf(stderr, "cube tree box differs\n"); return 2; }
-        if (!tree.has("leaves") || cube_leaf < 0 || cube_leaf >= (int)tree["leaves"].size()) { fprintf(stderr, "no leaf %d in %s\n", cube_leaf, cube_file.c_str()); return 2; }
-        int x = tree["leaves"][cube_leaf].i();
-        while (tree["nodes"][x]["parent"].i() >= 0) {
-            auto& l = tree["nodes"][x]["lit"];
-            cube_lits.push_back({(int)l[0].i(), (int)l[1].i(), (int)l[2].i()});
-            x = tree["nodes"][x]["parent"].i();
+        if (tree["W"].i() != spec["W"].i() || tree["H"].i() != spec["H"].i()) { fprintf(stderr, "cube tree box differs\n"); return false; }
+        if (!tree.has("leaves") || leaf < 0 || leaf >= (int)tree["leaves"].size()) { fprintf(stderr, "no leaf %d in %s\n", leaf, file.c_str()); return false; }
+        if (tree.has("parent_tree")) {
+            if (!load_cube(tree["parent_tree"].str, tree["parent_leaf"].i(), depth + 1)) return false;
+            auto& rl = tree["root_lits"];
+            bool same = rl.size() == cube_lits.size();
+            for (size_t k = 0; same && k < rl.size(); k++) same = rl[k][0].i() == cube_lits[k][0] && rl[k][1].i() == cube_lits[k][1] && rl[k][2].i() == cube_lits[k][2];
+            if (!same) { fprintf(stderr, "cube tree %s: root_lits differ from its parent leaf's path\n", file.c_str()); return false; }
         }
-        reverse(cube_lits.begin(), cube_lits.end());
-    }
+        vector<array<int, 3>> own;
+        for (int x = tree["leaves"][leaf].i(); tree["nodes"][x]["parent"].i() >= 0; x = tree["nodes"][x]["parent"].i()) {
+            auto& l = tree["nodes"][x]["lit"];
+            own.push_back({(int)l[0].i(), (int)l[1].i(), (int)l[2].i()});
+        }
+        cube_lits.insert(cube_lits.end(), own.rbegin(), own.rend());
+        return true;
+    };
+    if (!cube_file.empty() && !load_cube(cube_file, cube_leaf, 0)) return 2;
     if ((cube_n || !cube_file.empty()) && (spec.has("port_options") || !use_cdcl)) { fprintf(stderr, "cubes need CDCL and fixed ports\n"); return 2; }
     W = spec["W"].i(); H = spec["H"].i(); N = W * H; NT = N; YC0 = LIT0 = N;
     if (N > MAXN) { fprintf(stderr, "too large\n"); return 2; }
