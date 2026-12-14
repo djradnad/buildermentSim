@@ -50,6 +50,8 @@ jobs:
         run: make -C ownsolver && python ownsolver/tests/abbench.py ${{ matrix.job.spec }} --timeout ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'place'
         run: make -C ownsolver && python tools/longrun/place.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'find'
+        run: make -C ownsolver && python tools/longrun/find.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'chain'
         run: make -C ownsolver && python tools/longrun/chain.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'qcount'
