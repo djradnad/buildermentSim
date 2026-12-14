@@ -1,18 +1,10 @@
 [
- {"name": "f7_chain_3_3_20x3_s1", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "1 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_3_3_20x3_s2", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "2 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_3_3_20x3_s3", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "3 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_3_3_20x3_s4", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "4 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_3_3_20x3_s5", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "5 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_3_3_20x3_s6", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "6 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_3_3_20x3_s7", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "7 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_3_3_20x3_s8", "solver": "chain", "spec": "tools/longrun/specs/bw_3_3_20x3.json", "timeout": 9000, "args": "8 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_4_4_20x4_s1", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "1 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_4_4_20x4_s2", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "2 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_4_4_20x4_s3", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "3 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_4_4_20x4_s4", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "4 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_4_4_20x4_s5", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "5 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_4_4_20x4_s6", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "6 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_4_4_20x4_s7", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "7 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"},
- {"name": "f7_chain_4_4_20x4_s8", "solver": "chain", "spec": "tools/longrun/specs/bw_4_4_20x4.json", "timeout": 9000, "args": "8 --timeout 300 --bands 6,8,10 --axes 0 --drop 1 --budget 10000"}
+ {"name": "c1vb_4_4_3x12_0_8", "solver": "bench", "spec": "tools/longrun/specs/w3_4_4_3x12_0_8.json", "timeout": 1800, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"},
+ {"name": "c1vb_4_4_3x12_1_7", "solver": "bench", "spec": "tools/longrun/specs/w3_4_4_3x12_1_7.json", "timeout": 1800, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"},
+ {"name": "c1vb_4_4_3x12_2_6", "solver": "bench", "spec": "tools/longrun/specs/w3_4_4_3x12_2_6.json", "timeout": 1800, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"},
+ {"name": "c1vb_3_3_3x15_1_9", "solver": "bench", "spec": "tools/longrun/specs/w3_3_3_3x15_1_9.json", "timeout": 1800, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"},
+ {"name": "c1vb_3_3_3x15_2_10", "solver": "bench", "spec": "tools/longrun/specs/w3_3_3_3x15_2_10.json", "timeout": 1800, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"},
+ {"name": "c1vb_3_3_3x15_3_10", "solver": "bench", "spec": "tools/longrun/specs/w3_3_3_3x15_3_10.json", "timeout": 1800, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"},
+ {"name": "c1vb_5_5_4x20_5_10", "solver": "bench", "spec": "tools/longrun/specs/nar_5_5_4x20_5_10.json", "timeout": 600, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"},
+ {"name": "c1vb_5_5_4x20_4_10", "solver": "bench", "spec": "tools/longrun/specs/nar_5_5_4x20_4_10.json", "timeout": 3000, "args": "--seeds 1,2,3 --configs 'base=;c1=--c1'"}
 ]
