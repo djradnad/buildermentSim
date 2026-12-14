@@ -10,7 +10,14 @@ subtree splits any leaf, and its paths are checked for contradictions starting f
 The first TREE is the root (no parent).
 --results FILE: lines "TREE i STATUS UNCERTAIN u badreasons b [log]". A leaf is closed when it has exactly one line,
 INFEASIBLE with UNCERTAIN 0 and badreasons 0, or when its subtree has every leaf closed. The box is INFEASIBLE when
-every leaf of the root tree is closed."""
+every leaf of the root tree is closed.
+A root TREE with "flip": true (bmown --cubeflip) may hold leaves with "mirror": j. The spec file it names (read from
+the current directory, sha256 checked) must equal its own top-bottom flip with the items renamed by one permutation:
+ports, fixed tiles, no machines. Each mirror leaf's path, flipped (row y -> H-1-y, directions north <-> south), must
+state exactly what node j's path states; node j is no mirror and holds none below it, and is not split by a subtree.
+A mirror leaf needs no result: it is closed when every leaf under node j is (a layout in it flips to one under j)."""
+import hashlib
+import itertools
 import json
 import os
 import sys
@@ -68,6 +75,83 @@ def check(tree, facts0=None, name='tree'):
     assert tree['leaves'] == [n['id'] for n in nodes if not n['children']], '%s: leaves list differs' % name
 
 
+def fval(v):
+    """value v (0 empty, else 1 + 4 kind + dir) of the flipped tile: north (0) <-> south (2)"""
+    return v if v == 0 or (v - 1) % 2 else v + 2 - 2 * ((v - 1) % 4)
+
+
+def fcode(c):
+    return c if c is None or c[1] in '13' else c[0] + str(2 - int(c[1]))
+
+
+def flip_symmetric(js):
+    """the spec equals its top-bottom flip under some renaming of the items"""
+    H = js['H']
+    assert not js.get('machines') and not js.get('port_options'), 'flip: machines or port options in the spec'
+    fixed = {(x, y): c for x, y, c in js.get('fixed', [])}
+    assert fixed == {(x, H - 1 - y): fcode(c) for (x, y), c in fixed.items()}, 'flip: fixed tiles not symmetric'
+    ports = {(x, y, d, k): tuple(v) for x, y, d, k, v in js['ports']}
+    for pi in itertools.permutations(range(js['ncom'])):
+        img = {(x, H - 1 - y, (2 - d) % 4 if d % 2 == 0 else d, k): tuple(v[pi[c]] for c in range(len(v)))
+               for (x, y, d, k), v in ports.items()}
+        if img == ports:
+            return True
+    return False
+
+
+def ffacts(facts, W, H):
+    out = {}
+    for p, (t, s) in facts.items():
+        assert 0 <= p < W * H, 'flip: literal on cell %d, not a tile' % p
+        q = (H - 1 - p // W) * W + p % W
+        out[q] = (t, fval(s)) if t == 'eq' else (t, {fval(v) for v in s})
+    return out
+
+
+def node_facts(tree, x):
+    nodes, lits = tree['nodes'], []
+    while nodes[x]['parent'] >= 0:
+        lits.append(nodes[x]['lit'])
+        x = nodes[x]['parent']
+    f = {}
+    for lit in reversed(lits):
+        f = add(f, lit, 'node %d' % x)
+    return f
+
+
+def under(tree, x):
+    """the leaf indices below node x"""
+    nodes, pos, out, stack = tree['nodes'], {n: i for i, n in enumerate(tree['leaves'])}, [], [x]
+    while stack:
+        y = stack.pop()
+        if nodes[y]['children']:
+            stack += nodes[y]['children']
+        else:
+            out.append(pos[y])
+    return out
+
+
+def check_flip(tree, name):
+    """mirror leaf index -> the leaf indices whose closure closes it"""
+    spec = open(tree['spec'], 'rb').read()
+    assert hashlib.sha256(spec).hexdigest() == tree['sha256'], '%s: spec %s differs from its sha256' % (name, tree['spec'])
+    assert flip_symmetric(json.loads(spec)), '%s: spec is not flip-symmetric' % name
+    nodes, W, H = tree['nodes'], tree['W'], tree['H']
+    mir = {}
+    for n in nodes:
+        if 'mirror' not in n:
+            continue
+        j = n['mirror']
+        assert not n['children'], '%s: mirror node %d has children' % (name, n['id'])
+        assert 0 <= j < len(nodes) and 'mirror' not in nodes[j], '%s: node %d: bad partner %s' % (name, n['id'], j)
+        lj = under(tree, j)
+        assert not any('mirror' in nodes[tree['leaves'][i]] for i in lj), '%s: mirror leaf under partner %d' % (name, j)
+        assert ffacts(node_facts(tree, n['id']), W, H) == node_facts(tree, j), \
+            '%s: node %d is not the flip of node %d' % (name, n['id'], j)
+        mir[tree['leaves'].index(n['id'])] = lj
+    return mir
+
+
 def main():
     argv = sys.argv[1:]
     res = None
@@ -81,6 +165,8 @@ def main():
     root = key(argv[0])
     rt = trees[root][1]
     assert 'parent_tree' not in rt, 'the first tree must be the root'
+    assert all(not t.get('flip') for k, (p, t) in trees.items() if k != root), 'only the root tree may be a flip tree'
+    mir = check_flip(rt, argv[0]) if rt.get('flip') else {}
     sub = {}                                            # (tree key, leaf) -> subtree key
     for k, (path, t) in trees.items():
         if k == root:
@@ -90,6 +176,7 @@ def main():
         assert pk in trees, '%s: parent %s not given' % (path, t['parent_tree'])
         assert 0 <= pl < len(trees[pk][1]['leaves']), '%s: parent leaf %d out of range' % (path, pl)
         assert (pk, pl) not in sub, 'leaf %d of %s split twice' % (pl, t['parent_tree'])
+        assert not (pk == root and pl in mir), '%s: splits mirror leaf %d' % (path, pl)
         sub[(pk, pl)] = k
     parent_of = {v: k for k, v in sub.items()}
 
@@ -114,7 +201,8 @@ def main():
         if k != root:
             assert t.get('root_lits') == full_path(k), '%s: root_lits differ from the parent leaf path' % path
         check(t, facts_for(k), path)
-    print('COVER ok: %d trees, %d leaves in the root tree' % (len(trees), len(rt['leaves'])))
+    print('COVER ok: %d trees, %d leaves in the root tree%s' % (len(trees), len(rt['leaves']),
+                                                              ', %d of them flip mirrors (spec flip-symmetric)' % len(mir) if rt.get('flip') else ''))
     if res is None:
         return
     got = {}
@@ -129,6 +217,9 @@ def main():
         got[lk] = w[2:7] == ['INFEASIBLE', 'UNCERTAIN', '0', 'badreasons', '0']
 
     def closed(k, leaf):
+        if k == root and leaf in mir:
+            assert (k, leaf) not in got, 'mirror leaf %d has a result' % leaf
+            return all(closed(k, i) for i in mir[leaf])
         if (k, leaf) in sub:
             s = sub[(k, leaf)]
             return all(closed(s, i) for i in range(len(trees[s][1]['leaves'])))

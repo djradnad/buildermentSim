@@ -3272,6 +3272,10 @@ static void inprocess() {
 // the most open values is expanded next, until N open leaves exist. The whole tree goes to FILE. --cube FILE i
 // applies leaf i's path as root domain removals after the LCG build and solves normally; its INFEASIBLE holds only
 // under those removals (printed as SCOPE). Coverage of the tree is checked outside bmown (tools/longrun/cubecheck.py).
+// --cubeflip (RESEARCH 11.4/12.6, root trees of specs equal to their own top-bottom flip with items renamed; cubecheck
+// tests that): a node whose path is flip-invariant branches on a tile literal x and then on its flip image x'. Of the
+// two mixed cells (x, not x') and (not x, x') only the first is searched; the second is a leaf with "mirror": the
+// first's node, closed when every leaf under that node is (a layout in it flips to a layout in the first).
 static string sha256(const string& m) {                               // FIPS 180-4, for the cube tree's spec stamp
     static const uint32_t K[64] = {0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
         0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,
@@ -3300,9 +3304,10 @@ static string sha256(const string& m) {                               // FIPS 18
 }
 string spec_path, spec_sha;                                     // the solved spec (cube stamp)
 int cube_n = 0; double cube_warm = 120; string cube_out, cube_file; int cube_leaf = -1;
+bool cube_flip = false;
 vector<array<int, 3>> cube_lits;                       // --cube: the leaf's path
 int cube_nt = -1, cube_ny = -1; long long cube_ds = -1;
-struct CNode { int parent; array<int, 3> lit; vector<int> kids; bool refuted; long long open; };
+struct CNode { int parent; array<int, 3> lit; vector<int> kids; bool refuted; long long open; bool sym; int mirror; };
 static bool cube_apply(const vector<array<int, 3>>& lits) {      // at level 1; caller undoes
     bool ch = false, ok = true;
     deciding = true;
@@ -3312,7 +3317,7 @@ static bool cube_apply(const vector<array<int, 3>>& lits) {      // at level 1; 
 }
 static void cubegen() {
     int ncell = lcg_on ? NT : N;
-    vector<CNode> T{{-1, {-1, -1, -1}, {}, false, 0}};
+    vector<CNode> T{{-1, {-1, -1, -1}, {}, false, 0, cube_flip, -1}};
     auto path = [&](int x) { vector<array<int, 3>> l; for (; T[x].parent >= 0; x = T[x].parent) l.push_back(T[x].lit); reverse(l.begin(), l.end()); return l; };
     auto at1 = [&](int x, bool pick, int& bp, int& bv) {               // open values under node x (-1: refuted)
         size_t mk = trail.size();
@@ -3322,7 +3327,7 @@ static void cubegen() {
             o = 0; double best = -1; bp = bv = -1;
             for (int q = 0; q < ncell; q++) {
                 o += __builtin_popcount(dom[q]) - 1;
-                if (pick && !single(dom[q])) for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; bp = q; bv = w; } }
+                if (pick && !single(dom[q]) && !(T[x].sym && q >= N)) for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; bp = q; bv = w; } }
             }
         }
         undo(mk); decs.clear(); lvl_mark.clear(); curlvl = 0;
@@ -3330,47 +3335,59 @@ static void cubegen() {
     };
     int bp, bv;
     T[0].open = at1(0, false, bp, bv);
+    auto add = [&](int x, array<int, 3> lit, bool sym, int mirror) {
+        T[x].kids.push_back(T.size());
+        T.push_back({x, lit, {}, false, 0, sym, mirror});
+        int c = T.size() - 1, d1, d2;
+        if (mirror < 0) { T[c].open = at1(c, false, d1, d2); T[c].refuted = T[c].open < 0; }
+        return c;
+    };
+    auto fcell = [&](int p) { return (H - 1 - p / W) * W + p % W; };
+    auto fval = [&](int v) { return v && DIRV(v) % 2 == 0 ? VAL(KIND(v), 2 - DIRV(v)) : v; };
     int nopen = T[0].open > 0 ? 1 : 0;
     while (nopen < cube_n) {
         int x = -1;
-        for (int i = 0; i < (int)T.size(); i++) if (T[i].kids.empty() && !T[i].refuted && T[i].open > 0 && (x < 0 || T[i].open > T[x].open)) x = i;
+        for (int i = 0; i < (int)T.size(); i++) if (T[i].kids.empty() && !T[i].refuted && T[i].mirror < 0 && T[i].open > 0 && (x < 0 || T[i].open > T[x].open)) x = i;
         if (x < 0) break;
         at1(x, true, bp, bv);
-        if (bp < 0) { T[x].open = 0; nopen--; continue; }
         nopen--;
-        for (int eq = 1; eq >= 0; eq--) {
-            T[x].kids.push_back(T.size());
-            T.push_back({x, {bp, bv, eq}, {}, false, 0});
-            int c = T.size() - 1, d1, d2;
-            T[c].open = at1(c, false, d1, d2);
-            T[c].refuted = T[c].open < 0;
-            if (!T[c].refuted) nopen++;
+        size_t t0n = T.size();
+        if (bp < 0) T[x].open = 0;
+        else if (!T[x].sym || (fcell(bp) == bp && fval(bv) == bv)) { add(x, {bp, bv, 1}, T[x].sym, -1); add(x, {bp, bv, 0}, T[x].sym, -1); }
+        else {                                                          // x and its image x': (x, x'), (x, not x'), (not x, not x') kept
+            int fp = fcell(bp), fv = fval(bv), a = add(x, {bp, bv, 1}, false, -1), b = add(x, {bp, bv, 0}, false, -1);
+            if (fp != bp) { add(a, {fp, fv, 1}, true, -1); a = add(a, {fp, fv, 0}, false, -1); }
+            add(b, {fp, fv, 1}, false, a); add(b, {fp, fv, 0}, true, -1);
         }
+        for (size_t c = t0n; c < T.size(); c++) nopen += T[c].kids.empty() && !T[c].refuted && T[c].mirror < 0;
     }
     FILE* f = fopen(cube_out.c_str(), "w");
     if (!f) { fprintf(stderr, "cannot write %s\n", cube_out.c_str()); return; }
     fprintf(f, "{\"n\": %d, \"spec\": \"%s\", \"sha256\": \"%s\", \"W\": %d, \"H\": %d, \"NT\": %d, \"NY\": %d, \"DS\": %lld, ",
             cube_n, spec_path.c_str(), spec_sha.c_str(), W, H, NT, NY, DS);
+    if (cube_flip) fprintf(f, "\"flip\": true, ");
     if (!cube_file.empty()) {                                           // a re-split: its parent leaf and that leaf's whole path
         fprintf(f, "\"parent_tree\": \"%s\", \"parent_leaf\": %d, \"root_lits\": [", cube_file.c_str(), cube_leaf);
         for (size_t k = 0; k < cube_lits.size(); k++) fprintf(f, "%s[%d, %d, %d]", k ? ", " : "", cube_lits[k][0], cube_lits[k][1], cube_lits[k][2]);
         fprintf(f, "], ");
     }
     fprintf(f, "\"nodes\": [\n");
-    vector<int> leaves; int nref = 0;
+    vector<int> leaves; int nref = 0, nmir = 0;
     for (int i = 0; i < (int)T.size(); i++) {
-        if (T[i].kids.empty()) { leaves.push_back(i); nref += T[i].refuted; }
+        if (T[i].kids.empty()) { leaves.push_back(i); nref += T[i].refuted; nmir += T[i].mirror >= 0; }
         fprintf(f, "  {\"id\": %d, \"parent\": %d, ", i, T[i].parent);
         if (T[i].parent < 0) fprintf(f, "\"lit\": null, "); else fprintf(f, "\"lit\": [%d, %d, %d], ", T[i].lit[0], T[i].lit[1], T[i].lit[2]);
         fprintf(f, "\"children\": [");
         for (size_t k = 0; k < T[i].kids.size(); k++) fprintf(f, "%s%d", k ? ", " : "", T[i].kids[k]);
-        fprintf(f, "], \"refuted\": %s}%s\n", T[i].refuted ? "true" : "false", i + 1 < (int)T.size() ? "," : "");
+        fprintf(f, "], \"refuted\": %s", T[i].refuted ? "true" : "false");
+        if (T[i].mirror >= 0) fprintf(f, ", \"mirror\": %d", T[i].mirror);
+        fprintf(f, "}%s\n", i + 1 < (int)T.size() ? "," : "");
     }
     fprintf(f, "], \"leaves\": [");
     for (size_t k = 0; k < leaves.size(); k++) fprintf(f, "%s%d", k ? ", " : "", leaves[k]);
     fprintf(f, "]}\n");
     fclose(f);
-    printf("CUBES nodes %zu leaves %zu refuted %d open %d\n", T.size(), leaves.size(), nref, nopen);
+    printf("CUBES nodes %zu leaves %zu refuted %d open %d mirrored %d\n", T.size(), leaves.size(), nref, nopen, nmir);
 }
 // --dumpdeep N (RESEARCH 10.11 D1): every N restarts, print the deepest state reached since the last print (most tiles
 // fixed at a conflict), one row per line, '??' where the tile is still open. Read-only: the search is unchanged.
@@ -3717,6 +3734,7 @@ int main(int argc, char** argv) {
         else if (a == "--dumpdeep" && i + 1 < argc) dumpdeep = atoi(argv[++i]);
         else if (a == "--inproc") inproc_on = true;
         else if (a == "--cubegen" && i + 1 < argc) cube_n = atoi(argv[++i]);
+        else if (a == "--cubeflip") cube_flip = true;
         else if (a == "--warm" && i + 1 < argc) cube_warm = atof(argv[++i]);
         else if (a == "--out" && i + 1 < argc) cube_out = argv[++i];
         else if (a == "--cube" && i + 2 < argc) { cube_file = argv[++i]; cube_leaf = atoi(argv[++i]); }
@@ -3741,6 +3759,7 @@ int main(int argc, char** argv) {
     JV spec = jp.parse();
     spec_path = path; spec_sha = sha256(txt);
     if (cube_n && cube_out.empty()) { fprintf(stderr, "--cubegen needs --out\n"); return 2; }
+    if (cube_flip && (!cube_n || !cube_file.empty())) { fprintf(stderr, "--cubeflip makes root trees only (--cubegen, no --cube)\n"); return 2; }
     // the leaf's path, root first; a re-split tree (made under --cube) first applies its parent leaf's path
     std::function<bool(const string&, int, int)> load_cube = [&](const string& file, int leaf, int depth) {
         ifstream cf(file); stringstream cs; cs << cf.rdbuf(); string ct = cs.str();
