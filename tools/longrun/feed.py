@@ -1,0 +1,198 @@
+#!/usr/bin/env python3
+"""Feed the longrun queue from tools/longrun/backlog.json.
+
+Runs at the end of every longrun run (the feed job), because schedule and
+workflow_run only fire from the default branch.  It sums the timeouts of the
+longrun jobs that are queued or running, then walks the backlog in order and
+starts each entry while the sum stays under cap_hours (an entry always starts
+when nothing is queued or running).  It stops at the first entry that does not
+fit, so the order is kept.
+
+The chain must not die: when an entry does not fit, nothing was started and no
+other live run has a feed job of its own (runs of older commits have none), this
+feed waits for the load to drop, checking every 15 min for up to 5 h, then
+starts the entry anyway.
+Any API error is printed as a ::error:: annotation, ends the walk and fails the
+job, so a red feed job means the chain may have stopped.
+
+Entries (only content committed on the branch is ever started):
+  {"park": SHA}
+      A commit whose tools/longrun/jobs.json is {"park": true, "jobs": [...]}.
+      Its push made a run whose plan emitted no jobs (attempt 1).  The feed
+      re-runs that run; attempt 2 plans the parked jobs.  Done at attempt >= 2.
+  {"rerun_failed": RUN_ID, "attempt": A}
+      Re-runs the cancelled and failed jobs of that run.  Done when the run is
+      past attempt A or none of its jobs were cancelled or failed.  Skipped
+      (not blocking) while the run is still going.
+
+  python tools/longrun/feed.py [--dry-run]
+"""
+import json, os, re, subprocess, sys, time
+
+REPO = os.environ.get('GITHUB_REPOSITORY', 'djradnad/buildermentSim')
+WF = 'longrun.yml'
+BACKLOG = 'tools/longrun/backlog.json'
+DEFAULT_TIMEOUT = 20500
+BAD = ('cancelled', 'failure', 'timed_out')
+POLL, PATIENCE = 900, 18000
+
+
+def gh(path, method='GET'):
+    for t in range(6):
+        p = subprocess.run(['gh', 'api', '-X', method, path], capture_output=True, text=True)
+        if p.returncode == 0:
+            return json.loads(p.stdout) if p.stdout.strip() else None
+        if method != 'GET' or t == 5:
+            raise RuntimeError(f'{method} {path}: {p.stderr.strip()}')
+        time.sleep(10 * (t + 1))
+
+
+def git(*a):
+    return subprocess.run(['git', *a], capture_output=True, text=True)
+
+
+def jobs_at(sha):
+    p = git('show', f'{sha}:tools/longrun/jobs.json')
+    if p.returncode:
+        return None
+    return json.loads(p.stdout)
+
+
+def timeouts_at(sha, cache={}):
+    if sha not in cache:
+        j = jobs_at(sha)
+        if isinstance(j, dict):
+            j = j.get('jobs', [])
+        cache[sha] = {x['name']: int(x['timeout']) for x in (j or [])}
+    return cache[sha]
+
+
+def run_jobs(run_id, attempt=None):
+    path = (f'repos/{REPO}/actions/runs/{run_id}/attempts/{attempt}/jobs' if attempt
+            else f'repos/{REPO}/actions/runs/{run_id}/jobs')
+    out, page = [], 1
+    while True:
+        r = gh(f'{path}?per_page=100&page={page}')
+        out += r['jobs']
+        if len(r['jobs']) < 100:
+            return out
+        page += 1
+
+
+def matrix_name(job):
+    m = re.match(r'run \(([^,)]+)', job['name'])
+    return m.group(1).strip() if m else None
+
+
+def job_hours(run, jobs):
+    t = timeouts_at(run['head_sha'])
+    return sum(t.get(matrix_name(j), DEFAULT_TIMEOUT) for j in jobs) / 3600
+
+
+def has_feed(sha):
+    p = git('show', f'{sha}:.github/workflows/{WF}')
+    return p.returncode == 0 and 'feed.py' in p.stdout
+
+
+def load_hours():
+    """Hours of live matrix jobs, their count, and the live runs other than
+    this one that will still run a feed job."""
+    total, n, feeders = 0.0, 0, 0
+    me = os.environ.get('GITHUB_RUN_ID')
+    for st in ('queued', 'in_progress', 'waiting', 'pending', 'requested'):
+        runs = gh(f'repos/{REPO}/actions/workflows/{WF}/runs?status={st}&per_page=100')['workflow_runs']
+        for run in runs:
+            live = [j for j in run_jobs(run['id']) if j['status'] != 'completed' and matrix_name(j)]
+            total += job_hours(run, live)
+            n += len(live)
+            feeders += str(run['id']) != me and has_feed(run['head_sha'])
+    return total, n, feeders
+
+
+def is_signed(sha, branch):
+    return git('merge-base', '--is-ancestor', sha, f'origin/{branch}').returncode == 0
+
+
+def plan_entry(e, branch):
+    """Return (state, hours, action path, text); state is done, skip or ready."""
+    if 'park' in e:
+        sha = e['park']
+        if not is_signed(sha, branch):
+            return 'skip', 0, None, f'park {sha[:7]}: not on {branch}'
+        j = jobs_at(sha)
+        if not (isinstance(j, dict) and j.get('park') is True):
+            return 'skip', 0, None, f'park {sha[:7]}: jobs.json there is not parked'
+        runs = [r for r in gh(f'repos/{REPO}/actions/workflows/{WF}/runs?head_sha={sha}&per_page=10')['workflow_runs']
+                if r['event'] == 'push']
+        if not runs:
+            return 'skip', 0, None, f'park {sha[:7]}: no run yet'
+        run = runs[0]
+        hours = sum(int(x['timeout']) for x in j['jobs']) / 3600
+        txt = f"park {sha[:7]} run {run['id']} ({len(j['jobs'])} jobs, {hours:.0f} h)"
+        if run['run_attempt'] >= 2:
+            return 'done', 0, None, txt
+        if run['status'] != 'completed':
+            return 'skip', 0, None, txt + ': run not completed'
+        return 'ready', hours, f"repos/{REPO}/actions/runs/{run['id']}/rerun", txt
+    rid, att = e['rerun_failed'], e['attempt']
+    run = gh(f'repos/{REPO}/actions/runs/{rid}')
+    txt = f'rerun_failed {rid} attempt {att}'
+    if not is_signed(run['head_sha'], branch):
+        return 'skip', 0, None, txt + ': head not on branch'
+    if run['run_attempt'] != att:
+        return 'done', 0, None, txt + f": at attempt {run['run_attempt']}"
+    if run['status'] != 'completed':
+        return 'skip', 0, None, txt + ': run not completed'
+    bad = [j for j in run_jobs(rid, att) if j['conclusion'] in BAD and matrix_name(j)]
+    if not bad:
+        return 'done', 0, None, txt + ': nothing failed'
+    hours = job_hours(run, bad)
+    return 'ready', hours, f'repos/{REPO}/actions/runs/{rid}/rerun-failed-jobs', txt + f' ({len(bad)} jobs, {hours:.0f} h)'
+
+
+def walk(entries, branch, cap, load, dry, force=False):
+    """Start entries in order; return (first entry that does not fit or None,
+    whether anything started)."""
+    started = False
+    for e in entries:
+        state, hours, action, txt = plan_entry(e, branch)
+        if state != 'ready':
+            print(f'{state:5} {txt}'); continue
+        if load > 0 and load + hours > cap and not force:
+            print(f'wait  {txt}: {load:.0f} + {hours:.0f} > {cap:.0f}')
+            return e, started
+        print(f"{'would' if dry else 'start'} {txt}" + (' (over cap: no other feeder)' if force else ''))
+        if not dry:
+            gh(action, 'POST')
+        load += hours
+        force, started = False, True
+    return None, started
+
+
+def main():
+    dry = '--dry-run' in sys.argv
+    if not os.path.exists(BACKLOG):
+        print('no backlog'); return
+    b = json.load(open(BACKLOG))
+    branch, cap = b['branch'], float(b['cap_hours'])
+    git('fetch', '-q', 'origin', branch)
+    try:
+        waited = 0
+        while True:
+            load, n, feeders = load_hours()
+            print(f'load {load:.0f} h in {n} jobs, cap {cap:.0f} h, {feeders} other live runs with a feed job')
+            # A run started here has a feed job of its own, so the chain lives on.
+            blocked, started = walk(b['entries'], branch, cap, load, dry, force=waited >= PATIENCE)
+            if blocked is None or started or feeders or dry:
+                return
+            print(f'no other feeder: checking again in {POLL // 60} min')
+            time.sleep(POLL)
+            waited += POLL
+            git('fetch', '-q', 'origin', branch)
+    except Exception as ex:
+        print(f'::error::feed failed, the longrun chain may have stopped: {ex}')
+        sys.exit(1)
+
+
+if __name__ == '__main__':
+    main()

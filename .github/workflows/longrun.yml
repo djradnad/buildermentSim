@@ -2,7 +2,7 @@ name: longrun
 on:
   push:
     branches: [claude/project-thread-p5bd66]
-    paths: [tools/longrun/jobs.json]
+    paths: [tools/longrun/jobs.json, tools/longrun/backlog.json]
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -10,10 +10,21 @@ jobs:
       jobs: ${{ steps.j.outputs.jobs }}
     steps:
       - uses: actions/checkout@v4
+      # Jobs run only when this push changed jobs.json.  A parked list
+      # ({"park": true, "jobs": [...]}) plans nothing on attempt 1; feed.py
+      # starts it later by re-running the run.
       - id: j
-        run: echo "jobs=$(jq -c . tools/longrun/jobs.json)" >> "$GITHUB_OUTPUT"
+        env:
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          if jq -e 'any(.commits[]; .added + .modified | index("tools/longrun/jobs.json"))' "$GITHUB_EVENT_PATH" > /dev/null; then
+            echo "jobs=$(jq -c --arg a "$ATTEMPT" 'if type == "array" then . elif $a == "1" then [] else .jobs end' tools/longrun/jobs.json)" >> "$GITHUB_OUTPUT"
+          else
+            echo "jobs=[]" >> "$GITHUB_OUTPUT"
+          fi
   run:
     needs: plan
+    if: needs.plan.outputs.jobs != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 355
     strategy:
@@ -54,3 +65,20 @@ jobs:
         with:
           name: ${{ matrix.job.name }}
           path: out.txt
+  feed:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    concurrency:
+      group: longrun-feed
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-p5bd66
+          fetch-depth: 0
+      - run: python3 tools/longrun/feed.py
+        env:
+          GH_TOKEN: ${{ github.token }}
