@@ -1,0 +1,98 @@
+{
+ "branch": "claude/project-thread-p5bd66",
+ "cap_hours": 320,
+ "entries": [
+  {
+   "park": "b4dfc364d8e0dc0b87b8c1a77d4d8e90305048c1"
+  },
+  {
+   "park": "883604b7e8af59f2ed1fe9b88788d11039934ace"
+  },
+  {
+   "park": "23c5265ee556d8143c713efb55f7fe12217b07bb"
+  },
+  {
+   "park": "f53babd93e3dd337fb87b56e4662e07f3fa5fea7"
+  },
+  {
+   "rerun_failed": 49142440867,
+   "attempt": 1
+  },
+  {
+   "rerun_failed": 49171792375,
+   "attempt": 1
+  },
+  {
+   "rerun_failed": 49172007739,
+   "attempt": 1
+  },
+  {
+   "rerun_failed": 49172246903,
+   "attempt": 1
+  },
+  {
+   "rerun_failed": 49220416684,
+   "attempt": 1
+  },
+  {
+   "rerun_failed": 49223498846,
+   "attempt": 1
+  },
+  {
+   "rerun_failed": 49223502796,
+   "attempt": 1
+  },
+  {
+   "rerun_failed": 49310665075,
+   "attempt": 1
+  },
+  {
+   "park": "b6f0e055ec0c1482db3b14d45ed228c42a6ccf23"
+  },
+  {
+   "park": "2cc771b398b9053bb2a03c5634f0e338201219bb"
+  },
+  {
+   "park": "d22bb00724c12ae597ec950f6e055239c229d939"
+  },
+  {
+   "park": "aa784a8684b948d73f778acc2a998c6d06bc6e59"
+  },
+  {
+   "park": "0040abdc196459b55bdda47a20e2bc158fbc27cf"
+  },
+  {
+   "park": "cb7cfff4e6e75464dbab66bd3d2c2e34286bf60f"
+  },
+  {
+   "park": "883923aa08e853bc77838aaac699b3dee58b53c3"
+  },
+  {
+   "park": "38236680a7f51b46b418f073dbe35e5a185d6aec"
+  },
+  {
+   "park": "ee7145484a34b662a7a2dcd77eeb01ca804562b4"
+  },
+  {
+   "park": "21a30c2ea92e9ecca4c08985793c67f0c391db9c"
+  },
+  {
+   "park": "b5d173249e89c3b2d225d81d0bbab78cf2bf6598"
+  },
+  {
+   "park": "a253a1bf3236854c93458f6b16234ea76d15e88c"
+  },
+  {
+   "park": "37fb22f20bb7343c2ce172d236a8b9063955b2ff"
+  },
+  {
+   "park": "cf223f4fd10e2fcf493714c5c067a56b77806d98"
+  },
+  {
+   "park": "bff35c62772d24250bc6a5cdc833d7d207654012"
+  },
+  {
+   "park": "fc22324e66df6f724eeaafbf13b25b9dc3d65380"
+  }
+ ]
+}
