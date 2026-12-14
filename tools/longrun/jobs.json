@@ -1,21 +1,4 @@
 [
- {"name": "place_3_3_2x6", "solver": "place", "spec": "3:2:6", "timeout": 60},
- {"name": "place_3_3_2x7", "solver": "place", "spec": "3:2:7", "timeout": 60},
- {"name": "place_3_3_2x8", "solver": "place", "spec": "3:2:8", "timeout": 60},
- {"name": "place_3_3_2x9", "solver": "place", "spec": "3:2:9", "timeout": 60},
- {"name": "place_3_3_2x10", "solver": "place", "spec": "3:2:10", "timeout": 60},
- {"name": "place_3_3_2x11", "solver": "place", "spec": "3:2:11", "timeout": 60},
- {"name": "place_3_3_2x12", "solver": "place", "spec": "3:2:12", "timeout": 60},
- {"name": "place_3_3_2x13", "solver": "place", "spec": "3:2:13", "timeout": 60},
- {"name": "place_3_3_2x14", "solver": "place", "spec": "3:2:14", "timeout": 60},
- {"name": "place_3_3_2x15", "solver": "place", "spec": "3:2:15", "timeout": 60},
- {"name": "place_3_3_2x16", "solver": "place", "spec": "3:2:16", "timeout": 60},
- {"name": "place_3_3_2x17", "solver": "place", "spec": "3:2:17", "timeout": 60},
- {"name": "place_3_3_2x18", "solver": "place", "spec": "3:2:18", "timeout": 60},
- {"name": "place_3_3_2x19", "solver": "place", "spec": "3:2:19", "timeout": 60},
- {"name": "place_3_3_2x20", "solver": "place", "spec": "3:2:20", "timeout": 60},
- {"name": "place_3_3_2x21", "solver": "place", "spec": "3:2:21", "timeout": 60},
- {"name": "place_3_3_2x22", "solver": "place", "spec": "3:2:22", "timeout": 60},
- {"name": "place_3_3_2x23", "solver": "place", "spec": "3:2:23", "timeout": 60},
- {"name": "place_3_3_2x24", "solver": "place", "spec": "3:2:24", "timeout": 60}
+ {"name": "qcount_3_3_h3_D3_plain", "solver": "qcount", "spec": "3 3 3 10", "timeout": 20500},
+ {"name": "qcount_3_3_h3_D3_quotient", "solver": "qcount", "spec": "3 3 3 10", "timeout": 20500, "args": "--quotient"}
 ]
