@@ -15,6 +15,10 @@ starts the entry anyway.
 Feeds of different runs may walk at once (no concurrency group: a pending job
 in a group is cancelled by the next one, which marked whole runs cancelled).
 A start that fails because another feed started the entry first is skipped.
+Only the newest running feed walks: a feed that sees a feed job of another run
+that started after its own (ties: the higher run id) exits, at the start and at
+every poll, so a burst of finishing runs cannot start the backlog many times
+over against the same load.
 Any other API error is printed as a ::error:: annotation, ends the walk and
 fails the job, so a red feed job means the chain may have stopped.
 
@@ -23,9 +27,17 @@ Entries (only content committed on the branch is ever started):
       A commit whose tools/longrun/jobs.json is {"park": true, "jobs": [...]}.
       Its push made a run whose plan emitted no jobs (attempt 1).  The feed
       re-runs that run; attempt 2 plans the parked jobs.  Done once an attempt
-      >= 2 planned jobs.  A run whose workflow cannot plan on a re-run (the
-      plan step before the fix read changed files from the push payload, which
-      has none) is skipped: its jobs need a new park commit.  So is a park
+      >= 2 planned jobs, unless jobs of its latest attempt were cancelled
+      before a runner took them (queue expiry): then its failed jobs are re-run
+      (rerun-failed-jobs, counted against the cap), again on every attempt
+      that loses jobs this way; the cap then under-counts when real failures of
+      that attempt are re-run with the lost jobs.  While the plan job of its
+      attempt 1 has not completed, later entries wait, so parks start in
+      backlog order (only the plan: a run is not completed while its own feed
+      runs, and that feed must not wait for itself).  A run whose workflow
+      cannot plan on a re-run (the plan step before the fix read changed files
+      from the push payload, which has none) is skipped: its jobs need a new
+      park commit.  So is a park
       whose attempt >= 3 still planned nothing (an ::error::, never retried).
   {"rerun_failed": RUN_ID, "attempt": A}
       Re-runs the cancelled and failed jobs of that run.  Done when the run is
@@ -106,10 +118,12 @@ def has_feed(sha):
 
 
 def load_hours():
-    """Hours of live matrix jobs, their count, and the live runs other than
-    this one whose feed job has not started yet."""
+    """Hours of live matrix jobs, their count, the live runs other than
+    this one whose feed job has not started yet, and whether a feed job of
+    another run started after this run's own."""
     total, n, feeders = 0.0, 0, 0
     me = os.environ.get('GITHUB_RUN_ID')
+    feeds = {}                                     # run id -> start of its running feed job
     for st in ('queued', 'in_progress', 'waiting', 'pending', 'requested'):
         runs = gh(f'repos/{REPO}/actions/workflows/{WF}/runs?status={st}&per_page=100')['workflow_runs']
         for run in runs:
@@ -119,15 +133,24 @@ def load_hours():
             n += len(live)
             fed = any(j['name'] == 'feed' and j['status'] in ('in_progress', 'completed') for j in jobs)
             feeders += str(run['id']) != me and has_feed(run['head_sha']) and not fed
-    return total, n, feeders
+            for j in jobs:
+                if j['name'] == 'feed' and j['status'] == 'in_progress':
+                    feeds[str(run['id'])] = (j['started_at'] or '', int(run['id']))
+    newer = me in feeds and any(v > feeds[me] for k, v in feeds.items() if k != me)
+    return total, n, feeders, newer
 
 
 def is_signed(sha, branch):
     return git('merge-base', '--is-ancestor', sha, f'origin/{branch}').returncode == 0
 
 
+def unstarted(j):
+    """A matrix job cancelled before any runner took it (it expired in the queue)."""
+    return matrix_name(j) and j['conclusion'] == 'cancelled' and not j.get('runner_name')
+
+
 def plan_entry(e, branch):
-    """Return (state, hours, action path, text); state is done, skip or ready."""
+    """Return (state, hours, action path, text); state is done, skip, block or ready."""
     if 'park' in e:
         sha = e['park']
         if not is_signed(sha, branch):
@@ -143,10 +166,19 @@ def plan_entry(e, branch):
         hours = sum(int(x['timeout']) for x in j['jobs']) / 3600
         txt = f"park {sha[:7]} run {run['id']} ({len(j['jobs'])} jobs, {hours:.0f} h)"
         if run['status'] != 'completed':
+            if run['run_attempt'] == 1 and not any(j['name'] == 'plan' and j['status'] == 'completed'
+                                                   for j in run_jobs(run['id'])):
+                return 'block', hours, None, txt + ': attempt 1 not planned yet'   # later parks wait for it
             return 'skip', 0, None, txt + ': run not completed'
         if run['run_attempt'] >= 2:
-            if any(matrix_name(j) for j in run_jobs(run['id'], run['run_attempt'])):
-                return 'done', 0, None, txt
+            last = run_jobs(run['id'], run['run_attempt'])
+            if any(matrix_name(j) for j in last):
+                lost = [j for j in last if unstarted(j)]
+                if not lost:
+                    return 'done', 0, None, txt
+                h = job_hours(run, lost)
+                return ('ready', h, f"repos/{REPO}/actions/runs/{run['id']}/rerun-failed-jobs",
+                        txt + f": attempt {run['run_attempt']} lost {len(lost)} jobs in the queue ({h:.0f} h)")
             if run['run_attempt'] >= 3:
                 print(f"::error::park {sha[:7]} run {run['id']}: attempt {run['run_attempt']} planned nothing, not retried")
                 return 'skip', 0, None, txt + f": attempt {run['run_attempt']} planned nothing, retry cap"
@@ -176,6 +208,9 @@ def walk(entries, branch, cap, load, dry, force=False):
     started = False
     for e in entries:
         state, hours, action, txt = plan_entry(e, branch)
+        if state == 'block':
+            print(f'wait  {txt}')
+            return e, started
         if state != 'ready':
             print(f'{state:5} {txt}'); continue
         if load > 0 and load + hours > cap and not force:
@@ -204,7 +239,9 @@ def main():
     try:
         waited = 0
         while True:
-            load, n, feeders = load_hours()
+            load, n, feeders, newer = load_hours()
+            if newer and not dry:
+                print('a newer feed is running: exiting'); return
             print(f'load {load:.0f} h in {n} jobs, cap {cap:.0f} h, {feeders} other live runs with a feed job')
             # A run started here has a feed job of its own, so the chain lives on.
             blocked, started = walk(b['entries'], branch, cap, load, dry, force=waited >= PATIENCE)
