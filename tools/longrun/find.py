@@ -3,7 +3,8 @@ to TIMEOUT s: bmown with --vnoise s for each seed (real flows), and optionally C
 The first exact-checked FOUND wins and stops the rest. Nothing here is a proof: an INFEASIBLE from CP-SAT holds only on
 its lattice, and the job is not audited as a proof run, so every non-FOUND result is reported as "no find".
   find.py n:W:H TIMEOUT [--classes a,b;a,b...] [--seeds 1,2,3] [--cpsat D]
-One line per class: n W H a b FOUND|NOFIND engine time exact_check [grid rows], then each engine's last status."""
+One line per class: n W H a b FOUND|NOFIND engine time exact_check [grid rows], then each engine's last status;
+then SUMMARY n W H classes C done D FOUND f NOFIND m."""
 import json, os, subprocess, sys, tempfile, time
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'ownsolver', 'tests')]
@@ -39,6 +40,7 @@ def write(js):
     return f.name
 
 
+nfound = 0
 for a, b in todo:
     js = to_json(balancer_window(n, n, W, H, list(range(a, a + n)), list(range(b, b + n))))
     spec = write(js)
@@ -84,8 +86,10 @@ for a, b in todo:
     for e in runs:
         last.setdefault(e, 'stopped')
     engines = ' '.join(f'{e}:{s.replace(" ", "_")}' for e, s in last.items())
+    nfound += bool(found)
     if found:
         print(n, W, H, a, b, 'FOUND', found[0], '%.1f' % found[1], 'exact_check ok', '/'.join(found[2]), '|', engines,
               flush=True)
     else:
         print(n, W, H, a, b, 'NOFIND', '-', '%.1f' % (time.time() - t0), '-', '|', engines, flush=True)
+print('SUMMARY', n, W, H, 'classes', len(todo), 'done', len(todo), 'FOUND', nfound, 'NOFIND', len(todo) - nfound, flush=True)
