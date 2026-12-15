@@ -12,14 +12,20 @@ The chain must not die: when an entry does not fit, nothing was started and no
 other live run has a feed job of its own (runs of older commits have none), this
 feed waits for the load to drop, checking every 15 min for up to 5 h, then
 starts the entry anyway.
-Any API error is printed as a ::error:: annotation, ends the walk and fails the
-job, so a red feed job means the chain may have stopped.
+Feeds of different runs may walk at once (no concurrency group: a pending job
+in a group is cancelled by the next one, which marked whole runs cancelled).
+A start that fails because another feed started the entry first is skipped.
+Any other API error is printed as a ::error:: annotation, ends the walk and
+fails the job, so a red feed job means the chain may have stopped.
 
 Entries (only content committed on the branch is ever started):
   {"park": SHA}
       A commit whose tools/longrun/jobs.json is {"park": true, "jobs": [...]}.
       Its push made a run whose plan emitted no jobs (attempt 1).  The feed
-      re-runs that run; attempt 2 plans the parked jobs.  Done at attempt >= 2.
+      re-runs that run; attempt 2 plans the parked jobs.  Done once an attempt
+      >= 2 planned jobs.  A run whose workflow cannot plan on a re-run (the
+      plan step before the fix read changed files from the push payload, which
+      has none) is skipped: its jobs need a new park commit.
   {"rerun_failed": RUN_ID, "attempt": A}
       Re-runs the cancelled and failed jobs of that run.  Done when the run is
       past attempt A or none of its jobs were cancelled or failed.  Skipped
@@ -89,23 +95,29 @@ def job_hours(run, jobs):
     return sum(t.get(matrix_name(j), DEFAULT_TIMEOUT) for j in jobs) / 3600
 
 
-def has_feed(sha):
+def workflow_at(sha):
     p = git('show', f'{sha}:.github/workflows/{WF}')
-    return p.returncode == 0 and 'feed.py' in p.stdout
+    return p.stdout if p.returncode == 0 else ''
+
+
+def has_feed(sha):
+    return 'feed.py' in workflow_at(sha)
 
 
 def load_hours():
     """Hours of live matrix jobs, their count, and the live runs other than
-    this one that will still run a feed job."""
+    this one whose feed job has not started yet."""
     total, n, feeders = 0.0, 0, 0
     me = os.environ.get('GITHUB_RUN_ID')
     for st in ('queued', 'in_progress', 'waiting', 'pending', 'requested'):
         runs = gh(f'repos/{REPO}/actions/workflows/{WF}/runs?status={st}&per_page=100')['workflow_runs']
         for run in runs:
-            live = [j for j in run_jobs(run['id']) if j['status'] != 'completed' and matrix_name(j)]
+            jobs = run_jobs(run['id'])
+            live = [j for j in jobs if j['status'] != 'completed' and matrix_name(j)]
             total += job_hours(run, live)
             n += len(live)
-            feeders += str(run['id']) != me and has_feed(run['head_sha'])
+            fed = any(j['name'] == 'feed' and j['status'] in ('in_progress', 'completed') for j in jobs)
+            feeders += str(run['id']) != me and has_feed(run['head_sha']) and not fed
     return total, n, feeders
 
 
@@ -129,10 +141,14 @@ def plan_entry(e, branch):
         run = runs[0]
         hours = sum(int(x['timeout']) for x in j['jobs']) / 3600
         txt = f"park {sha[:7]} run {run['id']} ({len(j['jobs'])} jobs, {hours:.0f} h)"
-        if run['run_attempt'] >= 2:
-            return 'done', 0, None, txt
         if run['status'] != 'completed':
             return 'skip', 0, None, txt + ': run not completed'
+        if run['run_attempt'] >= 2:
+            if any(matrix_name(j) for j in run_jobs(run['id'], run['run_attempt'])):
+                return 'done', 0, None, txt
+            if 'github.event.before' not in workflow_at(sha):
+                return 'skip', 0, None, txt + f": attempt {run['run_attempt']} planned nothing, workflow there cannot plan: re-park"
+            txt += f": attempt {run['run_attempt']} planned nothing"
         return 'ready', hours, f"repos/{REPO}/actions/runs/{run['id']}/rerun", txt
     rid, att = e['rerun_failed'], e['attempt']
     run = gh(f'repos/{REPO}/actions/runs/{rid}')
@@ -163,7 +179,12 @@ def walk(entries, branch, cap, load, dry, force=False):
             return e, started
         print(f"{'would' if dry else 'start'} {txt}" + (' (over cap: no other feeder)' if force else ''))
         if not dry:
-            gh(action, 'POST')
+            try:
+                gh(action, 'POST')
+            except RuntimeError:
+                if plan_entry(e, branch)[0] == 'ready':
+                    raise
+                print(f'skip  {txt}: started by another feed'); continue
         load += hours
         force, started = False, True
     return None, started

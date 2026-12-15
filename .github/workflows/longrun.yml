@@ -10,18 +10,31 @@ jobs:
       jobs: ${{ steps.j.outputs.jobs }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       # Jobs run only when this push changed jobs.json.  A parked list
       # ({"park": true, "jobs": [...]}) plans nothing on attempt 1; feed.py
-      # starts it later by re-running the run.
+      # starts it later by re-running the run.  The push payload does not list
+      # changed files, so compare with the commit before the push (a re-run
+      # keeps both commits).  The step fails loudly when it cannot diff, or
+      # when jobs.json changed and nothing was planned outside a parked
+      # attempt 1, so the plan never silently falls back to no jobs.
       - id: j
         env:
           ATTEMPT: ${{ github.run_attempt }}
+          BEFORE: ${{ github.event.before }}
         run: |
-          if jq -e 'any(.commits[]; .added + .modified | index("tools/longrun/jobs.json"))' "$GITHUB_EVENT_PATH" > /dev/null; then
-            echo "jobs=$(jq -c --arg a "$ATTEMPT" 'if type == "array" then . elif $a == "1" then [] else .jobs end' tools/longrun/jobs.json)" >> "$GITHUB_OUTPUT"
-          else
-            echo "jobs=[]" >> "$GITHUB_OUTPUT"
+          git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null || BEFORE=HEAD^
+          rc=0; git diff --quiet "$BEFORE" HEAD -- tools/longrun/jobs.json || rc=$?
+          if [ "$rc" -gt 1 ]; then echo "::error::plan: cannot diff jobs.json against $BEFORE"; exit 1; fi
+          jobs='[]'
+          if [ "$rc" = 1 ]; then
+            jobs=$(jq -c --arg a "$ATTEMPT" 'if type == "array" then . elif $a == "1" then [] else .jobs end' tools/longrun/jobs.json)
+            parked1=$(jq --arg a "$ATTEMPT" 'type == "object" and .park == true and $a == "1"' tools/longrun/jobs.json)
+            if [ "$jobs" = "[]" ] && [ "$parked1" != true ]; then echo "::error::plan: jobs.json changed but no jobs planned"; exit 1; fi
           fi
+          echo "planned $(jq length <<< "$jobs") jobs (attempt $ATTEMPT, jobs.json changed: $([ "$rc" = 1 ] && echo yes || echo no))"
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
   run:
     needs: plan
     if: needs.plan.outputs.jobs != '[]'
@@ -71,8 +84,6 @@ jobs:
     needs: run
     if: always()
     runs-on: ubuntu-latest
-    concurrency:
-      group: longrun-feed
     permissions:
       actions: write
       contents: read
