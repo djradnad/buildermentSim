@@ -1,366 +1,54 @@
-[
 {
-"name": "unit_3_3_18x3_0_0_d3",
+"park": true,
+"jobs": [
+{
+"name": "find_5_5_8x8_0_3_s123_d120",
 "solver": "find",
-"spec": "3:18:3",
-"timeout": 3600,
-"args": "--classes 0,0 --seeds '' --cpsat 3"
+"spec": "5:8:8",
+"timeout": 10800,
+"args": "--classes 0,3 --seeds 1,2,3 --cpsat 120"
 },
 {
-"name": "unit_4_4_18x4_0_0_d4",
+"name": "find_5_5_8x8_0_3_s4567",
 "solver": "find",
-"spec": "4:18:4",
-"timeout": 3600,
-"args": "--classes 0,0 --seeds '' --cpsat 4"
+"spec": "5:8:8",
+"timeout": 10800,
+"args": "--classes 0,3 --seeds 4,5,6,7"
 },
 {
-"name": "unit_3_3_5x8_0_0_d3",
+"name": "find_5_5_8x8_0_3_s8_d240",
 "solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 0,0 --seeds '' --cpsat 3"
+"spec": "5:8:8",
+"timeout": 10800,
+"args": "--classes 0,3 --seeds 8 --cpsat 240"
 },
 {
-"name": "unit_3_3_5x8_0_1_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 0,1 --seeds '' --cpsat 3"
+"name": "chain_5_5_11x8_0_3_s1",
+"solver": "chain",
+"spec": "tools/longrun/specs/bw_5_5_11x8_0_3.json",
+"timeout": 5400,
+"args": "1 --timeout 300 --bands 4,6,8 --axes 0 --drop 1 --budget 4800"
 },
 {
-"name": "unit_3_3_5x8_0_2_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 0,2 --seeds '' --cpsat 3"
+"name": "chain_5_5_11x8_0_3_s2",
+"solver": "chain",
+"spec": "tools/longrun/specs/bw_5_5_11x8_0_3.json",
+"timeout": 5400,
+"args": "2 --timeout 300 --bands 4,6,8 --axes 0 --drop 1 --budget 4800"
 },
 {
-"name": "unit_3_3_5x8_0_3_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 0,3 --seeds '' --cpsat 3"
+"name": "chain_5_5_11x8_0_3_s3",
+"solver": "chain",
+"spec": "tools/longrun/specs/bw_5_5_11x8_0_3.json",
+"timeout": 5400,
+"args": "3 --timeout 300 --bands 4,6,8 --axes 0 --drop 1 --budget 4800"
 },
 {
-"name": "unit_3_3_5x8_0_4_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 0,4 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_0_5_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 0,5 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_1_0_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 1,0 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_1_1_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 1,1 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_1_2_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 1,2 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_1_3_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 1,3 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_1_4_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 1,4 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_1_5_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 1,5 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_2_0_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 2,0 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_2_1_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 2,1 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_2_2_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 2,2 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_2_3_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 2,3 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_2_4_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 2,4 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_5x8_2_5_d3",
-"solver": "find",
-"spec": "3:5:8",
-"timeout": 900,
-"args": "--classes 2,5 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_0_0_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 0,0 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_0_1_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 0,1 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_0_2_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 0,2 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_0_3_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 0,3 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_0_4_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 0,4 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_0_5_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 0,5 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_0_6_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 0,6 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_0_7_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 0,7 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_1_0_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 1,0 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_1_1_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 1,1 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_1_2_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 1,2 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_1_3_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 1,3 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_1_4_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 1,4 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_1_5_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 1,5 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_1_6_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 1,6 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_1_7_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 1,7 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_2_0_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 2,0 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_2_1_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 2,1 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_2_2_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 2,2 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_2_3_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 2,3 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_2_4_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 2,4 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_2_5_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 2,5 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_2_6_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 2,6 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_2_7_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 2,7 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_3_0_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 3,0 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_3_1_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 3,1 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_3_2_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 3,2 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_3_3_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 3,3 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_3_4_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 3,4 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_3_5_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 3,5 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_3_6_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 3,6 --seeds '' --cpsat 3"
-},
-{
-"name": "unit_3_3_4x10_3_7_d3",
-"solver": "find",
-"spec": "3:4:10",
-"timeout": 900,
-"args": "--classes 3,7 --seeds '' --cpsat 3"
+"name": "chain_5_5_11x8_0_3_s4",
+"solver": "chain",
+"spec": "tools/longrun/specs/bw_5_5_11x8_0_3.json",
+"timeout": 5400,
+"args": "4 --timeout 300 --bands 4,6,8 --axes 0 --drop 1 --budget 4800"
 }
 ]
+}
