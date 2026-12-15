@@ -1,7 +1,8 @@
-[
-{"name": "place2_3_3_2x20", "solver": "place", "spec": "3:2:20", "timeout": 60},
-{"name": "place2_3_3_2x21", "solver": "place", "spec": "3:2:21", "timeout": 60},
-{"name": "place2_3_3_2x22", "solver": "place", "spec": "3:2:22", "timeout": 60},
-{"name": "place2_3_3_2x23", "solver": "place", "spec": "3:2:23", "timeout": 60},
-{"name": "place2_3_3_2x24", "solver": "place", "spec": "3:2:24", "timeout": 60}
-]
+{"park": true, "jobs": [
+{"name": "t1_lp_1_3_06_default", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_1_3.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_1_3_16.json 6"},
+{"name": "t1_lp_1_3_06_lpevery1", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_1_3.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_1_3_16.json 6 --lpadapt 0 --clpevery 1"},
+{"name": "t1_lp_0_2_19_default", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_0_2_16.json 19"},
+{"name": "t1_lp_0_2_19_lpevery1", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_0_2_16.json 19 --lpadapt 0 --clpevery 1"},
+{"name": "t2_find_5_5_12x10_3_3", "solver": "find", "spec": "5:12:10", "timeout": 10800, "args": "--classes 3,3 --seeds 1,2,3 --cpsat 30"},
+{"name": "t2_find_5_5_13x10_3_3", "solver": "find", "spec": "5:13:10", "timeout": 10800, "args": "--classes 3,3 --seeds 1,2,3 --cpsat 30"}
+]}
