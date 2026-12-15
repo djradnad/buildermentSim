@@ -1,16 +1,86 @@
 [
 {
-"name": "cubeseq_bw55_8x8_0_2",
+"name": "cube_sub4_bw55_8x8_0_2_03_0",
 "solver": "own",
 "spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
-"timeout": 20500,
-"args": "--cubeseq tools/longrun/cubes/bw55_8x8_0_2_16.json 1-12,14-19"
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_3_4.json 0"
 },
 {
-"name": "cubeseq_bw55_8x8_1_2",
+"name": "cube_sub4_bw55_8x8_0_2_03_1",
 "solver": "own",
-"spec": "tools/longrun/specs/bw_5_5_8x8_1_2.json",
-"timeout": 20500,
-"args": "--cubeseq tools/longrun/cubes/bw55_8x8_1_2_16.json 0,2,5,6,8,9,13,14,15"
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_3_4.json 1"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_03_2",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_3_4.json 2"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_03_3",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_3_4.json 3"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_10_0",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_10_4.json 0"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_10_1",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_10_4.json 1"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_10_2",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_10_4.json 2"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_10_3",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_10_4.json 3"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_17_0",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_17_4.json 0"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_17_1",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_17_4.json 1"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_17_2",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_17_4.json 2"
+},
+{
+"name": "cube_sub4_bw55_8x8_0_2_17_3",
+"solver": "own",
+"spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json",
+"timeout": 1800,
+"args": "--cube tools/longrun/cubes/sub_bw55_8x8_0_2_16_17_4.json 3"
 }
 ]
