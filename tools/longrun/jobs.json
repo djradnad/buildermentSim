@@ -2,242 +2,221 @@
 "park": true,
 "jobs": [
 {
-"name": "find_5_5_9x9_0_0",
+"name": "find_6_6_11x10_0_0",
 "solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 0,0 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_0_1",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 0,1 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_0_2",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 0,2 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_0_3",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 0,3 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_0_4",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 0,4 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_1_0",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 1,0 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_1_1",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 1,1 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_1_2",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 1,2 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_1_3",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 1,3 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_1_4",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 1,4 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_2_0",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 2,0 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_2_1",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 2,1 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x9_2_2",
-"solver": "find",
-"spec": "5:9:9",
-"timeout": 10800,
-"args": "--classes 2,2 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x8_0_0",
-"solver": "find",
-"spec": "5:9:8",
-"timeout": 10800,
-"args": "--classes 0,0 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x8_0_1",
-"solver": "find",
-"spec": "5:9:8",
-"timeout": 10800,
-"args": "--classes 0,1 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x8_0_2",
-"solver": "find",
-"spec": "5:9:8",
-"timeout": 10800,
-"args": "--classes 0,2 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x8_0_3",
-"solver": "find",
-"spec": "5:9:8",
-"timeout": 10800,
-"args": "--classes 0,3 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x8_1_0",
-"solver": "find",
-"spec": "5:9:8",
-"timeout": 10800,
-"args": "--classes 1,0 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x8_1_1",
-"solver": "find",
-"spec": "5:9:8",
-"timeout": 10800,
-"args": "--classes 1,1 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x8_1_2",
-"solver": "find",
-"spec": "5:9:8",
-"timeout": 10800,
-"args": "--classes 1,2 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_5_5_9x8_1_3",
-"solver": "find",
-"spec": "5:9:8",
-"timeout": 10800,
-"args": "--classes 1,3 --seeds 1,2,3 --cpsat 120"
-},
-{
-"name": "find_6_6_10x10_0_0",
-"solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 0,0 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_0_1",
+"name": "find_6_6_11x10_0_1",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 0,1 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_0_2",
+"name": "find_6_6_11x10_0_2",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 0,2 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_0_3",
+"name": "find_6_6_11x10_0_3",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 0,3 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_0_4",
+"name": "find_6_6_11x10_0_4",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 0,4 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_1_0",
+"name": "find_6_6_11x10_1_0",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 1,0 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_1_1",
+"name": "find_6_6_11x10_1_1",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 1,1 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_1_2",
+"name": "find_6_6_11x10_1_2",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 1,2 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_1_3",
+"name": "find_6_6_11x10_1_3",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 1,3 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_1_4",
+"name": "find_6_6_11x10_1_4",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 1,4 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_2_0",
+"name": "find_6_6_11x10_2_0",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 2,0 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_2_1",
+"name": "find_6_6_11x10_2_1",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 2,1 --seeds 1,2,3 --cpsat 60"
 },
 {
-"name": "find_6_6_10x10_2_2",
+"name": "find_6_6_11x10_2_2",
 "solver": "find",
-"spec": "6:10:10",
+"spec": "6:11:10",
 "timeout": 10800,
 "args": "--classes 2,2 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_0_0",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 0,0 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_0_1",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 0,1 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_0_2",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 0,2 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_0_3",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 0,3 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_0_4",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 0,4 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_0_5",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 0,5 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_1_0",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 1,0 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_1_1",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 1,1 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_1_2",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 1,2 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_1_3",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 1,3 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_1_4",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 1,4 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_1_5",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 1,5 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_2_0",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 2,0 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_2_1",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 2,1 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_2_2",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 2,2 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_2_3",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 2,3 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_2_4",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 2,4 --seeds 1,2,3 --cpsat 60"
+},
+{
+"name": "find_6_6_10x11_2_5",
+"solver": "find",
+"spec": "6:10:11",
+"timeout": 10800,
+"args": "--classes 2,5 --seeds 1,2,3 --cpsat 60"
 }
 ]
 }
