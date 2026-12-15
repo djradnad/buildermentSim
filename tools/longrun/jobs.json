@@ -2,417 +2,417 @@
 "park": true,
 "jobs": [
 {
-"name": "cube_sub_b33_17x3_012_06",
+"name": "cube_sub_b33_17x3_013_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_12_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_13_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_013_06",
+"name": "cube_sub_b33_17x3_014_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_13_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_14_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_014_06",
+"name": "cube_sub_b33_17x3_015_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_14_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_15_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_015_06",
+"name": "cube_sub_b33_17x3_016_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_15_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_16_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_016_06",
+"name": "cube_sub_b33_17x3_019_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_16_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_19_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_019_06",
+"name": "cube_sub_b33_17x3_020_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_19_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_20_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_020_06",
+"name": "cube_sub_b33_17x3_030_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_20_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_30_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_030_06",
+"name": "cube_sub_b33_17x3_031_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_30_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_31_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_031_06",
+"name": "cube_sub_b33_17x3_032_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_31_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_32_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_032_06",
+"name": "cube_sub_b33_17x3_036_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_32_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_36_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_036_06",
+"name": "cube_sub_b33_17x3_038_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_36_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_38_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_038_06",
+"name": "cube_sub_b33_17x3_039_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_38_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_39_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_039_06",
+"name": "cube_sub_b33_17x3_048_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_39_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_48_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_048_06",
+"name": "cube_sub_b33_17x3_061_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_48_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_61_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_061_06",
+"name": "cube_sub_b33_17x3_062_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_61_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_62_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_062_06",
+"name": "cube_sub_b33_17x3_064_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_62_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_64_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_064_06",
+"name": "cube_sub_b33_17x3_068_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_64_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_68_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_068_06",
+"name": "cube_sub_b33_17x3_069_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_68_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_69_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_069_06",
+"name": "cube_sub_b33_17x3_073_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_69_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_73_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_073_06",
+"name": "cube_sub_b33_17x3_074_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_73_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_74_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_074_06",
+"name": "cube_sub_b33_17x3_075_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_74_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_75_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_075_06",
+"name": "cube_sub_b33_17x3_079_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_75_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_79_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_079_06",
+"name": "cube_sub_b33_17x3_083_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_79_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_83_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_083_06",
+"name": "cube_sub_b33_17x3_088_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_83_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_88_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_088_06",
+"name": "cube_sub_b33_17x3_089_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_88_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_89_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_089_06",
+"name": "cube_sub_b33_17x3_098_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_89_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_98_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_098_06",
+"name": "cube_sub_b33_17x3_101_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_98_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_101_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_101_06",
+"name": "cube_sub_b33_17x3_107_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_101_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_107_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_107_06",
+"name": "cube_sub_b33_17x3_109_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_107_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_109_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_109_06",
+"name": "cube_sub_b33_17x3_120_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_109_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_120_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_120_06",
+"name": "cube_sub_b33_17x3_140_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_120_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_140_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_140_06",
+"name": "cube_sub_b33_17x3_150_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_140_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_150_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_150_06",
+"name": "cube_sub_b33_17x3_153_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_150_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_153_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_153_06",
+"name": "cube_sub_b33_17x3_161_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_153_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_161_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_161_06",
+"name": "cube_sub_b33_17x3_162_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_161_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_162_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_162_06",
+"name": "cube_sub_b33_17x3_167_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_162_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_167_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_167_06",
+"name": "cube_sub_b33_17x3_168_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_167_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_168_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_168_06",
+"name": "cube_sub_b33_17x3_169_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_168_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_169_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_169_06",
+"name": "cube_sub_b33_17x3_183_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_169_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_183_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_183_06",
+"name": "cube_sub_b33_17x3_186_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_183_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_186_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_186_06",
+"name": "cube_sub_b33_17x3_203_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_186_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_203_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_203_06",
+"name": "cube_sub_b33_17x3_205_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_203_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_205_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_205_06",
+"name": "cube_sub_b33_17x3_208_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_205_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_208_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_208_06",
+"name": "cube_sub_b33_17x3_210_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_208_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_210_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_210_06",
+"name": "cube_sub_b33_17x3_214_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_210_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_214_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_214_06",
+"name": "cube_sub_b33_17x3_219_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_214_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_219_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_219_06",
+"name": "cube_sub_b33_17x3_225_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_219_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_225_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_225_06",
+"name": "cube_sub_b33_17x3_227_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_225_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_227_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_227_06",
+"name": "cube_sub_b33_17x3_231_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_227_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_231_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_231_06",
+"name": "cube_sub_b33_17x3_242_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_231_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_242_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_242_06",
+"name": "cube_sub_b33_17x3_251_07",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_242_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_251_16.json 7"
 },
 {
-"name": "cube_sub_b33_17x3_251_06",
+"name": "cube_sub_b33_17x3_001_08",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_251_16.json 6"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_1_16.json 8"
 },
 {
-"name": "cube_sub_b33_17x3_001_07",
+"name": "cube_sub_b33_17x3_002_08",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_1_16.json 7"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_2_16.json 8"
 },
 {
-"name": "cube_sub_b33_17x3_002_07",
+"name": "cube_sub_b33_17x3_005_08",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_2_16.json 7"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_5_16.json 8"
 },
 {
-"name": "cube_sub_b33_17x3_005_07",
+"name": "cube_sub_b33_17x3_006_08",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_5_16.json 7"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_6_16.json 8"
 },
 {
-"name": "cube_sub_b33_17x3_006_07",
+"name": "cube_sub_b33_17x3_007_08",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_6_16.json 7"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_7_16.json 8"
 },
 {
-"name": "cube_sub_b33_17x3_007_07",
+"name": "cube_sub_b33_17x3_009_08",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_7_16.json 7"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_9_16.json 8"
 },
 {
-"name": "cube_sub_b33_17x3_009_07",
+"name": "cube_sub_b33_17x3_012_08",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_9_16.json 7"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_12_16.json 8"
 },
 {
-"name": "cube_sub_b33_17x3_012_07",
+"name": "cube_sub_b33_17x3_013_08",
 "solver": "own",
 "spec": "tools/longrun/specs/b33_17x3.json",
 "timeout": 10800,
-"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_12_16.json 7"
+"args": "--cube tools/longrun/cubes/sub_b33_17x3_256_13_16.json 8"
 }
 ]
 }
