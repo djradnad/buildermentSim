@@ -2525,18 +2525,23 @@ static void ng_attach(int i) {
 // watch invariant); ng_lbd follows the same remap
 static vector<int> ng_lbd;                             // per nogood: distinct decision levels when learned (0: keep)
 long long conflicts = 0;
-static vector<long long> ng_used;                      // per nogood: the conflict count when it last propagated or failed
+static vector<long long> ng_used;
+// --cubeseq: per nogood, 1 if it was learned while a leaf's cube was set (its derivation touched a level-1 event, or it
+// came from another path than conflict analysis); such nogoods are dropped when the leaf ends
+static vector<char> ng_tag;
+bool cs_on = false;                                      // --cubeseq (see analyze)
 static void ng_erase(const vector<char>& drop) {
     vector<int> to(nogoods.size(), -1);
     size_t w = 0, watched = 0;
+    ng_tag.resize(nogoods.size(), cs_on ? 1 : 0);        // nogoods from other paths than analysis: tagged under --cubeseq
     ng_lbd.resize(nogoods.size(), 0); ng_used.resize(nogoods.size(), 0);
     for (size_t i = 0; i < nogoods.size(); i++) {
         if (drop[i]) continue;
         if (i < ng_watched) watched++;
-        if (w != i) { nogoods[w] = move(nogoods[i]); ng_lbd[w] = ng_lbd[i]; ng_used[w] = ng_used[i]; }
+        if (w != i) { nogoods[w] = move(nogoods[i]); ng_lbd[w] = ng_lbd[i]; ng_used[w] = ng_used[i]; ng_tag[w] = ng_tag[i]; }
         to[i] = w++;
     }
-    nogoods.resize(w); ng_lbd.resize(w); ng_used.resize(w);
+    nogoods.resize(w); ng_lbd.resize(w); ng_used.resize(w); ng_tag.resize(w);
     for (auto& wl : ng_watch) {
         size_t k = 0;
         for (auto& e : wl) if (to[e.i] >= 0) wl[k++] = {to[e.i], e.it, e.blk};
@@ -2809,6 +2814,16 @@ static vector<char> pmark(MAXN * 17, 0);           // removal events queued or p
 static vector<int> probeq;
 long long bad_reasons = 0, learned_cdcl = 0, learned_cdcl_len = 0;
 vector<pair<int, Mask>> decs;     // decision x_p in S
+// --cubeseq FILE LEAVES (RESEARCH 14.1): the leaves of a cube tree in sequence in one search. A leaf's path is set at
+// level 1 as decisions (assumptions), never at level 0, so level 0 holds only facts of the spec itself and every
+// learned nogood is implied by the spec alone. A conflict at level 1 refutes the leaf. Safe carry-over: a nogood whose
+// analysis marked any level-1 event is tagged (cs_tag) and dropped when the leaf ends; level-1 entries of decs are a
+// placeholder, and analysis reads the leaf's literals (cs_cur) instead.
+static bool cs_tag = false;
+vector<array<int, 3>> cs_cur;
+static void cs_items(vector<pair<int, Mask>>& out) {     // the leaf's literals as "x_p in S" items
+    for (auto& l : cs_cur) out.push_back({l[0], l[2] ? BIT(l[1]) : ALL & ~BIT(l[1])});
+}
 // VSIDS over literals x_p = v (tiles and link literals): every removal event that conflict analysis marks is bumped
 // (bound events are not); activities decay by 0.98 per conflict.
 static double vact[MAXN * 17], vbump = 1;
@@ -2824,8 +2839,10 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
     if (need.size() < bevs.size()) need.resize(bevs.size() + 1024);
     int counter = 0;
     bool bad = false;
+    cs_tag = false;
     auto mark = [&](int ev) {
         if (ev_level(ev) == 0 || seen_ev[ev]) return false;
+        if (cs_on && ev_level(ev) == 1) cs_tag = true;
         seen_ev[ev] = 1; marked.push_back(ev);
         if (ev < BEV0) vact[ev] += vbump;
         if (ev_level(ev) == curlvl) counter++; else low.push_back(ev);
@@ -2856,7 +2873,12 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
         }
     };
     auto expand = [&](int rs, int rl) { for (int i = 0; i < rl; i++) addpair(rpool[rs + i].first, rpool[rs + i].second); };
-    auto adddec = [&](int L) { for (int l = 1; l <= L; l++) addpair(decs[l - 1].first, ALL & ~decs[l - 1].second); };
+    auto adddec = [&](int L) {
+        for (int l = 1; l <= L; l++) {
+            if (cs_on && l == 1) { vector<pair<int, Mask>> c; cs_items(c); for (auto& it : c) addpair(it.first, ALL & ~it.second); }
+            else addpair(decs[l - 1].first, ALL & ~decs[l - 1].second);
+        }
+    };
     if (CR_dec) adddec(curlvl); else for (auto& pr : CRp) addpair(pr.first, pr.second);
     int uip = -1; bool uip_dec = false;
     for (int idx = (int)evtrail.size() - 1; idx >= 0 && !bad; idx--) {
@@ -2970,7 +2992,7 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
         if (uip >= 0 && uip < BEV0) markimp(uip);
         size_t w = 0;
         for (int ev : low) {
-            if (ev < BEV0 && istamp[ev] == ist) { inlow[ev] = 0; bin_dropped++; continue; }
+            if (ev < BEV0 && istamp[ev] == ist) { inlow[ev] = 0; bin_dropped++; if (cs_on) cs_tag = true; continue; }
             low[w++] = ev;
             if (ev < BEV0) markimp(ev);
         }
@@ -3028,7 +3050,7 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
         // safe fallback: the nogood of all decisions
         bad_reasons += bad;
         items.clear();
-        for (int l = 1; l <= curlvl; l++) items.push_back(decs[l - 1]);
+        for (int l = 1; l <= curlvl; l++) { if (cs_on && l == 1) { cs_items(items); cs_tag = true; } else items.push_back(decs[l - 1]); }
         bj = curlvl - 1;
         return;
     }
@@ -3115,7 +3137,9 @@ static bool explain_global(int code) {
 // removal events that appeared in learned clauses (queue), then assignments x_q = v round robin. A probe sets the
 // literal at level 1 and propagates. If that fails, its negation holds at the root and is set there (sound: root
 // propagation only uses root facts, and the root only gains facts). If not, the tile removals it implied are cached
-// (imp) for binary minimization: an implication found at the root holds at every node.
+// (imp) for binary minimization: an implication found at the root holds at every node. Under --cubeseq it runs at
+// level 1, below the leaf's path: a fixed literal is set there with a DEC reason (the path's literals), the cache
+// holds only under the path (cleared with the leaf), and a clause it shortens is tagged.
 double reprobe_ratio = 0.1, reprobe_time = 0;
 double reprobe_det = 0;     // --reprobe-det K: deterministic budget instead of wall clock: at most K probes per conflict
                             // so far (plus K * 1000 at the start), so A/B runs repeat node for node;
@@ -3130,6 +3154,7 @@ static int reprobe() {                                   // 0: the root fails (I
     if (reprobe_det > 0 ? !budget() : (reprobe_ratio <= 0 || reprobe_time > reprobe_ratio * start)) return 1;
     int ncell = lcg_on ? NT : N;
     size_t total = (size_t)ncell * 17, steps = 0;
+    const int B = curlvl;                                // 0; 1 under --cubeseq (the leaf's path), see cs_items
     while (budget()) {
         int q, w; bool assign;
         if (!probeq.empty()) { int e = probeq.back(); probeq.pop_back(); q = e / 17; w = e % 17; assign = false;
@@ -3142,13 +3167,13 @@ static int reprobe() {                                   // 0: the root fails (I
         rp_probes++;
         size_t mk = trail.size(), evmk = evtrail.size();
         Mask S = assign ? BIT(w) : dom[q] & ~BIT(w);
-        curlvl = 1; decs.push_back({q, S}); lvl_mark.push_back(mk);
+        curlvl = B + 1; decs.push_back({q, S}); lvl_mark.push_back(mk);
         bool ch = false;
         deciding = true; bool ok = setdom(q, S, ch); deciding = false;
         if (ok) { bool lp = use_lp; use_lp = false; ok = propagate(); use_lp = lp; }
         vector<int> got;
         if (ok && !assign) for (size_t i = evmk; i < evtrail.size(); i++) { int ev = evtrail[i]; if (ev < BEV0 && ev_rl[ev] != -1) got.push_back(ev); }
-        undo(mk); decs.clear(); lvl_mark.clear(); curlvl = 0;
+        undo(mk); decs.resize(B); lvl_mark.resize(B); curlvl = B;
         if (timed_out) break;
         if (ok) { if (!assign) imp[q * 17 + w] = move(got); continue; }
         rp_fixed++;
@@ -3306,6 +3331,8 @@ string spec_path, spec_sha;                                     // the solved sp
 int cube_n = 0; double cube_warm = 120; string cube_out, cube_file; int cube_leaf = -1;
 bool cube_flip = false;
 vector<array<int, 3>> cube_lits;                       // --cube: the leaf's path
+string cs_file; vector<int> cs_leaves; vector<vector<array<int, 3>>> cs_paths;   // --cubeseq: the leaves, their paths
+long long cs_dropped = 0, cs_kept = 0;
 int cube_nt = -1, cube_ny = -1; long long cube_ds = -1;
 struct CNode { int parent; array<int, 3> lit; vector<int> kids; bool refuted; long long open; bool sym; int mirror; };
 static bool cube_apply(const vector<array<int, 3>>& lits) {      // at level 1; caller undoes
@@ -3440,11 +3467,59 @@ static int cdcl_solve() {
     have_root = true;
     perm_nogoods = nogoods.size();
     long long db_limit = cdcl_db;
+    size_t cs_k = 0, cs_mark0 = trail.size(); double cs_t = 0; long long cs_c0 = conflicts;
+    auto el_now = [&]() { return chrono::duration<double>(chrono::steady_clock::now() - t0).count(); };
+    auto cs_enter = [&]() -> bool {                                     // the leaf's path as level-1 decisions
+        cs_cur = cs_paths[cs_k];
+        curlvl = 1; decs.push_back({0, dom[0]}); lvl_mark.push_back(trail.size());   // placeholder: see cs_items
+        CR_dec = true;
+        return cube_apply(cs_cur);
+    };
+    auto cs_report = [&](const char* st) {
+        double t = el_now();
+        size_t z = (lvl_mark.empty() ? trail.size() : lvl_mark[0]) - cs_mark0;
+        printf("CUBESEQ leaf %d %s time %.3f conflicts %lld uncertain %lld badreasons %lld lvl0 %zu nogoods %zu (cube %s leaf %d, %zu literals)\n",
+               cs_leaves[cs_k], st, t - cs_t, conflicts - cs_c0, uncertain, bad_reasons, z, nogoods.size(), cs_file.c_str(), cs_leaves[cs_k], cs_paths[cs_k].size());
+        fflush(stdout);
+        cs_t = t; cs_c0 = conflicts;
+    };
+    // The current leaf is refuted (a conflict at level 1). No backjump goes below level 1 while a leaf is set, so tagged
+    // nogoods never fire at level 0 (lvl0 in the report counts level-0 growth during the leaf: must be 0). Level 0 goes
+    // back to its state at the leaf's start, the root caches go, the tagged nogoods go, and the untagged ones are
+    // re-propagated from scratch. True once the next leaf is set; false when none is left.
+    auto cs_refuted = [&]() -> bool {
+        while (true) {
+            cs_report("INFEASIBLE");
+            undo(cs_mark0); decs.clear(); lvl_mark.clear(); curlvl = 0;
+            imp.clear(); bin1.clear(); bin1_n = 0; probeq.clear(); fill(pmark.begin(), pmark.end(), 0); rp_cursor = 0;
+            ng_tag.resize(nogoods.size(), 1);
+            vector<char> drop(nogoods.size(), 0);
+            for (size_t i = perm_nogoods; i < nogoods.size(); i++) { if (ng_tag[i]) { drop[i] = 1; cs_dropped++; } else cs_kept++; }
+            ng_erase(drop);
+            ng_rewatch = true; lf_all = true; reach_all = true; lcg_all = true;
+            CR_dec = true;
+            if (!propagate()) {                      // the spec with untagged nogoods fails at level 0: every leaf left
+                cs_mark0 = trail.size();
+                while (++cs_k < cs_paths.size()) cs_report("INFEASIBLE");
+                return false;
+            }
+            cs_mark0 = trail.size();
+            if (++cs_k == cs_paths.size()) return false;
+            if (cs_enter()) return true;
+        }
+    };
+    if (cs_on) {
+        if (NT != cube_nt || NY != cube_ny || DS != cube_ds) { fprintf(stderr, "cube tree NT %d NY %d DS %lld, this run %d %d %lld: variable layout differs\n", cube_nt, cube_ny, cube_ds, NT, NY, DS); exit(2); }
+        for (auto& c : cs_paths) for (auto& l : c)
+            if (l[0] < 0 || l[0] >= (lcg_on ? NT : N) || l[1] < 0 || l[1] >= 17) { fprintf(stderr, "cube literal out of range\n"); exit(2); }
+        ng_tag.assign(nogoods.size(), 0);
+        if (!cs_enter() && !cs_refuted()) { R_ON = false; return 0; }
+    }
     long long k = 0, since = 0, limit = base_fails * luby(k++);
     while (true) {
         nodes++; leaf_rate *= 0.999;
         if ((nodes & 15) == 0 && chrono::duration<double>(chrono::steady_clock::now() - t0).count() > timeout) timed_out = true;
-        if (timed_out) { R_ON = false; return 2; }
+        if (timed_out) { if (cs_on) cs_report("UNKNOWN"); R_ON = false; return 2; }
         int p = -1, v = -1;                                             // the open literal of most activity
         double best = -1;
         for (int q = YC0; q < LIT0; q++)                               // machines first: place the most active open Y
@@ -3461,7 +3536,7 @@ static int cdcl_solve() {
             if (lcg_on && !lcg_lp()) fail_by_code[5]++;                // exact reason instead of all decisions
             else {
                 int r = leaf_check();
-                if (r == 1) { R_ON = false; return 1; }
+                if (r == 1) { if (cs_on) cs_report("FOUND"); R_ON = false; return 1; }
                 if (r < 0) uncertain++;
                 CR_dec = true;
             }
@@ -3476,9 +3551,15 @@ static int cdcl_solve() {
         while (conflict) {
             conflicts++; fails++; since++;
             if (dumpdeep) dd_note();
+            if (cs_on && curlvl <= 1) {                                 // the leaf fails at level 1 (or 0)
+                if (!cs_refuted()) { R_ON = false; return 0; }
+                conflict = false; since = 0;
+                continue;
+            }
             if (curlvl == 0) { R_ON = false; return 0; }
             vector<pair<int, Mask>> items; int bj;
             analyze(items, bj);
+            if (cs_on && bj == 0) bj = 1;                               // level 0 stays fixed while a leaf is set
             size_t trail_now = trail.size();
             vector<int> ls;                                              // LBD: distinct levels, before the backjump
             for (auto& it : items) ls.push_back(hold_level(it));
@@ -3506,6 +3587,7 @@ static int cdcl_solve() {
             }
             ng_lbd.resize(nogoods.size(), 0); ng_used.resize(nogoods.size(), 0);
             ng_lbd.push_back(lbd); ng_used.push_back(conflicts);
+            ng_tag.resize(nogoods.size(), cs_on ? 1 : 0); ng_tag.push_back(cs_on && cs_tag);
             nogoods.push_back(items);
             learned_cdcl++; learned_cdcl_len += items.size();
             vbump /= 0.98;
@@ -3523,9 +3605,14 @@ static int cdcl_solve() {
                 since = 0; limit = base_fails * luby(k++); n_restarts++;
                 if (dumpdeep && n_restarts % dumpdeep == 0) dd_print();
                 lbdq.clear(); lbdq_sum = 0;
-                if (!reprobe()) { R_ON = false; return 0; }
-                if (timed_out) { R_ON = false; return 2; }
-                if (inproc_on) inprocess();
+                if (cs_on) {                                            // the leaf's path, then probing under it
+                    if (!(cs_enter() && reprobe()) && !cs_refuted()) { R_ON = false; return 0; }
+                    if (timed_out) { cs_report("UNKNOWN"); R_ON = false; return 2; }
+                } else {
+                    if (!reprobe()) { R_ON = false; return 0; }
+                    if (timed_out) { R_ON = false; return 2; }
+                    if (inproc_on) inprocess();
+                }
                 if (cube_n && chrono::duration<double>(chrono::steady_clock::now() - t0).count() >= cube_warm) { cubegen(); R_ON = false; return 3; }
             }
             CR_dec = true;
@@ -3738,6 +3825,17 @@ int main(int argc, char** argv) {
         else if (a == "--warm" && i + 1 < argc) cube_warm = atof(argv[++i]);
         else if (a == "--out" && i + 1 < argc) cube_out = argv[++i];
         else if (a == "--cube" && i + 2 < argc) { cube_file = argv[++i]; cube_leaf = atoi(argv[++i]); }
+        else if (a == "--cubeseq" && i + 2 < argc) {                   // FILE LEAVES: "a-b" or "a,b,c"
+            cs_file = argv[++i]; string L = argv[++i];
+            for (size_t k = 0; k < L.size();) {
+                size_t e = L.find(',', k); if (e == string::npos) e = L.size();
+                string t = L.substr(k, e - k); size_t d = t.find('-');
+                if (d == string::npos) cs_leaves.push_back(atoi(t.c_str()));
+                else for (int x = atoi(t.substr(0, d).c_str()); x <= atoi(t.substr(d + 1).c_str()); x++) cs_leaves.push_back(x);
+                k = e + 1;
+            }
+            cs_on = !cs_leaves.empty();
+        }
         else if (a == "--inproc-corrupt") inproc_on = inproc_corrupt = true;
         else if (a == "--reprobe-det" && i + 1 < argc) reprobe_det = atof(argv[++i]);
         else if (a == "--reprobe" && i + 1 < argc) reprobe_ratio = atof(argv[++i]);
@@ -3786,6 +3884,12 @@ int main(int argc, char** argv) {
         return true;
     };
     if (!cube_file.empty() && !load_cube(cube_file, cube_leaf, 0)) return 2;
+    if (cs_on) {
+        if (!cube_file.empty() || cube_n || inproc_on || bin1_on) { fprintf(stderr, "--cubeseq excludes --cube, --cubegen, --inproc and --bin1\n"); return 2; }
+        for (int lf : cs_leaves) { cube_lits.clear(); if (!load_cube(cs_file, lf, 0)) return 2; cs_paths.push_back(cube_lits); }
+        cube_lits.clear();
+    }
+    if (cs_on && (spec.has("port_options") || !use_cdcl)) { fprintf(stderr, "cubes need CDCL and fixed ports\n"); return 2; }
     if ((cube_n || !cube_file.empty()) && (spec.has("port_options") || !use_cdcl)) { fprintf(stderr, "cubes need CDCL and fixed ports\n"); return 2; }
     W = spec["W"].i(); H = spec["H"].i(); N = W * H; NT = N; YC0 = LIT0 = N;
     if (N > MAXN) { fprintf(stderr, "too large\n"); return 2; }
@@ -3876,12 +3980,14 @@ int main(int argc, char** argv) {
     } else if (exhaustive && uncertain == 0) {
         printf("STATUS INFEASIBLE\n");
         if (!cube_file.empty()) printf("SCOPE cube %s leaf %d only (%zu root literals)\n", cube_file.c_str(), cube_leaf, cube_lits.size());
+        if (cs_on) printf("SCOPE cubeseq %s, the %zu leaves listed above only (carry-over rule: untagged nogoods)\n", cs_file.c_str(), cs_leaves.size());
         if (!mtypes.empty()) printf("SCOPE belts, splitters, undergrounds and whole machines (no arms, storage or partial machines), pinned ports, real flows\n");
     }
     else printf("STATUS UNKNOWN\n");
     printf("TIME %.3f NODES %lld FAILS %lld LEAVES %lld UNCERTAIN %lld LP %lld/%lld/%lld/%lld RESTARTS %lld NOGOODS %zu PROBES %lld/%lld LEARNED %lld/%lld BOUNDS %lld/%lld/%lld EXACT\n", el, nodes, fails, leaves, uncertain, lp_calls, lp_prunes, lp_cert_fail, lp_warm, n_restarts, nogoods.size(), probes, probe_removed, learned, learn_checks, bnd_calls, bnd_fails, bnd_filters);
     if (use_cdcl) printf("CDCL conflicts %lld learned %lld avglen %.1f badreasons %lld gexpl %lld/%lld lcg %lld/%lld lp %lld/%lld/%lld mindrop %lld/%lld reprobe %lld/%lld %.1fs\n", conflicts, learned_cdcl, learned_cdcl ? (double)learned_cdcl_len / learned_cdcl : 0.0, bad_reasons, gexpl, gexpl_checks, lcg_props, lcg_fails, lcglp_calls, lcglp_prunes, lcglp_warm, min_dropped, bin_dropped, rp_probes, rp_fixed, reprobe_time);
     if (c1_on) printf("C1 lines %zu fails %lld forces %lld\n", c1lines.size(), c1_fails, c1_forces);
+    if (cs_on) printf("CUBESEQ kept %lld dropped %lld\n", cs_kept, cs_dropped);
     if (checkmin) printf("CHECKMIN checked %lld fail %lld items %lld\n", val_checked, val_fail, val_fail_items);
     if (inproc_on) printf("INPROC calls %lld rootdel %lld rootitems %lld subsumed %lld strengthened %lld itemsremoved %lld checked %lld fail %lld\n", ip_calls, ip_rootdel, ip_rootitems, ip_sub, ip_str, ip_strrem, ip_chk, ip_chkfail);
     printf("FAILCODES"); for (int i = 0; i < 8; i++) printf(" %lld", fail_by_code[i]); printf("\n");
