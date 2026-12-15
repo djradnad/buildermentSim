@@ -25,7 +25,8 @@ Entries (only content committed on the branch is ever started):
       re-runs that run; attempt 2 plans the parked jobs.  Done once an attempt
       >= 2 planned jobs.  A run whose workflow cannot plan on a re-run (the
       plan step before the fix read changed files from the push payload, which
-      has none) is skipped: its jobs need a new park commit.
+      has none) is skipped: its jobs need a new park commit.  So is a park
+      whose attempt >= 3 still planned nothing (an ::error::, never retried).
   {"rerun_failed": RUN_ID, "attempt": A}
       Re-runs the cancelled and failed jobs of that run.  Done when the run is
       past attempt A or none of its jobs were cancelled or failed.  Skipped
@@ -146,6 +147,9 @@ def plan_entry(e, branch):
         if run['run_attempt'] >= 2:
             if any(matrix_name(j) for j in run_jobs(run['id'], run['run_attempt'])):
                 return 'done', 0, None, txt
+            if run['run_attempt'] >= 3:
+                print(f"::error::park {sha[:7]} run {run['id']}: attempt {run['run_attempt']} planned nothing, not retried")
+                return 'skip', 0, None, txt + f": attempt {run['run_attempt']} planned nothing, retry cap"
             if 'github.event.before' not in workflow_at(sha):
                 return 'skip', 0, None, txt + f": attempt {run['run_attempt']} planned nothing, workflow there cannot plan: re-park"
             txt += f": attempt {run['run_attempt']} planned nothing"
