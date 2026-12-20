@@ -3,6 +3,9 @@
  "cap_hours": 320,
  "entries": [
   {
+   "park": "fe394897a1b45919b4502a3512a663bb8ea18324"
+  },
+  {
    "park": "1dd7bb45a1c1068739ef2ab10bed29b6c51c9351"
   },
   {
@@ -16,6 +19,18 @@
   },
   {
    "park": "a481761b76ecab3ff0c36106379b382ded158f30"
+  },
+  {
+   "park": "cff927362dc07427330cf924dde8f381faf06801"
+  },
+  {
+   "park": "63dc2e2e446564bddaf723422f27c57c01a577cd"
+  },
+  {
+   "park": "e39b7d7f778974998effc74d7799478af4bc9a9f"
+  },
+  {
+   "park": "7fcdb638b0b0d8000538c374caea4d27fc03ec13"
   }
  ]
 }
