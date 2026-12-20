@@ -3629,6 +3629,7 @@ static Mask code_mask(const JV& c) {
     string s = c.str;
     if (s == "..") return BIT_E;
     int k = string("BSIO").find(s[0]);
+    if (s[1] == '?') return BIT(VAL(k, 0)) | BIT(VAL(k, 1)) | BIT(VAL(k, 2)) | BIT(VAL(k, 3));   // "S?": a splitter, any direction
     return BIT(VAL(k, s[1] - '0'));
 }
 static Port read_port(const JV& a) {
