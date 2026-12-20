@@ -2096,6 +2096,7 @@ static bool lcg_lp() {
 // ------------------------------------------------------------------ propagation fixpoint
 // Supports depend on the neighbours and on the cells up to REACH along each line (hops), so only cells near a change
 // since lf_qhead are checked again.
+int lf_step = 0;   // the local_fix step that ran last (FAIL0SPLIT): 0 support, 1 unit, 2 count, 3 c1, 4 sat, 5 outsplit, 6 nogood
 static bool local_fix() {
     static vector<char> mark;
     static vector<int> todo;
@@ -2114,6 +2115,7 @@ static bool local_fix() {
         }
         for (int p : todo) mark[p] = 0;
         prop_work += todo.size();
+        lf_step = 0;
         for (int p : todo) {
             Mask m = dom[p], nm = 0;
             for (Mask r = m; r; r &= r - 1) {
@@ -2130,13 +2132,13 @@ static bool local_fix() {
                 if (!setdom(p, dom[p] & ~BIT(v), changed, &why)) return false;
             }
         }
-        if (!unit_rules(changed)) return false;
-        if (NY && !count_rules(changed)) return false;
-        if (!c1lines.empty() && !c1_rules(changed)) return false;
+        lf_step = 1; if (!unit_rules(changed)) return false;
+        lf_step = 2; if (NY && !count_rules(changed)) return false;
+        lf_step = 3; if (!c1lines.empty() && !c1_rules(changed)) return false;
         bool sr = use_sat && !(lcg_on && lcg_lean) && !NY;   // (the checks without reasons know no machines)
-        if (sr && !sat_rules(changed)) return false;
-        if (sr && !outsplit_rules(changed)) return false;
-        if (!nogoods.empty() && !ng_off && !nogood_prop(changed)) return false;
+        lf_step = 4; if (sr && !sat_rules(changed)) return false;
+        lf_step = 5; if (sr && !outsplit_rules(changed)) return false;
+        lf_step = 6; if (!nogoods.empty() && !ng_off && !nogood_prop(changed)) return false;
     }
     return true;
 }
@@ -2719,11 +2721,36 @@ static void learn_from_fail(int code) {
     learned++;
     learned_len += ng.size();
 }
-long long fail_by_code[8];
+long long fail_by_code[8], fail0_split[7];
 static void on_prop_fail() {
     int code = fail_code;
     fail_by_code[code]++;
     learn_from_fail(code);
+}
+// --dupstat (RESEARCH 18.A D-1, counters only): each learned clause is hashed as its sorted (cell, mask) items into a
+// set that is never cleared (exact duplicates, H-A1); a clause of tile items only whose bounding box keeps 1 cell off
+// every edge is hashed again relative to the box origin (translate duplicates, H-A2), with a histogram of max(w, h).
+bool dupstat = false;
+long long dup_exact = 0, dup_interior = 0, dup_trans = 0, dup_bbox[10];
+static void dup_count(const Pairs& items) {
+    static unordered_set<uint64_t> seen, seen_t;
+    auto mix = [](uint64_t h, uint64_t x) { h ^= x + 0x9e3779b97f4a7c15ULL + (h << 6) + (h >> 2); return h * 0xff51afd7ed558ccdULL; };
+    vector<pair<int, Mask>> v(items.begin(), items.end());
+    sort(v.begin(), v.end());
+    uint64_t h = 1469598103934665603ULL;
+    for (auto& it : v) h = mix(mix(h, (uint64_t)it.first), (uint64_t)it.second);
+    if (!seen.insert(h).second) dup_exact++;
+    int x0 = W, y0 = H, x1 = -1, y1 = -1;
+    for (auto& it : v) {
+        if (it.first < 0 || it.first >= N) return;
+        int x = it.first % W, y = it.first / W;
+        x0 = min(x0, x); x1 = max(x1, x); y0 = min(y0, y); y1 = max(y1, y);
+    }
+    if (x0 < 1 || y0 < 1 || x1 > W - 2 || y1 > H - 2) return;
+    dup_interior++; dup_bbox[min(10, max(x1 - x0, y1 - y0) + 1) - 1]++;
+    uint64_t t = 7;
+    for (auto& it : v) t = mix(mix(t, (uint64_t)((it.first / W - y0) * 64 + it.first % W - x0)), (uint64_t)it.second);
+    if (!seen_t.insert(t).second) dup_trans++;
 }
 // returns 1 found, 0 subtree exhausted, 2 aborted (timeout or restart)
 static int dfs() {
@@ -3562,7 +3589,7 @@ static int cdcl_solve() {
             bool ch = false;
             deciding = true; setdom(p, S, ch); deciding = false;
             CR_dec = true;
-            if (!propagate()) { conflict = true; fail_by_code[fail_code]++; if (CR_dec && gexplain) explain_global(fail_code); }
+            if (!propagate()) { conflict = true; fail_by_code[fail_code]++; if (fail_code == 0) fail0_split[lf_step]++; if (CR_dec && gexplain) explain_global(fail_code); }
         }
         while (conflict) {
             conflicts++; fails++; since++;
@@ -3604,6 +3631,7 @@ static int cdcl_solve() {
             ng_lbd.resize(nogoods.size(), 0); ng_used.resize(nogoods.size(), 0);
             ng_lbd.push_back(lbd); ng_used.push_back(conflicts);
             ng_tag.resize(nogoods.size(), cs_on ? 1 : 0); ng_tag.push_back(cs_on && cs_tag);
+            if (dupstat) dup_count(items);
             nogoods.push_back(items);
             learned_cdcl++; learned_cdcl_len += items.size();
             vbump /= 0.98;
@@ -3633,7 +3661,7 @@ static int cdcl_solve() {
             }
             CR_dec = true;
             conflict = !propagate();
-            if (conflict) fail_by_code[fail_code]++;
+            if (conflict) { fail_by_code[fail_code]++; if (fail_code == 0) fail0_split[lf_step]++; }
             if (conflict && CR_dec && gexplain) explain_global(fail_code);
         }
     }
@@ -3865,6 +3893,7 @@ int main(int argc, char** argv) {
         else if (a == "--wmode" && i + 1 < argc) wmode = atoi(argv[++i]);
         else if (a == "--branch" && i + 1 < argc) branch_mode = atoi(argv[++i]);
         else if (a == "--grow" && i + 1 < argc) grow_mode = atoi(argv[++i]);
+        else if (a == "--dupstat") dupstat = true;
         else if (a == "--lpmax" && i + 1 < argc) lp_maxvars = atoi(argv[++i]);
         else if (a == "--machines-json" && i + 1 < argc) geofile = argv[++i];
     }
@@ -4009,6 +4038,11 @@ int main(int argc, char** argv) {
     if (checkmin) printf("CHECKMIN checked %lld fail %lld items %lld\n", val_checked, val_fail, val_fail_items);
     if (inproc_on) printf("INPROC calls %lld rootdel %lld rootitems %lld subsumed %lld strengthened %lld itemsremoved %lld checked %lld fail %lld\n", ip_calls, ip_rootdel, ip_rootitems, ip_sub, ip_str, ip_strrem, ip_chk, ip_chkfail);
     printf("FAILCODES"); for (int i = 0; i < 8; i++) printf(" %lld", fail_by_code[i]); printf("\n");
+    if (use_cdcl) printf("FAIL0SPLIT support %lld unit %lld count %lld c1 %lld sat %lld outsplit %lld nogood %lld\n", fail0_split[0], fail0_split[1], fail0_split[2], fail0_split[3], fail0_split[4], fail0_split[5], fail0_split[6]);
+    if (dupstat) {
+        printf("DUPSTAT learned %lld exact %lld (%.2f%%) interior %lld translate %lld (%.2f%% of interior) bbox", learned_cdcl, dup_exact, learned_cdcl ? 100.0 * dup_exact / learned_cdcl : 0.0, dup_interior, dup_trans, dup_interior ? 100.0 * dup_trans / dup_interior : 0.0);
+        for (int i = 0; i < 10; i++) printf(" %d%s:%lld", i + 1, i == 9 ? "+" : "", dup_bbox[i]); printf("\n");
+    }
     if (learned) printf("AVG_NOGOOD_LEN %.1f\n", (double)learned_len / learned);
     return 0;
 }
