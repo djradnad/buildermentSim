@@ -2327,6 +2327,11 @@ static int leaf_check() {
 
 // ------------------------------------------------------------------ search
 int branch_mode = 1, wmode = 0;
+// --grow G (RESEARCH 18.A.2 SF-2, CDCL decisions only; 0 = off, the default): decide first among the open tiles on the
+// growth front, by the same activity order, else as usual. 1: fed by an input port or a set piece pushing into the
+// tile; 2: next to an output port or a set piece that accepts from the tile (grows back from the outputs); 3: 1 and 2
+// on alternate restarts. Branching only: no propagation or learning changes. (--branch is the DFS rule.)
+int grow_mode = 0;
 bool rnd_on = false;
 std::mt19937 rng(12345);
 double wdeg[MAXN];
@@ -3524,6 +3529,17 @@ static int cdcl_solve() {
         double best = -1;
         for (int q = YC0; q < LIT0; q++)                               // machines first: place the most active open Y
             if (!single(dom[q]) && max(vact[q * 17], vact[q * 17 + 1]) > best) { best = max(vact[q * 17], vact[q * 17 + 1]); p = q; v = 1; }
+        int gm = grow_mode == 3 ? 1 + (n_restarts & 1) : grow_mode;
+        if (gm && p < 0) for (int q = 0; q < N; q++) {
+            if (single(dom[q])) continue;
+            bool front = false;
+            for (int e = 0; e < 4 && !front; e++) {
+                int r = nb(q, gm == 1 ? OPP(e) : e);
+                if (r < 0) front = portKind[q][gm == 1 ? OPP(e) : e] == (gm == 1 ? 1 : 2);
+                else front = single(dom[r]) && dom[r] != BIT_E && (dom[r] & (gm == 1 ? PUSH[e] : ACC[e]));
+            }
+            if (front) for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; p = q; v = w; } }
+        }
         for (int q = p < 0 ? 0 : NT; q < (lcg_on ? NT : N); q++) {
             if (single(dom[q])) continue;
             for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; p = q; v = w; } }
@@ -3848,6 +3864,7 @@ int main(int argc, char** argv) {
         else if (a == "--rbase" && i + 1 < argc) base_fails = atoll(argv[++i]);
         else if (a == "--wmode" && i + 1 < argc) wmode = atoi(argv[++i]);
         else if (a == "--branch" && i + 1 < argc) branch_mode = atoi(argv[++i]);
+        else if (a == "--grow" && i + 1 < argc) grow_mode = atoi(argv[++i]);
         else if (a == "--lpmax" && i + 1 < argc) lp_maxvars = atoi(argv[++i]);
         else if (a == "--machines-json" && i + 1 < argc) geofile = argv[++i];
     }
