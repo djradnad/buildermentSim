@@ -71,6 +71,8 @@ jobs:
         run: timeout ${{ matrix.job.timeout }} python tools/longrun/qcount.py ${{ matrix.job.spec }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'qdiag'
         run: timeout ${{ matrix.job.timeout }} python tools/longrun/qdiag.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'net'
+        run: python tools/longrun/netpin.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'bpget'
         run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       # The whole output up to 2 MB (a tail cut the start of long per-class lists), then its summary lines.

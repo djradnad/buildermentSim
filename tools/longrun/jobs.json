@@ -1,12 +1,3 @@
 {"park": true, "jobs": [
-{"name": "d1_dup_1_3_06", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_1_3.json", "timeout": 3600, "args": "--cube tools/longrun/cubes/bw55_8x8_1_3_16.json 6 --reprobe-det 50 --dupstat"},
-{"name": "ab_default_1_3_06", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_1_3.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_1_3_16.json 6 --reprobe-det 50"},
-{"name": "ab_cdcldb40k_1_3_06", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_1_3.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_1_3_16.json 6 --reprobe-det 50 --cdcldb 40000"},
-{"name": "ab_t1p_1_3_06", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_1_3.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_1_3_16.json 6 --reprobe-det 50 --lpshare 1 --lpadapt 0 --clpevery 1"},
-{"name": "ab_lpshare05_1_3_06", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_1_3.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_1_3_16.json 6 --reprobe-det 50 --lpshare 0.5"},
-{"name": "d1_dup_0_2_19", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json", "timeout": 3600, "args": "--cube tools/longrun/cubes/bw55_8x8_0_2_16.json 19 --reprobe-det 50 --dupstat"},
-{"name": "ab_default_0_2_19", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_0_2_16.json 19 --reprobe-det 50"},
-{"name": "ab_cdcldb40k_0_2_19", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_0_2_16.json 19 --reprobe-det 50 --cdcldb 40000"},
-{"name": "ab_t1p_0_2_19", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_0_2_16.json 19 --reprobe-det 50 --lpshare 1 --lpadapt 0 --clpevery 1"},
-{"name": "ab_lpshare05_0_2_19", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_0_2_16.json 19 --reprobe-det 50 --lpshare 0.5"}
+{"name": "g1a_netpin_20rn7v_splitters", "solver": "net", "spec": "20rn7v", "timeout": 18000, "args": "--pin splitters --workers 4"}
 ]}
