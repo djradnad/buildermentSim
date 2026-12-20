@@ -543,6 +543,27 @@ static bool c1_rules(bool& changed) {
     return true;
 }
 
+// --minsplit K (RESEARCH 18.G2 (ii)): at least K splitter tiles. Fewer than K tiles that can still hold a splitter is a
+// conflict; exactly K forces each of them to a splitter. The reason is the tiles that can no longer hold one.
+int min_split = 0;
+long long ms_fails = 0, ms_forces = 0;
+static bool minsplit_rules(bool& changed) {
+    static Pairs why;
+    static const Mask SPL = BIT(VAL(KS, 0)) | BIT(VAL(KS, 1)) | BIT(VAL(KS, 2)) | BIT(VAL(KS, 3));
+    int cnt = 0;
+    for (int p = 0; p < N; p++) cnt += (dom[p] & SPL) != 0;
+    if (cnt > min_split) return true;
+    why.clear();
+    if (R_ON) for (int p = 0; p < N; p++) if (!(dom[p] & SPL)) why.push_back({p, SPL});
+    if (cnt < min_split) { ms_fails++; if (R_ON) { CR_dec = false; CRp = why; } return false; }
+    for (int p = 0; p < N; p++) {
+        if (!(dom[p] & SPL) || !(dom[p] & ~SPL)) continue;
+        ms_forces++;
+        if (!setdom(p, dom[p] & SPL, changed, R_ON ? &why : nullptr)) return false;
+    }
+    return true;
+}
+
 // ------------------------------------------------------------------ reachability
 static int qbuf[MAXN];
 static void bfs_fwd(const vector<int>& starts, vector<char>& seen) {
@@ -2096,7 +2117,7 @@ static bool lcg_lp() {
 // ------------------------------------------------------------------ propagation fixpoint
 // Supports depend on the neighbours and on the cells up to REACH along each line (hops), so only cells near a change
 // since lf_qhead are checked again.
-int lf_step = 0;   // the local_fix step that ran last (FAIL0SPLIT): 0 support, 1 unit, 2 count, 3 c1, 4 sat, 5 outsplit, 6 nogood
+int lf_step = 0;   // the local_fix step that ran last (FAIL0SPLIT): 0 support, 1 unit, 2 count, 3 c1, 4 sat, 5 outsplit, 6 nogood, 7 minsplit
 static bool local_fix() {
     static vector<char> mark;
     static vector<int> todo;
@@ -2135,6 +2156,7 @@ static bool local_fix() {
         lf_step = 1; if (!unit_rules(changed)) return false;
         lf_step = 2; if (NY && !count_rules(changed)) return false;
         lf_step = 3; if (!c1lines.empty() && !c1_rules(changed)) return false;
+        lf_step = 7; if (min_split && !minsplit_rules(changed)) return false;
         bool sr = use_sat && !(lcg_on && lcg_lean) && !NY;   // (the checks without reasons know no machines)
         lf_step = 4; if (sr && !sat_rules(changed)) return false;
         lf_step = 5; if (sr && !outsplit_rules(changed)) return false;
@@ -2721,7 +2743,7 @@ static void learn_from_fail(int code) {
     learned++;
     learned_len += ng.size();
 }
-long long fail_by_code[8], fail0_split[7];
+long long fail_by_code[8], fail0_split[8];
 static void on_prop_fail() {
     int code = fail_code;
     fail_by_code[code]++;
@@ -3894,6 +3916,7 @@ int main(int argc, char** argv) {
         else if (a == "--branch" && i + 1 < argc) branch_mode = atoi(argv[++i]);
         else if (a == "--grow" && i + 1 < argc) grow_mode = atoi(argv[++i]);
         else if (a == "--dupstat") dupstat = true;
+        else if (a == "--minsplit" && i + 1 < argc) min_split = atoi(argv[++i]);
         else if (a == "--lpmax" && i + 1 < argc) lp_maxvars = atoi(argv[++i]);
         else if (a == "--machines-json" && i + 1 < argc) geofile = argv[++i];
     }
@@ -4034,6 +4057,7 @@ int main(int argc, char** argv) {
     printf("TIME %.3f NODES %lld FAILS %lld LEAVES %lld UNCERTAIN %lld LP %lld/%lld/%lld/%lld RESTARTS %lld NOGOODS %zu PROBES %lld/%lld LEARNED %lld/%lld BOUNDS %lld/%lld/%lld EXACT\n", el, nodes, fails, leaves, uncertain, lp_calls, lp_prunes, lp_cert_fail, lp_warm, n_restarts, nogoods.size(), probes, probe_removed, learned, learn_checks, bnd_calls, bnd_fails, bnd_filters);
     if (use_cdcl) printf("CDCL conflicts %lld learned %lld avglen %.1f badreasons %lld gexpl %lld/%lld lcg %lld/%lld lp %lld/%lld/%lld mindrop %lld/%lld reprobe %lld/%lld %.1fs\n", conflicts, learned_cdcl, learned_cdcl ? (double)learned_cdcl_len / learned_cdcl : 0.0, bad_reasons, gexpl, gexpl_checks, lcg_props, lcg_fails, lcglp_calls, lcglp_prunes, lcglp_warm, min_dropped, bin_dropped, rp_probes, rp_fixed, reprobe_time);
     if (c1_on) printf("C1 lines %zu fails %lld forces %lld\n", c1lines.size(), c1_fails, c1_forces);
+    if (min_split) printf("MINSPLIT %d fails %lld forces %lld (FAIL0SPLIT minsplit %lld)\n", min_split, ms_fails, ms_forces, fail0_split[7]);
     if (cs_on) printf("CUBESEQ kept %lld dropped %lld\n", cs_kept, cs_dropped);
     if (checkmin) printf("CHECKMIN checked %lld fail %lld items %lld\n", val_checked, val_fail, val_fail_items);
     if (inproc_on) printf("INPROC calls %lld rootdel %lld rootitems %lld subsumed %lld strengthened %lld itemsremoved %lld checked %lld fail %lld\n", ip_calls, ip_rootdel, ip_rootitems, ip_sub, ip_str, ip_strrem, ip_chk, ip_chkfail);
