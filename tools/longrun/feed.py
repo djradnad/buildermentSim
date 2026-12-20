@@ -77,12 +77,18 @@ def jobs_at(sha):
     return json.loads(p.stdout)
 
 
+def job_seconds(x):
+    """a job's wall-time bound: its --budget (lns: timeout is per band) or its timeout"""
+    b = re.search(r'--budget (\d+)', x.get('args', ''))
+    return int(b.group(1)) if b else int(x['timeout'])
+
+
 def timeouts_at(sha, cache={}):
     if sha not in cache:
         j = jobs_at(sha)
         if isinstance(j, dict):
             j = j.get('jobs', [])
-        cache[sha] = {x['name']: int(x['timeout']) for x in (j or [])}
+        cache[sha] = {x['name']: job_seconds(x) for x in (j or [])}
     return cache[sha]
 
 
@@ -163,7 +169,7 @@ def plan_entry(e, branch):
         if not runs:
             return 'skip', 0, None, f'park {sha[:7]}: no run yet'
         run = runs[0]
-        hours = sum(int(x['timeout']) for x in j['jobs']) / 3600
+        hours = sum(job_seconds(x) for x in j['jobs']) / 3600
         txt = f"park {sha[:7]} run {run['id']} ({len(j['jobs'])} jobs, {hours:.0f} h)"
         if run['status'] != 'completed':
             if run['run_attempt'] == 1 and not any(j['name'] == 'plan' and j['status'] == 'completed'
