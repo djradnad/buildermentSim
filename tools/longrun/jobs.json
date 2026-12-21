@@ -1,3 +1,7 @@
 {"park": true, "jobs": [
-{"name": "census_exact_5_5_s0_11", "solver": "census", "spec": "5 5 11", "timeout": 20000}
+{"name": "rep17x4_t1_seed_v1", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 10800, "args": "--c1 --phaseseed tools/longrun/repair17x4/t1.txt --vnoise 1"},
+{"name": "rep17x4_t1_seed_v2", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 10800, "args": "--c1 --phaseseed tools/longrun/repair17x4/t1.txt --vnoise 2"},
+{"name": "rep17x4_t2_seed_v1", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 10800, "args": "--c1 --phaseseed tools/longrun/repair17x4/t2.txt --vnoise 1"},
+{"name": "rep17x4_t2_seed_v2", "solver": "own", "spec": "ownsolver/tests/specs/big_4_4_17x4.json", "timeout": 10800, "args": "--c1 --phaseseed tools/longrun/repair17x4/t2.txt --vnoise 2"},
+{"name": "quarters_4_4_18x4_D4", "solver": "cpsat", "spec": "ownsolver/tests/specs/big_4_4_18x4_D4.json", "timeout": 20500, "args": ""}
 ]}
