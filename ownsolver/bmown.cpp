@@ -2862,6 +2862,9 @@ static int dfs() {
 bool use_cdcl = true;              // default: CDCL; --dfs = plain DFS
 long long cdcl_db = 4000;
 bool phase_on = false, rglucose = true;    // --phase: phase saving (a cell's last value first); glucose restarts (default; --rluby: Luby only)
+vector<signed char> phase_seed;            // --phaseseed GRID (CDCL): a layout's value per tile, always tried first while still in the
+                                           // tile's domain (sticky, unlike phase saving); '??' leaves a tile unseeded; implies --phase
+string phase_file;
 static std::deque<int> lbdq; static std::deque<size_t> trq;
 static long long lbdq_sum = 0, lbd_sum = 0, lbd_n = 0; static double trq_sum = 0;
 int db_tier2 = 6;                  // --dbtier L: learned nogoods with lbd <= L that propagated since the last reduction stay
@@ -3507,7 +3510,7 @@ static void dd_print() {
 static int cdcl_solve() {
     R_ON = true; curlvl = 0; decs.clear(); lvl_mark.clear();
     imp.clear(); bin1.clear(); bin1_n = 0; probeq.clear(); fill(pmark.begin(), pmark.end(), 0); rp_cursor = 0;   // the cache is per root
-    memset(saved_phase, -1, sizeof saved_phase); lbdq.clear(); trq.clear(); lbdq_sum = lbd_sum = lbd_n = 0; trq_sum = 0;
+    memset(saved_phase, -1, sizeof saved_phase); copy(phase_seed.begin(), phase_seed.end(), saved_phase); lbdq.clear(); trq.clear(); lbdq_sum = lbd_sum = lbd_n = 0; trq_sum = 0;
     last_reduce = conflicts;
     CR_dec = true;
     if (!propagate()) { R_ON = false; return 0; }
@@ -3603,6 +3606,7 @@ static int cdcl_solve() {
             for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * NVAL + w] > best) { best = vact[q * NVAL + w]; p = q; v = w; } }
         }
         if (phase_on && p >= 0 && saved_phase[p] >= 0 && (dom[p] & BIT(saved_phase[p]))) v = saved_phase[p];   // phase saving
+        if (p >= 0 && p < (int)phase_seed.size() && phase_seed[p] >= 0 && (dom[p] & BIT(phase_seed[p]))) v = phase_seed[p];   // sticky seed
         bool conflict = false;
         if (p < 0) {
             leaves++; leaf_rate += 0.001;                               // leaf_rate: leaves per node, decay 0.999
@@ -3891,6 +3895,7 @@ int main(int argc, char** argv) {
         else if (a == "--checkmin") checkmin = true;
         else if (a == "--minmode" && i + 1 < argc) minmode = atoi(argv[++i]);
         else if (a == "--phase") phase_on = true;
+        else if (a == "--phaseseed" && i + 1 < argc) { phase_on = true; phase_file = argv[++i]; }
         else if (a == "--rglucose") rglucose = true;
         else if (a == "--rluby") rglucose = false;
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
@@ -3980,6 +3985,15 @@ int main(int argc, char** argv) {
     if (N > MAXN || NC > MAXC) { fprintf(stderr, "too large\n"); return 2; }
     if (spec.has("ports")) for (auto& a : spec["ports"].arr) fixedPorts.push_back(read_port(a));
     if (spec.has("fixed")) for (auto& a : spec["fixed"].arr) fixedTiles.push_back({(int)(a[1].i() * W + a[0].i()), code_mask(a[2])});
+    if (!phase_file.empty()) {                      // text grid, W two-character codes per row ('..' empty)
+        ifstream f(phase_file); string row;
+        phase_seed.assign(N, -1);
+        for (int y = 0; y < H && getline(f, row); y++)
+            for (int x = 0; x < W && 2 * x + 1 < (int)row.size(); x++) {
+                JV c; c.t = JV::STR; c.str = row.substr(2 * x, 2);
+                if (c.str != "??") phase_seed[y * W + x] = __builtin_ctz(code_mask(c));
+            }
+    }
     if (spec.has("machines") && spec["machines"].size()) {
         if (spec.has("closed_edges") && spec["closed_edges"].b) { fprintf(stderr, "closed_edges is not supported\n"); return 2; }
         if (!use_cdcl || !use_lcg || !DS) { fprintf(stderr, "machines need CDCL, LCG and --dstrict\n"); return 2; }
