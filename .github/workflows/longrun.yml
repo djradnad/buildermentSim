@@ -75,6 +75,8 @@ jobs:
         run: python tools/longrun/netpin.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'census'
         run: tools/longrun/census/run.sh ${{ matrix.job.spec }} ${{ matrix.job.timeout }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'sf1'
+        run: make -C ownsolver && timeout 10700 python tools/longrun/sf1/sf1chain.py . ${{ matrix.job.spec }} ${{ matrix.job.args }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'bpget'
         run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       # The whole output up to 2 MB (a tail cut the start of long per-class lists), then its summary lines.
@@ -82,7 +84,7 @@ jobs:
         run: |
           head -c 2000000 out.txt
           [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
-          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN)' out.txt | tail -n 400 || true
+          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK)' out.txt | tail -n 400 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
