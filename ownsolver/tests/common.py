@@ -8,6 +8,7 @@ A spec here is a model.Window with pinned ports (no free positions). JSON spec f
    "closed_edges": false}                                           optional
 D units = one full belt. Every port sits on the window edge; other edges have nothing outside.
 """
+import copy
 import json
 import os
 import sys
@@ -249,6 +250,40 @@ def check_py(win, grid):
     rates = [Fraction(sum(win.ports[(p, opposite(d))][1]), win.D) for p, d in ins]
     r = check(Design(tiles), ins, outs, rates=rates, mix=win.ncom > 1)
     return r['ok'], r
+
+
+def gsim_one(win, grid, minutes=20, tol=2):
+    """Game-sim check of a belt layout (RESEARCH s18 sf1_gsim1), one item kind per run so the splitters' item-by-item
+    alternation cannot skew the result: (1) each input fed alone at its full rate: every output gets that input's
+    share, sum over c of in[c] * out[c] / (all inputs' c); inputs sharing a commodity with another input are skipped
+    (the spec fixes only their sum); (2) every input fed at once: every output gets its full planned total (congestion).
+    Within tol items/min. Returns (ok, reason)."""
+    from bmsolver import gsim
+    from bmsolver.pieces import step
+    pu = 480 / win.D
+    ins = [(key, v) for key, (k, v) in win.ports.items() if k == 'in']
+    outs = [(key, v) for key, (k, v) in win.ports.items() if k == 'out']
+    tot = [sum(v[c] for _, v in ins) for c in range(win.ncom)]
+
+    def sim(feed):
+        w = copy.copy(win)
+        w.ports = {key: ('in', [feed.get(key, 0)] + [0] * (win.ncom - 1)) if s[0] == 'in' else s
+                   for key, s in win.ports.items()}
+        rep = gsim.run(w, grid, [], items=['Copper Ore'] * win.ncom, per_unit=pu, recipes=[], minutes=minutes)
+        return {key: sum(rep['outputs'].get('%d,%d' % step(key[0], key[1], 2), {}).values()) for key, _ in outs}
+    for kj, vj in ins:
+        if any(vj[c] and vj[c] != tot[c] for c in range(win.ncom)):
+            continue
+        got = sim({kj: sum(vj)})
+        for ko, vo in outs:
+            want = pu * sum(vj[c] * vo[c] / tot[c] for c in range(win.ncom) if vj[c])
+            if abs(got[ko] - want) > tol:
+                return False, 'input %s alone: output %s gets %.1f/min, want %.1f' % (kj, ko, got[ko], want)
+    got = sim({kj: sum(vj) for kj, vj in ins})
+    for ko, vo in outs:
+        if abs(got[ko] - pu * sum(vo)) > tol:
+            return False, 'all fed: output %s gets %.1f/min, want %.1f' % (ko, got[ko], pu * sum(vo))
+    return True, 'ok'
 
 
 # ---- machines (RESEARCH 9, step 1: no arms, no partial machines) -------------------------------------------------
