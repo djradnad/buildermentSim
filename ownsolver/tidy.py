@@ -5,10 +5,11 @@ empty tiles open to the outside, then the largest empty gap, then fewer splitter
 
 GRID holds one row per line, 2 chars per tile ('..' empty). Moves, each kept only when the result passes
 common.exact_check and bmsolver/check.py, lowers the cost, and gives every output its full planned rate in the
-game simulator (bmsolver/gsim: at least 99% of the port's rate in items/min; --nogsim skips that). The input
-must pass the same checks, and the result is checked again. This optimises gold under the catalogue rule (the exact
-property plus full in-game throughput), not in-game mixing: splitters can lock so that an output carries fewer item
-kinds in the game; --min-items N also requires N kinds on every output in gsim. The cost, compared in this order:
+game simulator (bmsolver/gsim: at least 99% of the port's rate in items/min, and common.gsim_one: each input alone,
+then all fed; --nogsim skips both). The input must pass the same checks, and the result is checked again. This
+optimises gold under the catalogue rule (the exact property plus full in-game throughput), not in-game mixing:
+splitters can lock so that an output carries fewer item kinds in the game; --min-items N also requires N kinds on
+every output in gsim. The cost, compared in this order:
   - gold to build (game data, bmsolver/cleanup.GOLD: belt 4, splitter 10, each underground end 10);
   - empty tiles connected to the outside through empty tiles (more is better: room for outside builds);
   - the largest connected empty area (more is better: an inner gap outside builds can hop through);
@@ -34,7 +35,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, 'tests'))
-from common import from_json, parse_grid, exact_check, check_py, reachable, grid_text  # noqa: E402
+from common import from_json, parse_grid, exact_check, check_py, reachable, grid_text, gsim_one  # noqa: E402
 from bmsolver.pieces import push_dirs, step, UG_REACH  # noqa: E402
 from bmsolver.cleanup import GOLD  # noqa: E402
 
@@ -53,7 +54,8 @@ def valid(win, g):
 
 
 def gsim_ok(win, g):
-    """every output port gets its planned rate (items/min) in the game simulator"""
+    """every output port gets its planned rate (items/min) in the game simulator, and gsim_one passes (each input
+    alone gives every output its share; all fed, every output its total)"""
     if not USE_GSIM:
         return True
     from bmsolver import gsim
@@ -70,7 +72,7 @@ def gsim_ok(win, g):
             return False
         if MIN_ITEMS and sum(1 for x in vals if x > 0.01 * want) < MIN_ITEMS:
             return False
-    return True
+    return gsim_one(win, g)[0]
 
 
 def empty_areas(win, g):

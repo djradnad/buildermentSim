@@ -3,7 +3,7 @@
 A spec here is a model.Window with pinned ports (no free positions). JSON spec format (what the own solver reads):
   {"name", "W", "H", "D", "ncom",
    "ports": [[x, y, d, "in"|"out", [units per commodity]], ...],   d = direction pointing OUT of the window
-   "fixed": [[x, y, "B1"|null], ...],                               tiles forced (null = forced empty)
+   "fixed": [[x, y, "B1"|"S?"|".."|null], ...],                    tiles forced (S?: any direction; ".."/null: empty)
    "machines": [{"bid", "count", "need": [units], "make": [units], "rots": null|[o]}, ...],   optional
    "closed_edges": false}                                           optional
 D units = one full belt. Every port sits on the window edge; other edges have nothing outside.
@@ -157,8 +157,9 @@ def exact_check(win, grid):
     for p in tiles:
         if not win.inside(p):
             return False, 'tile outside window %s' % (p,)
-    for p, c in win.fixed.items():
-        if tiles.get(p) != c:
+    for p, c in win.fixed.items():               # null or '..': forced empty; 'X?': piece X, any direction
+        have = tiles.get(p)
+        if not (have is None if c in (None, '..') else have and have[0] == c[0] if c[1] == '?' else have == c):
             return False, 'fixed tile %s changed' % (p,)
     if not tiles:
         return False, 'empty'

@@ -17,7 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-from common import ROOT, from_json, exact_check, check_py, parse_grid  # noqa: E402
+from common import ROOT, from_json, exact_check, check_py, parse_grid, gsim_one  # noqa: E402
 
 BMOWN = os.environ.get('BMOWN', os.path.join(ROOT, 'ownsolver', 'bmown'))
 KISSAT = os.environ.get('KISSAT', '/root/evo/v2_ts/build/kissat')
@@ -123,7 +123,12 @@ def verify(path, res):
                 res['check_py'] = ok2
             except Exception as e:
                 res['check_py'] = 'err %r' % e
-    if not ok or res.get('check_py') is False:
+    if ok and not win.machines and not win.port_options:     # game sim, each input alone, then all fed
+        try:
+            res['gsim1'], res['gsim1_why'] = gsim_one(win, {p: c for p, c in grid.items() if c})
+        except Exception as e:
+            res['gsim1'] = 'err %r' % e
+    if not ok or res.get('check_py') is False or res.get('gsim1') is False:
         res['status'] = 'BADFIND'
     return res
 
