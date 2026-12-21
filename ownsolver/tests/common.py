@@ -198,7 +198,7 @@ def exact_check(win, grid):
     for p, c in tiles.items():
         for dd in push_dirs(c):
             q = step(p, dd)
-            if not win.inside(q) and (p, dd) not in sinks and c[0] in 'BO':
+            if not win.inside(q) and (p, dd) not in sinks and c[0] in 'BOT':
                 return False, 'piece %s %s pushes out of window with no port' % (p, c)
     # an inside piece that could accept from outside where an input port isn't is fine (nothing outside)
     try:
@@ -381,7 +381,7 @@ def machine_check(win, grid, placed):
     for p, c in tiles.items():
         for dd in push_dirs(c):
             q = step(p, dd)
-            if not win.inside(q) and (p, dd) not in sinks and c[0] in 'BO':
+            if not win.inside(q) and (p, dd) not in sinks and c[0] in 'BOT':
                 return False, 'piece %s %s pushes out of window with no port' % (p, c)
             if win.closed_edges and not win.inside(q) and (p, dd) not in win.ports and c[0] == 'S':
                 return False, 'splitter %s %s faces a closed edge' % (p, c)

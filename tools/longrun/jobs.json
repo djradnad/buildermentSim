@@ -1,3 +1,4 @@
 {"park": true, "jobs": [
-{"name": "g2_census_exact_3_3_s0_7", "solver": "census", "spec": "3 3 7", "timeout": 15000}
+{"name": "st_need_1x3", "solver": "own", "spec": "tools/longrun/specs/storage_need_1x3.json", "timeout": 600, "args": "--storage --checkmin"},
+{"name": "st_0_2_19", "solver": "own", "spec": "tools/longrun/specs/bw_5_5_8x8_0_2.json", "timeout": 20500, "args": "--cube tools/longrun/cubes/bw55_8x8_0_2_16.json 19 --reprobe-det 50 --storage"}
 ]}

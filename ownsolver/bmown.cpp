@@ -32,8 +32,9 @@ static const int MAXN = 4096;
 static const int MAXC = 64;         // commodities
 static const int REACH = 7;         // hop reach (exit 1..7 tiles ahead)
 static const int DX[4] = {0, -1, 0, 1}, DY[4] = {-1, 0, 1, 0};
-static const char KCH[4] = {'B', 'S', 'I', 'O'};
-enum { KB = 0, KS = 1, KI = 2, KO = 3 };
+static const char KCH[5] = {'B', 'S', 'I', 'O', 'T'};
+enum { KB = 0, KS = 1, KI = 2, KO = 3, KT = 4 };     // KT: storage (game id 3011), only with --storage
+bool storage_on = false;
 
 static inline int VAL(int k, int o) { return 1 + k * 4 + o; }
 static inline int KIND(int v) { return (v - 1) / 4; }
@@ -41,7 +42,9 @@ static inline int DIRV(int v) { return (v - 1) % 4; }
 static inline Mask BIT(int v) { return (Mask)1 << v; }
 static inline int OPP(int d) { return (d + 2) & 3; }
 static const Mask BIT_E = 1;
-static const Mask ALL = (1u << 17) - 1;
+static const int NVMAX = 21;        // values per tile: empty + 4 kinds x 4 directions, + storage T x 4 (--storage)
+int NVAL = 17;                       // values in use (21 with --storage)
+Mask ALL = (1u << 17) - 1;           // every value in use
 
 Mask PUSH[4], ACC[4];
 
@@ -51,13 +54,14 @@ static void init_masks() {
         ACC[d] = BIT(VAL(KS, d)) | BIT(VAL(KI, d));
         for (int o = 0; o < 4; o++)
             if (o != OPP(d)) ACC[d] |= BIT(VAL(KB, o));
+        if (storage_on) { PUSH[d] |= BIT(VAL(KT, d)); ACC[d] |= BIT(VAL(KT, d)); }   // T d: in from behind only, out ahead
     }
 }
 // directions value v pushes into (surface)
 static inline int push_dirs(int v, int* out) {
     if (v == 0) return 0;
     int k = KIND(v), o = DIRV(v);
-    if (k == KB || k == KO) { out[0] = o; return 1; }
+    if (k == KB || k == KO || k == KT) { out[0] = o; return 1; }
     if (k == KS) { out[0] = o; out[1] = (o + 1) & 3; out[2] = (o + 3) & 3; return 3; }
     return 0;
 }
@@ -132,8 +136,8 @@ bool timed_out = false;
 typedef vector<pair<int, Mask>> Pairs;
 bool R_ON = false;
 int curlvl = 0;
-static int ev_lvl[MAXN * 17], ev_rs[MAXN * 17], ev_rl[MAXN * 17];   // rl: -1 decision, -2 DEC, >= 0 pairs in pool
-static int ev_pos[MAXN * 17];          // trail entry that last removed value v of p (-1: removed for good before the trail)
+static int ev_lvl[MAXN * NVMAX], ev_rs[MAXN * NVMAX], ev_rl[MAXN * NVMAX];   // rl: -1 decision, -2 DEC, >= 0 pairs in pool
+static int ev_pos[MAXN * NVMAX];          // trail entry that last removed value v of p (-1: removed for good before the trail)
 vector<pair<int, Mask>> rpool;
 vector<int> evtrail;
 vector<int> trail_ev, trail_pool;
@@ -165,15 +169,15 @@ static inline bool setdom(int p, Mask m, bool& changed, const Pairs* why = nullp
     trail_ev.push_back(evtrail.size());
     trail_pool.push_back(rpool.size());
     trail.push_back({p, dom[p]});
-    for (Mask r = dom[p] & ~m; r; r &= r - 1) ev_pos[p * 17 + __builtin_ctz(r)] = trail.size() - 1;
+    for (Mask r = dom[p] & ~m; r; r &= r - 1) ev_pos[p * NVAL + __builtin_ctz(r)] = trail.size() - 1;
     if (R_ON) {
         int rs = rpool.size(), rl;
         if (deciding) rl = -1;
         else if (why == nullptr) rl = -2;
         else { rl = why->size(); rpool.insert(rpool.end(), why->begin(), why->end()); }
-        int b1 = (bin1_on && rl == 1 && (*why)[0].first >= 0 && single((*why)[0].second)) ? (*why)[0].first * 17 + __builtin_ctz((*why)[0].second) : -1;
+        int b1 = (bin1_on && rl == 1 && (*why)[0].first >= 0 && single((*why)[0].second)) ? (*why)[0].first * NVAL + __builtin_ctz((*why)[0].second) : -1;
         for (Mask r = dom[p] & ~m; r; r &= r - 1) {
-            int ev = p * 17 + __builtin_ctz(r);
+            int ev = p * NVAL + __builtin_ctz(r);
             ev_lvl[ev] = curlvl; ev_rs[ev] = rs; ev_rl[ev] = rl;
             evtrail.push_back(ev);
             if (b1 >= 0) bin1_add(b1, ev);
@@ -192,7 +196,7 @@ struct BEv { int j, side; long long val, old; int lvl, rs, rl; };
 vector<BEv> bevs;
 vector<long long> fb[2];
 vector<vector<int>> fhist[2];          // per variable: its hi / lo events (indices into bevs), oldest first
-static const int BEV0 = MAXN * 17;
+static const int BEV0 = MAXN * NVMAX;
 static inline int aenc(int j, int side) { return -1 - 2 * j - side; }
 static pair<int, Mask> hi_item(int j);
 // --dstrict S (default 64, 0: off): the spec is scaled by S, so a real bound a is stored as aS, and aS-1 (hi) / aS+1 (lo) read "< a" / "> a".
@@ -320,6 +324,8 @@ static bool supported(int p, int v) {
         return in_possible(p, o) && exit_possible(p, o);
     case KO:
         return out_possible(p, o) && entrance_possible(p, o);
+    case KT:                                                   // a belt fed only from behind
+        return out_possible(p, o) && in_possible(p, o);
     }
     return false;
 }
@@ -354,6 +360,9 @@ static void explain_unsupported(int p, int v, Pairs& out) {
         }
         return;
     }
+    case KT:
+        if (!out_possible(p, o)) { outfail(o); return; }
+        infail(o); return;
     }
 }
 
@@ -367,7 +376,7 @@ static bool unit_rules(bool& changed) {
         const Pairs* W = R_ON ? &why : nullptr;
         auto base = [&]() { why.clear(); why.push_back({p, ALL & ~BIT(v)}); };   // p is forced to v
         // outputs
-        if (k == KB || k == KO) {
+        if (k == KB || k == KO || k == KT) {
             int q = nb(p, o);
             if (R_ON) base();
             if (q >= 0 && !force_disj(q, ACC[o], macc[q][o], why, changed)) return false;
@@ -1327,7 +1336,7 @@ static bool sat_rules(bool& changed) {
             if (satfrom[r] == -2 || !single(dom[r]) || dom[r] == BIT_E) continue;
             int v = only(dom[r]), k = KIND(v), o = DIRV(v);
             int q = -1;
-            if (k == KB || k == KO) { q = nb(r, o); if (q >= 0 && !(single(dom[q]) && (dom[q] & ACC[o]))) q = -1; }
+            if (k == KB || k == KO || k == KT) { q = nb(r, o); if (q >= 0 && !(single(dom[q]) && (dom[q] & ACC[o]))) q = -1; }
             else if (k == KI) {
                 Mask od = BIT(VAL(KO, o));
                 for (int n = 1; n <= REACH; n++) {
@@ -1522,7 +1531,7 @@ vector<FRow> frows;
 int NT = 0;
 vector<int> key_lit, lit_key;                          // key -> literal cell or -1; literal cell - LIT0 -> key
 vector<int> kc0, kkey;                                 // key -> first pure-feed literal or -1; pure-feed literal - first -> key
-static inline void ev_init(int c) { memset(ev_lvl + c * 17, 0, sizeof(int) * 17); memset(ev_pos + c * 17, -1, sizeof(int) * 17); }
+static inline void ev_init(int c) { memset(ev_lvl + c * NVAL, 0, sizeof(int) * NVAL); memset(ev_pos + c * NVAL, -1, sizeof(int) * NVAL); }
 // The reason item for "hi_j <= fb[0][j]". A flow that is 0 because its key is absent cites the absence itself (the
 // literal lacks 1, or the tile lacks the entry/exit value), so no "flow <= 0" atom reaches a clause.
 static pair<int, Mask> hi_item(int j) {
@@ -1666,8 +1675,8 @@ static bool lcg_build() {
         if ((fkeys[k].kind == 0 || fkeys[k].kind == 3) && NT < MAXN) { key_lit[k] = NT; lit_key.push_back(k); dom[NT++] = BIT(0) | BIT(1); }
         else if (fkeys[k].kind == 0 && NY) { fprintf(stderr, "too large: machines need a literal per link\n"); exit(2); }
     }
-    memset(ev_lvl + LIT0 * 17, 0, sizeof(int) * (NT - LIT0) * 17);
-    memset(ev_pos + LIT0 * 17, -1, sizeof(int) * (NT - LIT0) * 17);
+    memset(ev_lvl + LIT0 * NVAL, 0, sizeof(int) * (NT - LIT0) * NVAL);
+    memset(ev_pos + LIT0 * NVAL, -1, sizeof(int) * (NT - LIT0) * NVAL);
     for (int s = 0; s < 2; s++) { fb[s].assign(NV, s == 0 ? D : 0); fhist[s].assign(NV, {}); }
     ng_rewatch = true;
     bevs.clear();
@@ -2430,7 +2439,7 @@ static vector<int> value_order(int p, int fed) {
         add(VAL(KB, fed)); add(VAL(KB, (fed + 1) & 3)); add(VAL(KB, (fed + 3) & 3));
         add(VAL(KS, fed)); add(VAL(KI, fed));
     } else add(0);
-    for (int k = 0; k < 4; k++) for (int o = 0; o < 4; o++) add(VAL(k, o));
+    for (int k = 0; k < (storage_on ? 5 : 4); k++) for (int o = 0; o < 4; o++) add(VAL(k, o));
     add(0);
     return order;
 }
@@ -2484,25 +2493,25 @@ static inline pair<int, Mask> item_reason(const pair<int, Mask>& it) { return it
 // entry keeps a copy of its item and sits under one value: a cell item (p, M) under a value outside M that is still in
 // dom[p] (while it is there the item cannot hold), or, if there is none, under the outside value removed last (any
 // backtrack that reopens the item restores that value first); a bound item under its variable. So a nogood is looked
-// at only when its watched value is removed or its watched bound tightens. Keys: p * 17 + v, or NT * 17 + 2j + side.
+// at only when its watched value is removed or its watched bound tightens. Keys: p * NVAL + v, or NT * NVAL + 2j + side.
 struct NWatch { int i; pair<int, Mask> it, blk; };    // blk: another item of the nogood; if it is false, skip
 vector<vector<NWatch>> ng_watch;
 size_t ng_watched = 0;
 static inline int item_key(const pair<int, Mask>& it) { return it.first >= 0 ? it.first : NT + ((-1 - it.first) >> 1); }
 static int wkey(const pair<int, Mask>& it) {
-    if (it.first < 0) return NT * 17 + (-1 - it.first);
+    if (it.first < 0) return NT * NVAL + (-1 - it.first);
     int p = it.first, best = 0, bp = -2;
-    if (Mask r = dom[p] & ~it.second) return p * 17 + __builtin_ctz(r);
+    if (Mask r = dom[p] & ~it.second) return p * NVAL + __builtin_ctz(r);
     for (Mask r = ALL & ~it.second; r; r &= r - 1) {
         int v = __builtin_ctz(r);
-        if (ev_pos[p * 17 + v] > bp) { bp = ev_pos[p * 17 + v]; best = v; }
+        if (ev_pos[p * NVAL + v] > bp) { bp = ev_pos[p * NVAL + v]; best = v; }
     }
-    return p * 17 + best;
+    return p * NVAL + best;
 }
 static int hold_level(const pair<int, Mask>& it) {
     if (it.first >= 0) {
         int l = 0;
-        for (Mask r = ALL & ~it.second; r; r &= r - 1) l = max(l, ev_lvl[it.first * 17 + __builtin_ctz(r)]);
+        for (Mask r = ALL & ~it.second; r; r &= r - 1) l = max(l, ev_lvl[it.first * NVAL + __builtin_ctz(r)]);
         return l;
     }
     int j = (-1 - it.first) >> 1, side = (-1 - it.first) & 1;
@@ -2589,7 +2598,7 @@ static bool ng_wake(int key, bool& changed) {
         const auto& c = wl[x].it;
         Mask live = c.first >= 0 ? dom[c.first] & ~c.second : 0;      // outside values left: the item does not hold
         if (live || (c.first < 0 && item_state(c) != 1)) {             // open or false: keep it under a live key
-            int nk = live ? c.first * 17 + __builtin_ctz(live) : wkey(c);
+            int nk = live ? c.first * NVAL + __builtin_ctz(live) : wkey(c);
             if (nk != key) { ng_watch[nk].push_back(wl[x]); wl[x] = wl.back(); wl.pop_back(); } else x++;
             continue;
         }
@@ -2615,10 +2624,10 @@ static bool ng_wake(int key, bool& changed) {
 }
 static bool nogood_prop(bool& changed) {
     if (ng_rewatch || ng_watched > nogoods.size()) {
-        ng_watch.assign(NT * 17 + 2 * fb[0].size(), {});
+        ng_watch.assign(NT * NVAL + 2 * fb[0].size(), {});
         ng_watched = 0; ng_rewatch = false;
     }
-    if (ng_watch.size() < NT * 17 + 2 * fb[0].size()) ng_watch.resize(NT * 17 + 2 * fb[0].size());
+    if (ng_watch.size() < NT * NVAL + 2 * fb[0].size()) ng_watch.resize(NT * NVAL + 2 * fb[0].size());
     for (; ng_watched < nogoods.size(); ng_watched++) {
         ng_attach(ng_watched);
         if (!ng_check(nogoods[ng_watched], changed)) return false;
@@ -2627,12 +2636,12 @@ static bool nogood_prop(bool& changed) {
         size_t ti = ng_qhead++;
         int e = trail[ti].first;
         if (e < 0) {                                                    // a bound entry holds -1 - j and its side
-            if (!ng_wake(NT * 17 + 2 * (-1 - e) + trail[ti].second, changed)) return false;
+            if (!ng_wake(NT * NVAL + 2 * (-1 - e) + trail[ti].second, changed)) return false;
             continue;
         }
         for (Mask r = trail[ti].second & ~dom[e]; r; r &= r - 1) {       // the values this entry removed
             int v = __builtin_ctz(r);
-            if (ev_pos[e * 17 + v] == (int)ti && !ng_wake(e * 17 + v, changed)) return false;
+            if (ev_pos[e * NVAL + v] == (int)ti && !ng_wake(e * NVAL + v, changed)) return false;
         }
     }
     return true;
@@ -2709,11 +2718,11 @@ static void learn_from_fail(int code) {
     if (code == 0 && !learn_local) return;
     if (code == 5 && !learn_lp) return;
     static Mask snap[MAXN];
-    static int psnap[MAXN * 17];                                        // run_check's setdoms overwrite ev_pos
+    static int psnap[MAXN * NVMAX];                                        // run_check's setdoms overwrite ev_pos
     for (int p = 0; p < N; p++) snap[p] = dom[p];
-    memcpy(psnap, ev_pos, sizeof(int) * N * 17);
+    memcpy(psnap, ev_pos, sizeof(int) * N * NVAL);
     // the failure state: domains as they are now (the failing check saw exactly these)
-    if (run_check(code)) { memcpy(ev_pos, psnap, sizeof(int) * N * 17); return; }   // cannot reproduce (should not happen): learn nothing
+    if (run_check(code)) { memcpy(ev_pos, psnap, sizeof(int) * N * NVAL); return; }   // cannot reproduce (should not happen): learn nothing
     vector<int> order;
     for (int p = 0; p < N; p++) if (dom[p] != rootdom[p] && !single(dom[p])) order.push_back(p);
     for (int p = 0; p < N; p++) if (dom[p] != rootdom[p] && single(dom[p])) order.push_back(p);
@@ -2738,7 +2747,7 @@ static void learn_from_fail(int code) {
     vector<pair<int, Mask>> ng;
     for (int p = 0; p < N; p++) if (dom[p] != rootdom[p]) ng.push_back({p, dom[p]});
     for (int p = 0; p < N; p++) dom[p] = snap[p];
-    memcpy(ev_pos, psnap, sizeof(int) * N * 17);
+    memcpy(ev_pos, psnap, sizeof(int) * N * NVAL);
     nogoods.push_back(ng);
     learned++;
     learned_len += ng.size();
@@ -2864,7 +2873,7 @@ long long min_dropped = 0, bin_dropped = 0, val_checked = 0, val_fail = 0, val_f
 bool checkmin = false;              // --checkmin: validate every minimized clause (debug, slow)
 // root implication cache (reprobe): removal event e -> the tile removal events that follow from it at the root
 static std::unordered_map<int, vector<int>> imp;
-static vector<char> pmark(MAXN * 17, 0);           // removal events queued or probed
+static vector<char> pmark(MAXN * NVMAX, 0);           // removal events queued or probed
 static vector<int> probeq;
 long long bad_reasons = 0, learned_cdcl = 0, learned_cdcl_len = 0;
 vector<pair<int, Mask>> decs;     // decision x_p in S
@@ -2880,7 +2889,7 @@ static void cs_items(vector<pair<int, Mask>>& out) {     // the leaf's literals 
 }
 // VSIDS over literals x_p = v (tiles and link literals): every removal event that conflict analysis marks is bumped
 // (bound events are not); activities decay by 0.98 per conflict.
-static double vact[MAXN * 17], vbump = 1;
+static double vact[MAXN * NVMAX], vbump = 1;
 vector<size_t> lvl_mark;
 static vector<char> seen_ev;
 static inline int ev_level(int ev) { return ev < BEV0 ? ev_lvl[ev] : bevs[ev - BEV0].lvl; }
@@ -2923,7 +2932,7 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
         for (Mask r = M; r; r &= r - 1) {
             int w = __builtin_ctz(r);
             if (dom[q] & BIT(w)) { bad = true; continue; }    // invalid reason: must never happen
-            mark(q * 17 + w);
+            mark(q * NVAL + w);
         }
     };
     auto expand = [&](int rs, int rl) { for (int i = 0; i < rl; i++) addpair(rpool[rs + i].first, rpool[rs + i].second); };
@@ -2990,7 +2999,7 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
             auto& pr = rpool[rs + i];
             if (pr.first < 0) { if (!covered(pr.first, (long long)pr.second, depth)) { poison[ev] = 1; poisoned.push_back(ev); return false; } continue; }
             for (Mask r = pr.second; r; r &= r - 1) {
-                int e2 = pr.first * 17 + __builtin_ctz(r);
+                int e2 = pr.first * NVAL + __builtin_ctz(r);
                 if (!redundant(e2, depth + 1)) { poison[ev] = 1; poisoned.push_back(ev); return false; }
             }
         }
@@ -3014,7 +3023,7 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
                 continue;
             }
             for (Mask r = pr.second; r && ok; r &= r - 1) {
-                int e2 = pr.first * 17 + __builtin_ctz(r);
+                int e2 = pr.first * NVAL + __builtin_ctz(r);
                 if (ev_level(e2) > 0 && !seen_ev[e2]) ok = minmode >= 2 && redundant(e2, 0);
             }
         }
@@ -3082,7 +3091,7 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
                 bool ok = true;
                 for (int i = 0; i < rl && ok; i++) { auto& pr = rpool[rs + i];
                     if (pr.first < 0) { ok = bsat(pr.first, (long long)pr.second); continue; }
-                    for (Mask r = pr.second; r && ok; r &= r - 1) { int e2 = pr.first * 17 + __builtin_ctz(r); if (ev_level(e2) > 0 && !Dt.count(e2)) ok = false; } }
+                    for (Mask r = pr.second; r && ok; r &= r - 1) { int e2 = pr.first * NVAL + __builtin_ctz(r); if (ev_level(e2) > 0 && !Dt.count(e2)) ok = false; } }
                 if (!ok) continue;
                 ch = true;
                 if (ev < BEV0) Dt.insert(ev); else { Dbev.insert(ev); addb(ev - BEV0, bevs[ev - BEV0].val); }
@@ -3127,7 +3136,7 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
     };
     for (int ev : low) {
         bj = max(bj, ev_level(ev));
-        if (ev < BEV0) { int q = ev / 17; touch(q); M[q] &= ~BIT(ev % 17); continue; }
+        if (ev < BEV0) { int q = ev / NVAL; touch(q); M[q] &= ~BIT(ev % NVAL); continue; }
         const BEv& e = bevs[ev - BEV0];
         if (e.rl == 1 && rpool[e.rs].first >= 0) {                     // a bound from one tile item (mostly "link
             auto& pr = rpool[e.rs];                                     // absent"): one resolution step, so the
@@ -3138,7 +3147,7 @@ static void analyze(vector<pair<int, Mask>>& items, int& bj) {
     }
     int uq;                                                             // the asserting item: a cell, or (--dstrict) an atom
     if (uip >= BEV0) uq = atom(bevs[uip - BEV0], need[uip - BEV0]);
-    else if (uip >= 0) { uq = uip / 17; touch(uq); M[uq] &= ~BIT(uip % 17); }
+    else if (uip >= 0) { uq = uip / NVAL; touch(uq); M[uq] &= ~BIT(uip % NVAL); }
     else { uq = decs[curlvl - 1].first; touch(uq); M[uq] &= decs[curlvl - 1].second; }
     for (int q : cells) items.push_back({q, M[q]});
     for (int code : bcodes) items.push_back({code, (Mask)bval[-1 - code]});
@@ -3155,10 +3164,10 @@ static bool explain_global(int code) {
     if (code == 5 && !learn_lp) return false;
     bool saveR = R_ON; R_ON = false;
     static Mask snap[MAXN];
-    static int psnap[MAXN * 17];                                        // run_check's setdoms overwrite ev_pos
+    static int psnap[MAXN * NVMAX];                                        // run_check's setdoms overwrite ev_pos
     for (int p = 0; p < N; p++) snap[p] = dom[p];
-    memcpy(psnap, ev_pos, sizeof(int) * N * 17);
-    if (run_check(code)) { memcpy(ev_pos, psnap, sizeof(int) * N * 17); R_ON = saveR; return false; }
+    memcpy(psnap, ev_pos, sizeof(int) * N * NVAL);
+    if (run_check(code)) { memcpy(ev_pos, psnap, sizeof(int) * N * NVAL); R_ON = saveR; return false; }
     auto widen = [&](const vector<int>& cells) {      // widen to the root domains; keep it only if the check still fails
         vector<pair<int, Mask>> saved;
         for (int p : cells) { saved.push_back({p, dom[p]}); dom[p] = rootdom[p]; }
@@ -3181,7 +3190,7 @@ static bool explain_global(int code) {
     CRp.clear();
     for (int p = 0; p < N; p++) if (dom[p] != rootdom[p]) CRp.push_back({p, ALL & ~dom[p]});
     for (int p = 0; p < N; p++) dom[p] = snap[p];
-    memcpy(ev_pos, psnap, sizeof(int) * N * 17);
+    memcpy(ev_pos, psnap, sizeof(int) * N * NVAL);
     R_ON = saveR;
     CR_dec = false;
     gexpl++;
@@ -3207,15 +3216,15 @@ static int reprobe() {                                   // 0: the root fails (I
                                                : now() - start + reprobe_time <= reprobe_ratio * start + 1e-3; };
     if (reprobe_det > 0 ? !budget() : (reprobe_ratio <= 0 || reprobe_time > reprobe_ratio * start)) return 1;
     int ncell = lcg_on ? NT : N;
-    size_t total = (size_t)ncell * 17, steps = 0;
+    size_t total = (size_t)ncell * NVAL, steps = 0;
     const int B = curlvl;                                // 0; 1 under --cubeseq (the leaf's path), see cs_items
     while (budget()) {
         int q, w; bool assign;
-        if (!probeq.empty()) { int e = probeq.back(); probeq.pop_back(); q = e / 17; w = e % 17; assign = false;
+        if (!probeq.empty()) { int e = probeq.back(); probeq.pop_back(); q = e / NVAL; w = e % NVAL; assign = false;
             if (!(dom[q] & BIT(w)) || single(dom[q])) continue; }
         else {
             if (++steps > total) break;
-            size_t c = rp_cursor++ % total; q = c / 17; w = c % 17; assign = true;
+            size_t c = rp_cursor++ % total; q = c / NVAL; w = c % NVAL; assign = true;
             if (q >= ncell || single(dom[q]) || !(dom[q] & BIT(w))) continue;
         }
         rp_probes++;
@@ -3229,7 +3238,7 @@ static int reprobe() {                                   // 0: the root fails (I
         if (ok && !assign) for (size_t i = evmk; i < evtrail.size(); i++) { int ev = evtrail[i]; if (ev < BEV0 && ev_rl[ev] != -1) got.push_back(ev); }
         undo(mk); decs.resize(B); lvl_mark.resize(B); curlvl = B;
         if (timed_out) break;
-        if (ok) { if (!assign) imp[q * 17 + w] = move(got); continue; }
+        if (ok) { if (!assign) imp[q * NVAL + w] = move(got); continue; }
         rp_fixed++;
         CR_dec = true;
         if (!setdom(q, assign ? dom[q] & ~BIT(w) : BIT(w), ch) || !propagate()) { reprobe_time += now() - start; return 0; }
@@ -3408,7 +3417,7 @@ static void cubegen() {
             o = 0; double best = -1; bp = bv = -1;
             for (int q = 0; q < ncell; q++) {
                 o += __builtin_popcount(dom[q]) - 1;
-                if (pick && !single(dom[q]) && !(T[x].sym && q >= N)) for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; bp = q; bv = w; } }
+                if (pick && !single(dom[q]) && !(T[x].sym && q >= N)) for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * NVAL + w] > best) { best = vact[q * NVAL + w]; bp = q; bv = w; } }
             }
         }
         undo(mk); decs.clear(); lvl_mark.clear(); curlvl = 0;
@@ -3512,7 +3521,7 @@ static int cdcl_solve() {
         if (NT != cube_nt || NY != cube_ny || DS != cube_ds) { fprintf(stderr, "cube tree NT %d NY %d DS %lld, this run %d %d %lld: variable layout differs\n", cube_nt, cube_ny, cube_ds, NT, NY, DS); exit(2); }
         bool ch = false;
         for (auto& l : cube_lits) {
-            if (l[0] < 0 || l[0] >= (lcg_on ? NT : N) || l[1] < 0 || l[1] >= 17) { fprintf(stderr, "cube literal out of range\n"); exit(2); }
+            if (l[0] < 0 || l[0] >= (lcg_on ? NT : N) || l[1] < 0 || l[1] >= NVAL) { fprintf(stderr, "cube literal out of range\n"); exit(2); }
             if (!setdom(l[0], l[2] ? dom[l[0]] & BIT(l[1]) : dom[l[0]] & ~BIT(l[1]), ch)) { R_ON = false; return 0; }
         }
         if (!propagate()) { R_ON = false; return 0; }
@@ -3565,7 +3574,7 @@ static int cdcl_solve() {
     if (cs_on) {
         if (NT != cube_nt || NY != cube_ny || DS != cube_ds) { fprintf(stderr, "cube tree NT %d NY %d DS %lld, this run %d %d %lld: variable layout differs\n", cube_nt, cube_ny, cube_ds, NT, NY, DS); exit(2); }
         for (auto& c : cs_paths) for (auto& l : c)
-            if (l[0] < 0 || l[0] >= (lcg_on ? NT : N) || l[1] < 0 || l[1] >= 17) { fprintf(stderr, "cube literal out of range\n"); exit(2); }
+            if (l[0] < 0 || l[0] >= (lcg_on ? NT : N) || l[1] < 0 || l[1] >= NVAL) { fprintf(stderr, "cube literal out of range\n"); exit(2); }
         ng_tag.assign(nogoods.size(), 0);
         if (!cs_enter() && !cs_refuted()) { R_ON = false; return 0; }
     }
@@ -3577,7 +3586,7 @@ static int cdcl_solve() {
         int p = -1, v = -1;                                             // the open literal of most activity
         double best = -1;
         for (int q = YC0; q < LIT0; q++)                               // machines first: place the most active open Y
-            if (!single(dom[q]) && max(vact[q * 17], vact[q * 17 + 1]) > best) { best = max(vact[q * 17], vact[q * 17 + 1]); p = q; v = 1; }
+            if (!single(dom[q]) && max(vact[q * NVAL], vact[q * NVAL + 1]) > best) { best = max(vact[q * NVAL], vact[q * NVAL + 1]); p = q; v = 1; }
         int gm = grow_mode == 3 ? 1 + (n_restarts & 1) : grow_mode;
         if (gm && p < 0) for (int q = 0; q < N; q++) {
             if (single(dom[q])) continue;
@@ -3587,11 +3596,11 @@ static int cdcl_solve() {
                 if (r < 0) front = portKind[q][gm == 1 ? OPP(e) : e] == (gm == 1 ? 1 : 2);
                 else front = single(dom[r]) && dom[r] != BIT_E && (dom[r] & (gm == 1 ? PUSH[e] : ACC[e]));
             }
-            if (front) for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; p = q; v = w; } }
+            if (front) for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * NVAL + w] > best) { best = vact[q * NVAL + w]; p = q; v = w; } }
         }
         for (int q = p < 0 ? 0 : NT; q < (lcg_on ? NT : N); q++) {
             if (single(dom[q])) continue;
-            for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * 17 + w] > best) { best = vact[q * 17 + w]; p = q; v = w; } }
+            for (Mask r = dom[q]; r; r &= r - 1) { int w = __builtin_ctz(r); if (vact[q * NVAL + w] > best) { best = vact[q * NVAL + w]; p = q; v = w; } }
         }
         if (phase_on && p >= 0 && saved_phase[p] >= 0 && (dom[p] & BIT(saved_phase[p]))) v = saved_phase[p];   // phase saving
         bool conflict = false;
@@ -3694,7 +3703,8 @@ static Mask code_mask(const JV& c) {
     if (c.t == JV::NUL) return BIT_E;
     string s = c.str;
     if (s == "..") return BIT_E;
-    int k = string("BSIO").find(s[0]);
+    int k = string(storage_on ? "BSIOT" : "BSIO").find(s[0]);
+    if (k < 0) { fprintf(stderr, "unknown tile code %s\n", s.c_str()); exit(2); }
     if (s[1] == '?') return BIT(VAL(k, 0)) | BIT(VAL(k, 1)) | BIT(VAL(k, 2)) | BIT(VAL(k, 3));   // "S?": a splitter, any direction
     return BIT(VAL(k, s[1] - '0'));
 }
@@ -3840,13 +3850,14 @@ static bool init_domains() {
             else if (portKind[p][d] == 1) { if (!setdom(p, dom[p] & (ACC[OPP(d)] | (macc[p][OPP(d)].empty() ? 0 : BIT_E)), ch)) return false; }
         }
     trail.clear(); trail_ev.clear(); trail_pool.clear(); evtrail.clear(); rpool.clear();
-    memset(ev_lvl, 0, sizeof(int) * LIT0 * 17);
-    memset(ev_pos, -1, sizeof(int) * LIT0 * 17);
+    memset(ev_lvl, 0, sizeof(int) * LIT0 * NVAL);
+    memset(ev_pos, -1, sizeof(int) * LIT0 * NVAL);
     ng_qhead = 0; ng_rewatch = true; lf_all = true; reach_all = true;
     return true;
 }
 
 int main(int argc, char** argv) {
+    for (int i = 2; i < argc; i++) if (string(argv[i]) == "--storage") { storage_on = true; NVAL = 21; ALL = (1u << 21) - 1; }
     init_masks();
     if (argc < 2) { fprintf(stderr, "usage: bmown spec.json [--timeout S] [--seed N]\n"); return 2; }
     string path = argv[1];
@@ -3916,6 +3927,7 @@ int main(int argc, char** argv) {
         else if (a == "--branch" && i + 1 < argc) branch_mode = atoi(argv[++i]);
         else if (a == "--grow" && i + 1 < argc) grow_mode = atoi(argv[++i]);
         else if (a == "--dupstat") dupstat = true;
+        else if (a == "--storage") {}                                  // read before init_masks (storage pieces T0-T3)
         else if (a == "--minsplit" && i + 1 < argc) min_split = atoi(argv[++i]);
         else if (a == "--lpmax" && i + 1 < argc) lp_maxvars = atoi(argv[++i]);
         else if (a == "--machines-json" && i + 1 < argc) geofile = argv[++i];
@@ -4051,7 +4063,8 @@ int main(int argc, char** argv) {
         printf("STATUS INFEASIBLE\n");
         if (!cube_file.empty()) printf("SCOPE cube %s leaf %d only (%zu root literals)\n", cube_file.c_str(), cube_leaf, cube_lits.size());
         if (cs_on) printf("SCOPE cubeseq %s, the %zu leaves listed above only (carry-over rule: untagged nogoods)\n", cs_file.c_str(), cs_leaves.size());
-        if (!mtypes.empty()) printf("SCOPE belts, splitters, undergrounds and whole machines (no arms, storage or partial machines), pinned ports, real flows\n");
+        if (!mtypes.empty()) printf("SCOPE belts, splitters, undergrounds and whole machines (no arms%s or partial machines), pinned ports, real flows\n", storage_on ? "" : ", storage");
+        if (storage_on) printf("SCOPE storage pieces allowed (T: fed from behind only, out ahead)\n");
     }
     else printf("STATUS UNKNOWN\n");
     printf("TIME %.3f NODES %lld FAILS %lld LEAVES %lld UNCERTAIN %lld LP %lld/%lld/%lld/%lld RESTARTS %lld NOGOODS %zu PROBES %lld/%lld LEARNED %lld/%lld BOUNDS %lld/%lld/%lld EXACT\n", el, nodes, fails, leaves, uncertain, lp_calls, lp_prunes, lp_cert_fail, lp_warm, n_restarts, nogoods.size(), probes, probe_removed, learned, learn_checks, bnd_calls, bnd_fails, bnd_filters);

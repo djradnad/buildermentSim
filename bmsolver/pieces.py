@@ -8,6 +8,7 @@ A tile holds at most one piece. A piece is written as a two-character code: its 
           I  underground in    takes items from its back only, sends them to the first underground out
                                of the same direction 1..7 tiles ahead
           O  underground out   takes nothing from its neighbours, pushes out of its front
+          T  storage           (bmown --storage only) takes items from its back only, pushes them out of its front
 
     direction 0 north (y - 1), 1 west (x - 1), 2 south (y + 1), 3 east (x + 1)
 
@@ -23,6 +24,7 @@ UG_REACH = 7          # an underground exit can be 1..7 tiles ahead of its entra
 
 # game blueprint building ids
 BUILDING_ID = {'B': 3000, 'S': 3001, 'I': 3002, 'O': 3003}
+STORAGE_ID = 3011     # 'T', kept out of BUILDING_ID so blueprint tools still read storage as a building
 KIND_OF_ID = {v: k for k, v in BUILDING_ID.items()}
 
 
@@ -38,7 +40,7 @@ def step(p, d, n=1):
 def push_dirs(code):
     """Directions a piece pushes items into."""
     k, o = code[0], int(code[1])
-    if k in 'BO':
+    if k in 'BOT':
         return [o]
     if k == 'S':
         return [o, (o + 1) % 4, (o + 3) % 4]
@@ -50,7 +52,7 @@ def accepts(code, d):
     k, o = code[0], int(code[1])
     if k == 'B':
         return o != opposite(d)
-    if k in 'SI':
+    if k in 'SIT':
         return o == d
     return False
 

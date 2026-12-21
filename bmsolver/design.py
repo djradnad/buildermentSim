@@ -2,7 +2,7 @@
 import json
 from fractions import Fraction
 
-from .pieces import (UG_REACH, BUILDING_ID, KIND_OF_ID, step, push_dirs, accepts, mirror_code,
+from .pieces import (UG_REACH, BUILDING_ID, STORAGE_ID, KIND_OF_ID, step, push_dirs, accepts, mirror_code,
                      opposite)
 
 ARROWS = '^<v>'
@@ -105,7 +105,7 @@ class Design:
             for i in range(0, len(line), 2):
                 c = line[i:i + 2]
                 if c != '..':
-                    if c[0] not in 'BSIO' or c[1] not in '0123':
+                    if c[0] not in 'BSIOT' or c[1] not in '0123':
                         raise ValueError('bad piece %r at row %d' % (c, y))
                     tiles[(i // 2, y)] = c
         return cls(tiles)
@@ -114,7 +114,7 @@ class Design:
     def blueprint_rows(self):
         """Rows [building id, x, y, rotation, tier, recipe, filter] as in community blueprint json files.
         Belt pieces use recipe -1 like blueprints made in the game."""
-        return [[BUILDING_ID[c[0]], x, y, int(c[1]), 0, -1, 0] for (x, y), c in sorted(self.tiles.items())]
+        return [[BUILDING_ID.get(c[0], STORAGE_ID), x, y, int(c[1]), 0, -1, 0] for (x, y), c in sorted(self.tiles.items())]
 
     def save(self, path, name='layout'):
         """Blueprint json {"meta": ..., "rows": ...} (.json), or the two-character text grid (.txt)."""
