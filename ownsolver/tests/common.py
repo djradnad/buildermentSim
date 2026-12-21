@@ -150,6 +150,16 @@ def parse_grid(text):
     return Design.from_text(text).tiles
 
 
+def fixed_ok(win, tiles, which=False):
+    """Does every fixed tile hold its piece? null or '..': forced empty; 'X?': piece X in any direction. which: the
+    first tile that does not (None if all do)."""
+    for p, c in win.fixed.items():
+        have = tiles.get(p)
+        if not (have is None if c in (None, '..') else have and have[0] == c[0] if c[1] == '?' else have == c):
+            return p if which else False
+    return None if which else True
+
+
 def exact_check(win, grid):
     """Independent exact check of a full grid against a pinned window, using design.flows (fractions), the same
     engine as bmsolver/check.py, generalised to arbitrary per-port target vectors. Returns (ok, reason)."""
@@ -157,10 +167,8 @@ def exact_check(win, grid):
     for p in tiles:
         if not win.inside(p):
             return False, 'tile outside window %s' % (p,)
-    for p, c in win.fixed.items():               # null or '..': forced empty; 'X?': piece X, any direction
-        have = tiles.get(p)
-        if not (have is None if c in (None, '..') else have and have[0] == c[0] if c[1] == '?' else have == c):
-            return False, 'fixed tile %s changed' % (p,)
+    if not fixed_ok(win, tiles):
+        return False, 'fixed tile %s changed' % (fixed_ok(win, tiles, True),)
     if not tiles:
         return False, 'empty'
     d = Design(tiles)
@@ -316,6 +324,8 @@ def machine_check(win, grid, placed):
     for p in tiles:
         if not win.inside(p):
             return False, 'tile outside window %s' % (p,)
+    if not fixed_ok(win, tiles):
+        return False, 'fixed tile %s changed' % (fixed_ok(win, tiles, True),)
     for ti, a, o in placed:                                   # rotations: allowed by the spec and in machines.json
         if not 0 <= ti < len(win.machines):
             return False, 'unknown machine type %d' % ti
@@ -333,7 +343,7 @@ def machine_check(win, grid, placed):
     mtile = {}
     for k, (ti, mts, ins, outs) in enumerate(parts):
         for t in mts:
-            if not win.inside(t) or t in tiles or t in mtile or t in win.fixed and win.fixed[t]:
+            if not win.inside(t) or t in tiles or t in mtile or t in win.fixed:      # bmown: no machine on a fixed tile
                 return False, 'machine %d tile %s not free' % (k, t)
             mtile[t] = k
     # pieces no input or machine output reaches carry nothing (strays, as in exact_check): dropped first

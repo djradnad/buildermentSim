@@ -128,7 +128,7 @@ def verify(path, res):
             res['gsim1'], res['gsim1_why'] = gsim_one(win, {p: c for p, c in grid.items() if c})
         except Exception as e:
             res['gsim1'] = 'err %r' % e
-    if not ok or res.get('check_py') is False or res.get('gsim1') is False:
+    if not ok or res.get('check_py') is False or res.get('gsim1') is not True and 'gsim1' in res:
         res['status'] = 'BADFIND'
     return res
 
