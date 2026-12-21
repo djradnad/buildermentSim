@@ -596,6 +596,207 @@ def build_cls(net, win, assign=None):
     return mod
 
 
+def build_fold(k, tgt, n, m, win):
+    """Folded-merge placement model of one census network (RESEARCH 18.M (d)): k = splitter arities, tgt = the target
+    of every arc in queue order (the n inputs, then each splitter's k_j slots; j < S is splitter j's back, S + b is
+    output b). Links carry the SINK their flow folds into (a splitter j or an output S + b), not an edge, so merges
+    need no explicit nodes and every merge order is covered at once.
+      - census splitter j: one S tile; its input carries label j; among its outputs each target label occurs as often
+        as in the census, and an output may also carry j itself (a slot into its own back: the census counts that
+        splitter with the smaller arity);
+      - every other piece (belt, tunnel end, or a splitter acting as a belt or whose outputs all reach one sink, both
+        of which the census folds away): at least one active input and output, all with one label;
+      - input ports carry the targets of the inputs, output ports the labels S + b, each exactly once.
+    Every layout of the network (any merge order, unreached pieces removed) is a layout here, so INFEASIBLE covers
+    every merge order in this window. There is no distinct-labels rule: two slots of one splitter may share a sink.
+    A FEASIBLE layout must still be checked (place_fold: extract, census comparison, exact flows): a label ring may
+    never drain."""
+    S = len(k)
+    slots, pos = [], n
+    for j in range(S):
+        slots.append(tgt[pos:pos + k[j]])
+        pos += k[j]
+    lab = lambda x: x                                   # labels: splitter j -> j, output b -> S + b (= census code)
+    mod = Model(win, flows=False)
+    mm, X = mod.m, mod.X
+    nb = max(1, (S + m - 1).bit_length())
+    terms = _port_terms(mod, win)
+    act, bits = {}, {}
+    for i, (p, q, l, kind) in enumerate(mod.links):
+        act['L', i] = l
+        bits['L', i] = [mm.NewBoolVar('') for _ in range(nb)]
+
+    def spell(v, t, c):
+        for b in range(nb):
+            mm.AddImplication(v, bits[t][b] if (c >> b) & 1 else bits[t][b].Not())
+    PL = {}
+    for jt, (p, kind, l) in enumerate(terms):
+        t = ('P', jt)
+        act[t] = l
+        bits[t] = [mm.NewBoolVar('') for _ in range(nb)]
+        want = [lab(tgt[i]) for i in range(n)] if kind == 'in' else [S + b for b in range(m)]
+        vs = []
+        for i, c in enumerate(want):
+            v = PL[kind, t, i] = mm.NewBoolVar('')
+            vs.append(v)
+            spell(v, t, c)
+        mm.Add(sum(vs) == (1 if l is True else l))
+    for kind, cnt in (('in', n), ('out', m)):
+        for i in range(cnt):
+            mm.Add(sum(v for (kd, t, i2), v in PL.items() if kd == kind and i2 == i) == 1)
+    tin = {p: [('L', i) for i in mod.lin[p]] for p in mod.cells}
+    tout = {p: [('L', i) for i in mod.lout[p]] for p in mod.cells}
+    for jt, (p, kind, l) in enumerate(terms):
+        (tin if kind == 'in' else tout)[p].append(('P', jt))
+
+    def neg(conds):
+        return [c.Not() for c in conds if c is not True]
+
+    def same(conds, t, u):
+        for b in range(nb):
+            mm.AddBoolOr(neg(conds) + [bits[t][b].Not(), bits[u][b]])
+            mm.AddBoolOr(neg(conds) + [bits[t][b], bits[u][b].Not()])
+
+    def member(conds, t, allowed):
+        def rec(prefix, depth):
+            b = nb - 1 - depth
+            for bit in (0, 1):
+                pre = prefix + [(b, bit)]
+                hit = [a for a in allowed if all(((a >> bb) & 1) == v for bb, v in pre)]
+                if not hit:
+                    mm.AddBoolOr(neg(conds) + [bits[t][bb].Not() if v else bits[t][bb] for bb, v in pre])
+                elif depth + 1 < nb:
+                    rec(pre, depth + 1)
+        rec([], 0)
+    IS = {}
+
+    def is_c(t, c):                                     # literal: term t is active and carries label c
+        if (t, c) not in IS:
+            v = IS[t, c] = mm.NewBoolVar('')
+            lits = [bits[t][b] if (c >> b) & 1 else bits[t][b].Not() for b in range(nb)]
+            a = act[t]
+            for x in lits:
+                mm.AddImplication(v, x)
+            if a is not True:
+                mm.AddImplication(v, a)
+            mm.AddBoolOr([x.Not() for x in lits] + ([a.Not()] if a is not True else []) + [v])
+        return IS[t, c]
+    for t, a in act.items():                            # an unused link carries no label
+        if a is not True:
+            for x in bits[t]:
+                mm.AddImplication(a.Not(), x.Not())
+    nact = lambda ts: sum(1 if act[t] is True else act[t] for t in ts)
+    h = {t: mm.NewIntVar(0, len(act), '') for t in act}   # a term's distance to its label's sink
+    A = {}
+    for p in mod.cells:
+        sp = [X[p, 'S%d' % o] for o in range(4)]
+        for j in range(S):
+            v = A[p, j] = mm.NewBoolVar('')
+            mm.AddBoolOr(sp).OnlyEnforceIf(v)
+            mm.Add(nact(tin[p]) == 1).OnlyEnforceIf(v)
+            for t in tin[p]:
+                member([v, act[t]], t, {j})
+            tg = {lab(x) for x in slots[j]}
+            for t in tout[p]:
+                member([v, act[t]], t, tg | {j})
+            for c in tg:
+                mm.Add(sum(is_c(t, c) for t in tout[p]) == sum(1 for x in slots[j] if lab(x) == c)).OnlyEnforceIf(v)
+        plain = mm.NewBoolVar('')
+        others = [X[p, kk + str(o)] for kk in 'BSIO' for o in range(4) if (p, kk + str(o)) in X]
+        mm.Add(plain + sum(A[p, j] for j in range(S)) == sum(others))
+        mm.Add(nact(tin[p]) >= 1).OnlyEnforceIf(plain)
+        mm.Add(nact(tout[p]) >= 1).OnlyEnforceIf(plain)
+        ts = tin[p] + tout[p]
+        for x in range(len(ts)):                        # any two active terms of a plain piece carry one label
+            for y in range(x + 1, len(ts)):
+                same([plain, act[ts[x]], act[ts[y]]], ts[x], ts[y])
+        for t in tin[p]:                                # drain: an active input of a plain piece passes its label to an
+            if act[t] is False:                         # output nearer the label's sink (h: a shortest path to the sink
+                continue                                # falls by one per piece), so no label ring that never drains
+            zs = []
+            for u in tout[p]:
+                if act[u] is False:
+                    continue
+                z = mm.NewBoolVar('')
+                if act[u] is not True:
+                    mm.AddImplication(z, act[u])
+                mm.Add(h[u] < h[t]).OnlyEnforceIf(z)
+                zs.append(z)
+            mm.AddBoolOr(zs + neg([plain, act[t]]))
+    for j in range(S):
+        mm.Add(sum(A[p, j] for p in mod.cells) == 1)
+    mod.A, mod.bits = A, bits
+    return mod
+
+
+def census_key(n, m, k, tgt, limit=8):
+    """A canonical form of a census network (relabel inputs, splitters, outputs), or None when S > limit."""
+    import itertools
+    S = len(k)
+    if S > limit:
+        return None
+    src = [('I', i) for i in range(n)] + [('S', j) for j in range(S) for _ in range(k[j])]
+    snk = lambda x: ('S', x) if x < S else ('O', x - S)
+    arcs = [(a, snk(x)) for a, x in zip(src, tgt)]
+    best = None
+    for ps in itertools.permutations(range(S)):
+        kk = tuple(k[ps.index(j)] for j in range(S))
+        for po in itertools.permutations(range(m)):
+            f = lambda v: ('I',) if v[0] == 'I' else ('S', ps[v[1]]) if v[0] == 'S' else ('O', po[v[1]])
+            key = (kk, tuple(sorted((f(a), f(b)) for a, b in arcs)))
+            if best is None or key < best:
+                best = key
+    return best
+
+
+def census_of(net, n, m):
+    """The census network (k, tgt) of a netplace network: merges folded into their sinks; None if degenerate."""
+    S = len(net['split'])
+    cons = {}
+    for j, (a, bs) in enumerate(net['split']):
+        cons[a] = ('S', j)
+    for ins, out in net['merge']:
+        for e in ins:
+            cons[e] = ('M', out)
+    for b, e in enumerate(net['snk']):
+        cons[e] = ('O', b)
+
+    def sink(e):
+        seen = set()
+        while cons.get(e, (None,))[0] == 'M':
+            if e in seen:
+                return None
+            seen.add(e)
+            e = cons[e][1]
+        c = cons.get(e)
+        return None if c is None else c[1] if c[0] == 'S' else S + c[1]
+    k = [len(bs) for a, bs in net['split']]
+    tgt = [sink(e) for e in net['src']] + [sink(e) for a, bs in net['split'] for e in bs]
+    return None if None in tgt else (k, tgt)
+
+
+def place_fold(k, tgt, n, m, win, timeout=60, workers=1):
+    """Is there a layout of census network (k, tgt) in win, under any merge order? FEASIBLE results are re-checked:
+    valid (check_layout: exact balance) and same_network (census of the extracted layout, None above 8 splitters)."""
+    t0 = time.time()
+    mod = build_fold(k, tgt, n, m, win)
+    sv = cp_model.CpSolver()
+    sv.parameters.max_time_in_seconds = timeout
+    sv.parameters.num_workers = workers
+    st = sv.Solve(mod.m)
+    res = dict(status=sv.StatusName(st), time=time.time() - t0)
+    if st in (cp_model.OPTIMAL, cp_model.FEASIBLE):
+        res['grid'] = mod.grid(sv)
+        res['valid'] = check_layout(res['grid'], win, n)
+        try:
+            got = census_of(extract(res['grid'], win), n, m)
+            want = census_key(n, m, k, tgt)
+            res['same_network'] = None if want is None else got is not None and census_key(n, m, *got) == want
+        except AssertionError as e:
+            res['same_network'], res['extract_error'] = False, str(e)
+    return res
+
+
 def check_layout(grid, win, n):
     """Does a finished layout balance n:n exactly? (extract its network, exact flows, every output 1/n of every
     input). False on closed rings, wrong mixes or anything extract can't read."""
