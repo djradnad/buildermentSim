@@ -12,6 +12,7 @@
 #include <map>
 #include <chrono>
 #include <cmath>
+#include <cfenv>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -1931,6 +1932,208 @@ static bool lcg_prop(bool& changed) {
     return true;
 }
 
+// --flb (RESEARCH 18.O (4), off by default): when lcg_prop fails, look for a flow lower-bound path certificate on the
+// current domains and use it as the conflict reason if it has fewer items. Edges are links present in every completion:
+//   B d / O d at p, surface link (p, d) literal 1: fraction 1. The literal is defined as "p pushes d and q accepts d"
+//     (lit_prop), so with p cited as no splitter all of p's flow takes it. Into an out port off the box: fraction 1;
+//   S o at p: each target whose literal is 1 (or an out port) gets >= 1/(a + f), a = such targets, f = open literals;
+//     a target whose literal is 0, or that cannot accept (also when ruled out at the root), is cited; an off-box
+//     non-port side counts as neither;
+//   I d at p: into channel (p, d); a channel reaching cell s goes on when s lacks O d, and out to s when s is O d.
+// Sources are the in ports, which bmown's balance rows take unconditionally. Edge ends are fixed tiles, so a reason is a
+// partial grid that lbprop.py re-checks (--flbdump). Lower bounds: Kleene x = s + M x from 0 in long double under
+// FE_DOWNWARD (built with -frounding-math -ffp-contract=off), all values non-negative, so every iterate is <= the real
+// flow. Violations: L1 a tile above D, L2 an out port above its target for one item, L3 a fixed tile with flow whose
+// push goes nowhere (its facts cited). Reason: the violated node's backward cone over edges with flow, thinned greedily
+// (an edge is dropped when the violation holds without it; cones over 60 edges are kept whole); tile and literal items only.
+bool flb_on = false, flb_stats = false;              // --flbstats: the FLB and code-7 learned-clause line without --flb
+FILE* flb_dump = nullptr;
+long long learned7 = 0, learned7_len = 0;
+long long flb_calls = 0, flb_hits = 0, flb_used = 0, flb_items_sum = 0, flb_lcg_sum = 0;
+static vector<int> flb_lk, flb_uk;                     // p * 4 + d -> surface / channel key, or -1
+static void flb_index() {
+    flb_lk.assign(N * 4, -1); flb_uk.assign(N * 4, -1);
+    for (int k = 0; k < (int)fkeys.size(); k++) {
+        if (fkeys[k].kind == 0) flb_lk[fkeys[k].p * 4 + fkeys[k].d] = k;
+        if (fkeys[k].kind == 3) flb_uk[fkeys[k].p * 4 + fkeys[k].d] = k;
+    }
+}
+static int flb_state(int k) {                          // key k: 1 present, 0 absent, -1 open
+    if (k < 0) return 0;                               // ruled out at the root
+    int l = key_lit[k];
+    return l < 0 ? -1 : dom[l] == BIT(1) ? 1 : dom[l] == BIT(0) ? 0 : -1;
+}
+static string flb_code(int p) {
+    if (!single(dom[p])) return "??";
+    int v = __builtin_ctz(dom[p]);
+    return v == 0 ? string("..") : string(1, KCH[(v - 1) / 4]) + char('0' + (v - 1) % 4);
+}
+static Pairs flb_pool;                                  // reason items of all edges
+// target of p pushing d: 0 off the box at a non-port, 1 accepts (open tile, literal 1: counted, no edge), 2 accepts
+// (fixed tile: an edge), 3 an out port, 4 cannot accept, 5 open. A fixed tile is read by its value even when the
+// literal disagrees (a conflict state), so every reason holds as a partial grid.
+static int flb_target(int p, int d) {
+    int q = nb(p, d);
+    if (q < 0) return portKind[p][d] == 2 ? 3 : 0;
+    int st = flb_state(flb_lk[p * 4 + d]);
+    if (single(dom[q])) return dom[q] & ACC[d] ? 2 : 4;
+    if (st == 1 || !(dom[q] & ~ACC[d])) return 1;
+    if (st == 0 || !(dom[q] & ACC[d])) return 4;
+    return 5;
+}
+static void flb_cite(int p, int d, int c) {          // why target class c (2 or 4) holds; off-box classes need nothing
+    int q = nb(p, d), kk = q < 0 ? -1 : flb_lk[p * 4 + d], st = flb_state(kk);
+    if (q < 0) return;
+    if (c == 2) flb_pool.push_back(st == 1 ? make_pair(key_lit[kk], BIT(0)) : make_pair(q, ALL & ~ACC[d]));
+    if (c == 4) flb_pool.push_back(st == 0 && kk >= 0 ? make_pair(key_lit[kk], BIT(1)) : make_pair(q, ACC[d]));   // (ruled out at the root: q cannot accept)
+}
+struct FlbEdge { int s, t; long double fr; int r0, rn; };   // reason items pool[r0 .. r0 + rn)
+static bool flb_find(Pairs& out) {                     // a violation: true, its reason in out
+    int K = fkeys.size(), T0 = N + K, NN = T0 + 4 * N;  // nodes: tiles, channel keys, out ports (T0 + p * 4 + d)
+    static vector<FlbEdge> E;
+    Pairs& pool = flb_pool;
+    struct Stuck { int p, r0, rn; };
+    static vector<Stuck> stuck;
+    E.clear(); pool.clear(); stuck.clear();
+    auto fact = [&](int c, Mask m) { pool.push_back({c, m}); };
+    auto edge = [&](int s, int t, long double fr, int r0) { E.push_back({s, t, fr, r0, (int)pool.size() - r0}); };
+    for (int p = 0; p < N; p++) {
+        if (!single(dom[p]) || dom[p] == BIT_E) continue;
+        int v = __builtin_ctz(dom[p]), k = (v - 1) / 4, o = (v - 1) % 4, r0 = pool.size();
+        if (k == KB || k == KO) {
+            Mask bo = BIT(VAL(KB, o)) | BIT(VAL(KO, o));
+            int q = nb(p, o), c = flb_target(p, o);
+            if (c == 3) { fact(p, ALL & ~bo); edge(p, T0 + p * 4 + o, 1, r0); }
+            else if (c == 2) {
+                int s0 = pool.size();
+                flb_cite(p, o, c);
+                bool lit = pool.size() > (size_t)s0 && pool.back().first >= N;
+                fact(p, lit ? BIT(VAL(KS, o)) | BIT(VAL(KS, (o + 1) & 3)) | BIT(VAL(KS, (o + 3) & 3)) : ALL & ~bo);
+                edge(p, q, 1, r0);
+            } else if (c == 0 || c == 4) {              // off the box at a non-port, or a target that cannot accept
+                fact(p, ALL & ~bo);
+                flb_cite(p, o, c);
+                stuck.push_back({p, r0, (int)pool.size() - r0});
+            }
+        } else if (k == KI) {
+            int kk = flb_uk[p * 4 + o];
+            if (kk >= 0) { fact(p, ALL & ~dom[p]); edge(p, N + kk, 1, r0); }
+        } else if (k == KS) {
+            int ds[3] = {o, (o + 1) & 3, (o + 3) & 3}, a = 0, f = 0, tg[3], td[3], nt = 0;
+            fact(p, ALL & ~dom[p]);
+            for (int d : ds) {
+                int c = flb_target(p, d);
+                if (c == 4) flb_cite(p, d, c);
+                else if (c == 5) f++;
+                else if (c) { a++; if (c != 1) tg[nt] = c == 3 ? T0 + p * 4 + d : nb(p, d), td[nt++] = d; }
+            }
+            int base = pool.size() - r0;
+            if (a + f == 0) { stuck.push_back({p, r0, base}); continue; }
+            long double fr = 1.0L / (long double)(a + f);
+            for (int i = 0; i < nt; i++) {
+                int s0 = pool.size();
+                for (int j = 0; j < base; j++) pool.push_back(pool[r0 + j]);
+                if (tg[i] < N) flb_cite(p, td[i], 2);
+                edge(p, tg[i], fr, s0);
+            }
+        }
+    }
+    for (int kk = 0; kk < K; kk++) {                   // channel (r, d) reaching cell s
+        if (fkeys[kk].kind != 3) continue;
+        int d = fkeys[kk].d, s = nb(fkeys[kk].p, d), r0 = pool.size();
+        if (s < 0 || !single(dom[s])) continue;
+        Mask bo = BIT(VAL(KO, d));
+        if (dom[s] == bo) { fact(s, ALL & ~bo); edge(N + kk, s, 1, r0); }
+        else if (flb_uk[s * 4 + d] >= 0) { fact(s, bo); edge(N + kk, N + flb_uk[s * 4 + d], 1, r0); }
+    }
+    static vector<long double> src, x, nx;
+    static vector<char> isstuck, use, inc;
+    src.assign((size_t)NN * NC, 0);
+    for (int p = 0; p < N; p++)
+        for (int d = 0; d < 4; d++)
+            if (portKind[p][d] == 1) for (int c = 0; c < NC; c++) src[(size_t)p * NC + c] += portVec[p][d][c];
+    isstuck.assign(N, 0);
+    for (auto& s : stuck) isstuck[s.p] = 1;
+    use.assign(E.size(), 1);
+    auto viol = [&](int n) {                           // violation kind at node n (1-3), or 0
+        long double tot = 0;
+        for (int c = 0; c < NC; c++) tot += nx[(size_t)n * NC + c];
+        if (n < N) return tot > (long double)D ? 1 : tot > 0 && isstuck[n] ? 3 : 0;
+        if (n < T0) return 0;
+        int p = (n - T0) / 4, d = (n - T0) % 4;
+        for (int c = 0; c < NC; c++) if (nx[(size_t)n * NC + c] > (long double)portVec[p][d][c]) return 2;
+        return 0;
+    };
+    auto run = [&](int want, int& kind) {              // Kleene on the edges in use; the violated node, or -1
+        x.assign((size_t)NN * NC, 0);
+        for (int it = 0; it < 200; it++) {
+            nx = src;
+            for (size_t i = 0; i < E.size(); i++)
+                if (use[i]) for (int c = 0; c < NC; c++) nx[(size_t)E[i].t * NC + c] += E[i].fr * x[(size_t)E[i].s * NC + c];
+            for (int n = want < 0 ? 0 : want; n < (want < 0 ? NN : want + 1); n++)
+                if ((kind = viol(n))) return n;
+            if (nx == x) break;
+            swap(x, nx);
+        }
+        return -1;
+    };
+    int kind = 0, bad = run(-1, kind);
+    if (bad < 0) return false;
+    inc.assign(NN, 0);                                 // backward cone over edges with flow
+    inc[bad] = 1;
+    for (bool grew = true; grew;) {
+        grew = false;
+        for (auto& e : E) {
+            if (!inc[e.t] || inc[e.s]) continue;
+            bool flow = false;
+            for (int c = 0; c < NC; c++) flow |= x[(size_t)e.s * NC + c] > 0;
+            if (flow) inc[e.s] = 1, grew = true;
+        }
+    }
+    int ncone = 0;
+    for (size_t i = 0; i < E.size(); i++) ncone += use[i] = inc[E[i].s] && inc[E[i].t];
+    int k2 = 0;
+    if (ncone <= 60)
+        for (int i = (int)E.size() - 1; i >= 0; i--) {
+            if (!use[i]) continue;
+            use[i] = 0;
+            if (run(bad, k2) != bad || k2 != kind) use[i] = 1;
+        }
+    else if (run(bad, k2) != bad || k2 != kind) return false;
+    map<int, Mask> m;
+    for (size_t i = 0; i < E.size(); i++)
+        if (use[i]) for (int j = 0; j < E[i].rn; j++) m[pool[E[i].r0 + j].first] |= pool[E[i].r0 + j].second;
+    if (kind == 3) for (auto& s : stuck) if (s.p == bad) for (int j = 0; j < s.rn; j++) m[pool[s.r0 + j].first] |= pool[s.r0 + j].second;
+    out.assign(m.begin(), m.end());
+    if (flb_dump) {                                    // the reason as a partial grid for lbprop.py
+        vector<string> g(N, "??");
+        for (auto& it : m) {
+            if (it.first < N) { g[it.first] = single(dom[it.first]) ? flb_code(it.first) : "..";  continue; }   // open: cited as not accepting
+            auto& fk = fkeys[lit_key[it.first - LIT0]];
+            int q = nb(fk.p, fk.d);
+            g[fk.p] = flb_code(fk.p);
+            g[q] = it.second == BIT(1) && !single(dom[q]) ? ".." : flb_code(q);   // an absent link's open end: not accepting
+        }
+        fprintf(flb_dump, "#\nDEEP flb L%d node %d items %zu\n", kind, bad, out.size());
+        for (int y = 0; y < H; y++) { for (int xx = 0; xx < W; xx++) fputs(g[y * W + xx].c_str(), flb_dump); fputc('\n', flb_dump); }
+    }
+    return true;
+}
+static void flb_reason() {                             // after a failed lcg_prop: an FLB reason if it is shorter
+    if (!R_ON || NY || storage_on) return;
+    flb_calls++;
+    static Pairs r;
+    int mode = fegetround();
+    fesetround(FE_DOWNWARD);
+    bool hit = flb_find(r);
+    fesetround(mode);
+    if (!hit) return;
+    flb_hits++;
+    if (!CR_dec && r.size() >= CRp.size()) return;
+    flb_used++; flb_items_sum += r.size(); flb_lcg_sum += CR_dec ? 0 : CRp.size();
+    CRp = r; CR_dec = false;
+}
+
 // LP over the flow-bound model: the enforced rows on x' = x - lo >= 0, plus x' <= hi - lo as rows. An exactly
 // verified Farkas certificate of that system gives the conflict reason (see below).
 long long lcglp_calls = 0, lcglp_prunes = 0, lcglp_warm = 0;
@@ -2187,7 +2390,7 @@ static bool propagate() {
         if (lcg_on) {
             bool chb = false;
             fail_code = 7;
-            if (!lcg_prop(chb)) return false;
+            if (!lcg_prop(chb)) { if (flb_on) flb_reason(); return false; }
             fail_code = 0;
             if (chb) continue;
         } else if (use_bounds && !NY) {
@@ -3517,6 +3720,7 @@ static int cdcl_solve() {
     if (probe_depth >= 0) { if (!probe_all()) { R_ON = false; return 0; } if (timed_out) { R_ON = false; return 2; } }
     if (use_lcg && D < (1LL << 31) - 2) {
         if (!lcg_build()) { R_ON = false; return 0; }
+        if (flb_on) flb_index();
         lcg_on = true;
         if (!propagate()) { R_ON = false; return 0; }
     }
@@ -3669,6 +3873,7 @@ static int cdcl_solve() {
             if (dupstat) dup_count(items);
             nogoods.push_back(items);
             learned_cdcl++; learned_cdcl_len += items.size();
+            if (fail_code == 7) learned7++, learned7_len += items.size();
             vbump /= 0.98;
             if (vbump > 1e100) { for (auto& a : vact) a *= 1e-100; vbump *= 1e-100; }
             bool restart = since > limit;
@@ -3901,6 +4106,9 @@ int main(int argc, char** argv) {
         else if (a == "--dbtier" && i + 1 < argc) db_tier2 = atoi(argv[++i]);
         else if (a == "--bin1") bin1_on = true;
         else if (a == "--c1") c1_on = true;
+        else if (a == "--flb") flb_on = true;
+        else if (a == "--flbstats") flb_stats = true;
+        else if (a == "--flbdump" && i + 1 < argc) { flb_on = true; flb_dump = fopen(argv[++i], "w"); }
         else if (a == "--dumpdeep" && i + 1 < argc) dumpdeep = atoi(argv[++i]);
         else if (a == "--inproc") inproc_on = true;
         else if (a == "--cubegen" && i + 1 < argc) cube_n = atoi(argv[++i]);
@@ -4088,6 +4296,8 @@ int main(int argc, char** argv) {
     if (cs_on) printf("CUBESEQ kept %lld dropped %lld\n", cs_kept, cs_dropped);
     if (checkmin) printf("CHECKMIN checked %lld fail %lld items %lld\n", val_checked, val_fail, val_fail_items);
     if (inproc_on) printf("INPROC calls %lld rootdel %lld rootitems %lld subsumed %lld strengthened %lld itemsremoved %lld checked %lld fail %lld\n", ip_calls, ip_rootdel, ip_rootitems, ip_sub, ip_str, ip_strrem, ip_chk, ip_chkfail);
+    if (flb_on || flb_stats) printf("FLB calls %lld hits %lld used %lld items %.1f lcg %.1f learned7 %lld avglen7 %.1f\n", flb_calls, flb_hits, flb_used, flb_used ? (double)flb_items_sum / flb_used : 0.0, flb_used ? (double)flb_lcg_sum / flb_used : 0.0, learned7, learned7 ? (double)learned7_len / learned7 : 0.0);
+    if (flb_dump) fclose(flb_dump);
     printf("FAILCODES"); for (int i = 0; i < 8; i++) printf(" %lld", fail_by_code[i]); printf("\n");
     if (use_cdcl) printf("FAIL0SPLIT support %lld unit %lld count %lld c1 %lld sat %lld outsplit %lld nogood %lld\n", fail0_split[0], fail0_split[1], fail0_split[2], fail0_split[3], fail0_split[4], fail0_split[5], fail0_split[6]);
     if (dupstat) {
