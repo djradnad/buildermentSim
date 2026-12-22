@@ -2,60 +2,60 @@
  "park": true,
  "jobs": [
   {
-   "name": "wo2_33_W17_L6_f0",
-   "solver": "wo2",
+   "name": "wo2_33_W18_L6_f0",
+   "solver": "wo2raw",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 0/8 --time 19800"
+   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 0/8 --maxhits 5000 --time 16200"
   },
   {
-   "name": "wo2_33_W17_L6_f1",
-   "solver": "wo2",
+   "name": "wo2_33_W18_L6_f1",
+   "solver": "wo2raw",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 1/8 --time 19800"
+   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 1/8 --maxhits 5000 --time 16200"
   },
   {
-   "name": "wo2_33_W17_L6_f2",
-   "solver": "wo2",
+   "name": "wo2_33_W18_L6_f2",
+   "solver": "wo2raw",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 2/8 --time 19800"
+   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 2/8 --maxhits 5000 --time 16200"
   },
   {
-   "name": "wo2_33_W17_L6_f3",
-   "solver": "wo2",
+   "name": "wo2_33_W18_L6_f3",
+   "solver": "wo2raw",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 3/8 --time 19800"
+   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 3/8 --maxhits 5000 --time 16200"
   },
   {
-   "name": "wo2_33_W17_L6_f4",
-   "solver": "wo2",
+   "name": "wo2_33_W18_L6_f4",
+   "solver": "wo2raw",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 4/8 --time 19800"
+   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 4/8 --maxhits 5000 --time 16200"
   },
   {
-   "name": "wo2_33_W17_L6_f5",
-   "solver": "wo2",
+   "name": "wo2_33_W18_L6_f5",
+   "solver": "wo2raw",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 5/8 --time 19800"
+   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 5/8 --maxhits 5000 --time 16200"
   },
   {
-   "name": "wo2_33_W17_L6_f6",
-   "solver": "wo2",
+   "name": "wo2_33_W18_L6_f6",
+   "solver": "wo2raw",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 6/8 --time 19800"
+   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 6/8 --maxhits 5000 --time 16200"
   },
   {
-   "name": "wo2_33_W17_L6_f7",
-   "solver": "wo2",
+   "name": "wo2_33_W18_L6_f7",
+   "solver": "wo2raw",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 7/8 --time 19800"
+   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 7/8 --maxhits 5000 --time 16200"
   }
  ]
 }

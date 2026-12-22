@@ -91,6 +91,17 @@ jobs:
             fi
             echo "EXIT $? (124: timeout)"
           } > out.txt 2>&1 || true
+      # 18.AC W=18: raw wo2 output kept for hits_collect.py, which exact_checks every grid and lists the networks.
+      - if: matrix.job.solver == 'wo2raw'
+        run: |
+          g++ -O2 -march=native -std=c++17 -fopenmp -o wo2 tools/longrun/wo2/wo2.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/wo2/*
+            timeout 17400 ./wo2 ${{ matrix.job.args }} > raw.txt; echo "EXIT $?"
+            grep -v '^GRID\|^END\|^[BSIO.][0-9.] ' raw.txt
+            echo "SUMMARY grids_printed $(grep -c '^GRID' raw.txt)"
+            BMROOT=$GITHUB_WORKSPACE timeout 3600 python3 tools/longrun/wo2/hits_collect.py 3 3 18 raw.txt; echo "COLLECT_EXIT $?"
+          } > out.txt 2>&1 || true
       - if: matrix.job.solver == 'bpget'
         run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       # The whole output up to 2 MB (a tail cut the start of long per-class lists), then its summary lines.
@@ -98,7 +109,7 @@ jobs:
         run: |
           head -c 2000000 out.txt
           [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
-          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE)' out.txt | tail -n 400 || true
+          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT)' out.txt | tail -n 400 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
