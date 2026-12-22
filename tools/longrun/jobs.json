@@ -2,67 +2,60 @@
  "park": true,
  "jobs": [
   {
-   "name": "wo2_gates",
-   "solver": "wo2",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 3600,
-   "args": "--gates"
-  },
-  {
-   "name": "wo2_22_pos_W5",
-   "solver": "wo2",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 600,
-   "args": "mitm 2 3 5 2 --in 1,2 --out 0,1 --time 540"
-  },
-  {
-   "name": "wo2_22_neg_W4_dropcap",
-   "solver": "wo2",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 600,
-   "args": "mitm 2 3 4 2 --in 1,2 --out 0,1 --dropcap --maxhits 50 --time 540"
-  },
-  {
-   "name": "wo2_33_W13_L6",
-   "solver": "wo2",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 7200,
-   "args": "mitm 3 3 13 6 --mirror --threads 4 --time 6600"
-  },
-  {
-   "name": "wo2_33_W14_L6",
-   "solver": "wo2",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 14400,
-   "args": "mitm 3 3 14 6 --mirror --threads 4 --time 13800"
-  },
-  {
-   "name": "wo2_33_W15_L6_f0",
+   "name": "wo2_33_W17_L6_f0",
    "solver": "wo2",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 15 6 --mirror --threads 4 --fshard 0/4 --time 19800"
+   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 0/8 --time 19800"
   },
   {
-   "name": "wo2_33_W15_L6_f1",
+   "name": "wo2_33_W17_L6_f1",
    "solver": "wo2",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 15 6 --mirror --threads 4 --fshard 1/4 --time 19800"
+   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 1/8 --time 19800"
   },
   {
-   "name": "wo2_33_W15_L6_f2",
+   "name": "wo2_33_W17_L6_f2",
    "solver": "wo2",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 15 6 --mirror --threads 4 --fshard 2/4 --time 19800"
+   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 2/8 --time 19800"
   },
   {
-   "name": "wo2_33_W15_L6_f3",
+   "name": "wo2_33_W17_L6_f3",
    "solver": "wo2",
    "spec": "tools/longrun/wo2/wo2.cpp",
    "timeout": 21000,
-   "args": "mitm 3 3 15 6 --mirror --threads 4 --fshard 3/4 --time 19800"
+   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 3/8 --time 19800"
+  },
+  {
+   "name": "wo2_33_W17_L6_f4",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 21000,
+   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 4/8 --time 19800"
+  },
+  {
+   "name": "wo2_33_W17_L6_f5",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 21000,
+   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 5/8 --time 19800"
+  },
+  {
+   "name": "wo2_33_W17_L6_f6",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 21000,
+   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 6/8 --time 19800"
+  },
+  {
+   "name": "wo2_33_W17_L6_f7",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 21000,
+   "args": "mitm 3 3 17 6 --mirror --threads 4 --fshard 7/8 --time 19800"
   }
  ]
 }
