@@ -8,6 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       jobs: ${{ steps.j.outputs.jobs }}
+      parked1: ${{ steps.j.outputs.parked1 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,7 +28,7 @@ jobs:
           git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null || BEFORE=HEAD^
           rc=0; git diff --quiet "$BEFORE" HEAD -- tools/longrun/jobs.json || rc=$?
           if [ "$rc" -gt 1 ]; then echo "::error::plan: cannot diff jobs.json against $BEFORE"; exit 1; fi
-          jobs='[]'
+          jobs='[]'; parked1=false
           if [ "$rc" = 1 ]; then
             jobs=$(jq -c --arg a "$ATTEMPT" 'if type == "array" then . elif $a == "1" then [] else .jobs end' tools/longrun/jobs.json)
             parked1=$(jq --arg a "$ATTEMPT" 'type == "object" and .park == true and $a == "1"' tools/longrun/jobs.json)
@@ -35,6 +36,7 @@ jobs:
           fi
           echo "planned $(jq length <<< "$jobs") jobs (attempt $ATTEMPT, jobs.json changed: $([ "$rc" = 1 ] && echo yes || echo no))"
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+          echo "parked1=$parked1" >> "$GITHUB_OUTPUT"
   run:
     needs: plan
     if: needs.plan.outputs.jobs != '[]'
@@ -115,9 +117,12 @@ jobs:
         with:
           name: ${{ matrix.job.name }}
           path: out.txt
+  # A park's attempt 1 runs no feed, so its run completes as soon as it is planned (feed.py starts a park only
+  # once its run completed; a queued feed job of its own kept it waiting for a free runner). The backlog commit
+  # that follows every park, or any other run's feed, starts it.
   feed:
-    needs: run
-    if: always()
+    needs: [plan, run]
+    if: always() && needs.plan.outputs.parked1 != 'true'
     runs-on: ubuntu-latest
     permissions:
       actions: write
