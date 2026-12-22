@@ -2,60 +2,172 @@
  "park": true,
  "jobs": [
   {
-   "name": "wo2_33_W18_L6_f0",
-   "solver": "wo2raw",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 21000,
-   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 0/8 --maxhits 5000 --time 16200"
+   "name": "lns_c77h25_25x9_ax0_cpsat_np_p0",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77h25.json tools/longrun/specs/seed_c77h25.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --cols 2,4,6,8,10,12,14,16,18,20,22 --out lns_out.jsonl"
   },
   {
-   "name": "wo2_33_W18_L6_f1",
-   "solver": "wo2raw",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 21000,
-   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 1/8 --maxhits 5000 --time 16200"
+   "name": "lns_c77h25_25x9_ax0_cpsat_np_p1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77h25.json tools/longrun/specs/seed_c77h25.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --cols 1,3,5,7,9,11,13,15,17,19,21,23 --out lns_out.jsonl"
   },
   {
-   "name": "wo2_33_W18_L6_f2",
-   "solver": "wo2raw",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 21000,
-   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 2/8 --maxhits 5000 --time 16200"
+   "name": "lns_c77h25_25x9_ax1_cpsat_np",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77h25.json tools/longrun/specs/seed_c77h25.txt",
+   "timeout": 300,
+   "args": "--bands 4,6,8 --axes 1 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --out lns_out.jsonl"
   },
   {
-   "name": "wo2_33_W18_L6_f3",
-   "solver": "wo2raw",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 21000,
-   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 3/8 --maxhits 5000 --time 16200"
+   "name": "lns_c77h25_25x9_ax0_own_p0",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77h25.json tools/longrun/specs/seed_c77h25.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine own --seeds 2 --cols 2,4,6,8,10,12,14,16,18,20,22 --out lns_out.jsonl"
   },
   {
-   "name": "wo2_33_W18_L6_f4",
-   "solver": "wo2raw",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 21000,
-   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 4/8 --maxhits 5000 --time 16200"
+   "name": "lns_c77h25_25x9_ax0_own_p1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77h25.json tools/longrun/specs/seed_c77h25.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine own --seeds 2 --cols 1,3,5,7,9,11,13,15,17,19,21,23 --out lns_out.jsonl"
   },
   {
-   "name": "wo2_33_W18_L6_f5",
-   "solver": "wo2raw",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 21000,
-   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 5/8 --maxhits 5000 --time 16200"
+   "name": "lns_c77h25_25x9_ax1_own",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77h25.json tools/longrun/specs/seed_c77h25.txt",
+   "timeout": 300,
+   "args": "--bands 4,6,8 --axes 1 --drop 1 --budget 18000 --engine own --seeds 2 --out lns_out.jsonl"
   },
   {
-   "name": "wo2_33_W18_L6_f6",
-   "solver": "wo2raw",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 21000,
-   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 6/8 --maxhits 5000 --time 16200"
+   "name": "lns_c77i25_25x9_ax0_cpsat_np_p0",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77i25.json tools/longrun/specs/seed_c77i25.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --cols 2,4,6,8,10,12,14,16,18,20,22 --out lns_out.jsonl"
   },
   {
-   "name": "wo2_33_W18_L6_f7",
-   "solver": "wo2raw",
-   "spec": "tools/longrun/wo2/wo2.cpp",
-   "timeout": 21000,
-   "args": "mitm 3 3 18 6 --mirror --threads 4 --fshard 7/8 --maxhits 5000 --time 16200"
+   "name": "lns_c77i25_25x9_ax0_cpsat_np_p1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77i25.json tools/longrun/specs/seed_c77i25.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --cols 1,3,5,7,9,11,13,15,17,19,21,23 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77i25_25x9_ax1_cpsat_np",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77i25.json tools/longrun/specs/seed_c77i25.txt",
+   "timeout": 300,
+   "args": "--bands 4,6,8 --axes 1 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77i25_25x9_ax0_own_p0",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77i25.json tools/longrun/specs/seed_c77i25.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine own --seeds 2 --cols 2,4,6,8,10,12,14,16,18,20,22 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77i25_25x9_ax0_own_p1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77i25.json tools/longrun/specs/seed_c77i25.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine own --seeds 2 --cols 1,3,5,7,9,11,13,15,17,19,21,23 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77i25_25x9_ax1_own",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77i25.json tools/longrun/specs/seed_c77i25.txt",
+   "timeout": 300,
+   "args": "--bands 4,6,8 --axes 1 --drop 1 --budget 18000 --engine own --seeds 2 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77j22_22x11_ax0_cpsat_np_p0",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77j22.json tools/longrun/specs/seed_c77j22.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --cols 2,4,6,8,10,12,14,16,18,20 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77j22_22x11_ax0_cpsat_np_p1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77j22.json tools/longrun/specs/seed_c77j22.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --cols 1,3,5,7,9,11,13,15,17,19 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77j22_22x11_ax1_cpsat_np",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77j22.json tools/longrun/specs/seed_c77j22.txt",
+   "timeout": 300,
+   "args": "--bands 4,6,8 --axes 1 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77j22_22x11_ax0_own_p0",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77j22.json tools/longrun/specs/seed_c77j22.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine own --seeds 2 --cols 2,4,6,8,10,12,14,16,18,20 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77j22_22x11_ax0_own_p1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77j22.json tools/longrun/specs/seed_c77j22.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine own --seeds 2 --cols 1,3,5,7,9,11,13,15,17,19 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c77j22_22x11_ax1_own",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c77j22.json tools/longrun/specs/seed_c77j22.txt",
+   "timeout": 300,
+   "args": "--bands 4,6,8 --axes 1 --drop 1 --budget 18000 --engine own --seeds 2 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c88b27_27x8_ax0_cpsat_np_p0",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c88b27.json tools/longrun/specs/seed_c88b27.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --cols 2,4,6,8,10,12,14,16,18,20,22,24 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c88b27_27x8_ax0_cpsat_np_p1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c88b27.json tools/longrun/specs/seed_c88b27.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --cols 1,3,5,7,9,11,13,15,17,19,21,23,25 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c88b27_27x8_ax1_cpsat_np",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c88b27.json tools/longrun/specs/seed_c88b27.txt",
+   "timeout": 300,
+   "args": "--bands 4,6,8 --axes 1 --drop 1 --budget 18000 --engine cpsat_np --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c88b27_27x8_ax0_own_p0",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c88b27.json tools/longrun/specs/seed_c88b27.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine own --seeds 2 --cols 2,4,6,8,10,12,14,16,18,20,22,24 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c88b27_27x8_ax0_own_p1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c88b27.json tools/longrun/specs/seed_c88b27.txt",
+   "timeout": 300,
+   "args": "--bands 6,8,10,12 --axes 0 --drop 1 --budget 18000 --engine own --seeds 2 --cols 1,3,5,7,9,11,13,15,17,19,21,23,25 --out lns_out.jsonl"
+  },
+  {
+   "name": "lns_c88b27_27x8_ax1_own",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c88b27.json tools/longrun/specs/seed_c88b27.txt",
+   "timeout": 300,
+   "args": "--bands 4,6,8 --axes 1 --drop 1 --budget 18000 --engine own --seeds 2 --out lns_out.jsonl"
   }
  ]
 }
