@@ -1,28 +1,68 @@
-{"park": true, "jobs": [
-{"name": "fold33_17x3_s6cal_00", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 0:1 --workers 4"},
-{"name": "fold33_17x3_s6cal_01", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 1:2 --workers 4"},
-{"name": "fold33_17x3_s6cal_02", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 2:3 --workers 4"},
-{"name": "fold33_17x3_s6cal_03", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 3:4 --workers 4"},
-{"name": "fold33_17x3_s6cal_04", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 4:5 --workers 4"},
-{"name": "fold33_17x3_s6cal_05", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 5:6 --workers 4"},
-{"name": "fold33_17x3_s6cal_06", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 6:7 --workers 4"},
-{"name": "fold33_17x3_s6cal_07", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 7:8 --workers 4"},
-{"name": "fold33_17x3_s6cal_08", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 8:9 --workers 4"},
-{"name": "fold33_17x3_s6cal_09", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 9:10 --workers 4"},
-{"name": "fold33_17x3_s6cal_10", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 10:11 --workers 4"},
-{"name": "fold33_17x3_s6cal_11", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 11:12 --workers 4"},
-{"name": "fold33_17x3_s6cal_12", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 12:13 --workers 4"},
-{"name": "fold33_17x3_s6cal_13", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 13:14 --workers 4"},
-{"name": "fold33_17x3_s6cal_14", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 14:15 --workers 4"},
-{"name": "fold33_17x3_s6cal_15", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 15:16 --workers 4"},
-{"name": "fold33_17x3_s6cal_16", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 16:17 --workers 4"},
-{"name": "fold33_17x3_s6cal_17", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 17:18 --workers 4"},
-{"name": "fold33_17x3_s6cal_18", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 18:19 --workers 4"},
-{"name": "fold33_17x3_s6cal_19", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 19:20 --workers 4"},
-{"name": "fold33_17x3_s6cal_20", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 20:21 --workers 4"},
-{"name": "fold33_17x3_s6cal_21", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 21:22 --workers 4"},
-{"name": "fold33_17x3_s6cal_22", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 22:23 --workers 4"},
-{"name": "fold33_17x3_s6cal_23", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 23:24 --workers 4"},
-{"name": "fold33_17x3_s6cal_24", "solver": "net", "spec": "tools/longrun/census/off33_s6_cal.txt", "timeout": 10800, "args": "--fold --box 3:17:3:0:0 --range 24:25 --workers 4"},
-{"name": "fold33_18x3_ctrl_8jyy9y", "solver": "net", "spec": "tools/longrun/census/net_8jyy9y.txt", "timeout": 10800, "args": "--fold --box 3:18:3:0:0 --workers 4"}
-]}
+{
+ "park": true,
+ "jobs": [
+  {
+   "name": "wo2_gates",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 3600,
+   "args": "--gates"
+  },
+  {
+   "name": "wo2_22_pos_W5",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 600,
+   "args": "mitm 2 3 5 2 --in 1,2 --out 0,1 --time 540"
+  },
+  {
+   "name": "wo2_22_neg_W4_dropcap",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 600,
+   "args": "mitm 2 3 4 2 --in 1,2 --out 0,1 --dropcap --maxhits 50 --time 540"
+  },
+  {
+   "name": "wo2_33_W13_L6",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 7200,
+   "args": "mitm 3 3 13 6 --mirror --threads 4 --time 6600"
+  },
+  {
+   "name": "wo2_33_W14_L6",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 14400,
+   "args": "mitm 3 3 14 6 --mirror --threads 4 --time 13800"
+  },
+  {
+   "name": "wo2_33_W15_L6_f0",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 21000,
+   "args": "mitm 3 3 15 6 --mirror --threads 4 --fshard 0/4 --time 19800"
+  },
+  {
+   "name": "wo2_33_W15_L6_f1",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 21000,
+   "args": "mitm 3 3 15 6 --mirror --threads 4 --fshard 1/4 --time 19800"
+  },
+  {
+   "name": "wo2_33_W15_L6_f2",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 21000,
+   "args": "mitm 3 3 15 6 --mirror --threads 4 --fshard 2/4 --time 19800"
+  },
+  {
+   "name": "wo2_33_W15_L6_f3",
+   "solver": "wo2",
+   "spec": "tools/longrun/wo2/wo2.cpp",
+   "timeout": 21000,
+   "args": "mitm 3 3 15 6 --mirror --threads 4 --fshard 3/4 --time 19800"
+  }
+ ]
+}

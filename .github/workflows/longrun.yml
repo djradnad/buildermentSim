@@ -77,6 +77,20 @@ jobs:
         run: tools/longrun/census/run.sh ${{ matrix.job.spec }} ${{ matrix.job.timeout }} > out.txt 2>&1 || true
       - if: matrix.job.solver == 'sf1'
         run: make -C ownsolver && timeout 10700 python tools/longrun/sf1/sf1chain.py . ${{ matrix.job.spec }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      # 18.AB/18.AC: wo2 (OpenMP). ab_run.py streams and exact_checks every grid it prints; args --gates runs ab_gates.py.
+      # The runner's cores, RAM and the file hashes go first; python -u keeps the log of a killed job.
+      - if: matrix.job.solver == 'wo2'
+        run: |
+          g++ -O2 -march=native -std=c++17 -fopenmp -o wo2 tools/longrun/wo2/wo2.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/wo2/*
+            if [ "${{ matrix.job.args }}" = "--gates" ]; then
+              BMROOT=$GITHUB_WORKSPACE timeout ${{ matrix.job.timeout }} python3 -u tools/longrun/wo2/ab_gates.py ./wo2
+            else
+              BMROOT=$GITHUB_WORKSPACE timeout ${{ matrix.job.timeout }} python3 -u tools/longrun/wo2/ab_run.py ./wo2 ${{ matrix.job.args }}
+            fi
+            echo "EXIT $? (124: timeout)"
+          } > out.txt 2>&1 || true
       - if: matrix.job.solver == 'bpget'
         run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       # The whole output up to 2 MB (a tail cut the start of long per-class lists), then its summary lines.
@@ -84,7 +98,7 @@ jobs:
         run: |
           head -c 2000000 out.txt
           [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
-          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK)' out.txt | tail -n 400 || true
+          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE)' out.txt | tail -n 400 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
