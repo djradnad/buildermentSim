@@ -574,6 +574,51 @@ static bool minsplit_rules(bool& changed) {
     return true;
 }
 
+// --minbranch K (RESEARCH 18.U): at least K branching splitter tiles, a splitter with >= 2 of its 3 output sides on a
+// tile (or out port) that can accept from it; census s counts only these, as an arity-1 splitter is contracted. Fewer
+// than K tiles that can still branch is a conflict; exactly K restricts each to its splitter values that can branch.
+// The reason, per tile that cannot branch, is its missing splitter values and, for each splitter value it holds, the
+// output sides that cannot accept; a forced tile's reason adds those sides for each of its own splitter values it loses.
+int min_branch = 0;
+long long mb_fails = 0, mb_forces = 0;
+static Mask branch_vals(int p) {          // the splitter values of p that can branch
+    Mask ok = 0;
+    for (int o = 0; o < 4; o++) {
+        if (!(dom[p] & BIT(VAL(KS, o)))) continue;
+        int n = out_possible(p, o) + out_possible(p, (o + 1) & 3) + out_possible(p, (o + 3) & 3);
+        if (n >= 2) ok |= BIT(VAL(KS, o));
+    }
+    return ok;
+}
+static void branch_why(int p, Mask skip, Pairs& why) {   // why p's splitter values outside skip cannot branch
+    for (int o = 0; o < 4; o++) {
+        Mask v = BIT(VAL(KS, o));
+        if (v & skip) continue;
+        if (!(dom[p] & v)) { why.push_back({p, v}); continue; }
+        for (int d : {o, (o + 1) & 3, (o + 3) & 3}) {
+            int q = nb(p, d);
+            if (q >= 0 && !acc_poss(q, d)) { why.push_back({q, ACC[d]}); yfail(macc[q][d], why); }
+        }
+    }
+}
+static bool minbranch_rules(bool& changed) {
+    static Pairs why, wp;
+    static Mask okv[MAXN];
+    int cnt = 0;
+    for (int p = 0; p < N; p++) cnt += (okv[p] = branch_vals(p)) != 0;
+    if (cnt > min_branch) return true;
+    why.clear();
+    if (R_ON) for (int p = 0; p < N; p++) if (!okv[p]) branch_why(p, 0, why);
+    if (cnt < min_branch) { mb_fails++; if (R_ON) { CR_dec = false; CRp = why; } return false; }
+    for (int p = 0; p < N; p++) {                  // p must branch: the others cannot, nor can p's other splitter values
+        if (!okv[p] || !(dom[p] & ~okv[p])) continue;
+        mb_forces++;
+        if (R_ON) { wp = why; branch_why(p, okv[p] | ~dom[p], wp); }
+        if (!setdom(p, dom[p] & okv[p], changed, R_ON ? &wp : nullptr)) return false;
+    }
+    return true;
+}
+
 // ------------------------------------------------------------------ reachability
 static int qbuf[MAXN];
 static void bfs_fwd(const vector<int>& starts, vector<char>& seen) {
@@ -2329,7 +2374,7 @@ static bool lcg_lp() {
 // ------------------------------------------------------------------ propagation fixpoint
 // Supports depend on the neighbours and on the cells up to REACH along each line (hops), so only cells near a change
 // since lf_qhead are checked again.
-int lf_step = 0;   // the local_fix step that ran last (FAIL0SPLIT): 0 support, 1 unit, 2 count, 3 c1, 4 sat, 5 outsplit, 6 nogood, 7 minsplit
+int lf_step = 0;   // the local_fix step that ran last (FAIL0SPLIT): 0 support, 1 unit, 2 count, 3 c1, 4 sat, 5 outsplit, 6 nogood, 7 minsplit, 8 minbranch
 static bool local_fix() {
     static vector<char> mark;
     static vector<int> todo;
@@ -2369,6 +2414,7 @@ static bool local_fix() {
         lf_step = 2; if (NY && !count_rules(changed)) return false;
         lf_step = 3; if (!c1lines.empty() && !c1_rules(changed)) return false;
         lf_step = 7; if (min_split && !minsplit_rules(changed)) return false;
+        lf_step = 8; if (min_branch && !minbranch_rules(changed)) return false;
         bool sr = use_sat && !(lcg_on && lcg_lean) && !NY;   // (the checks without reasons know no machines)
         lf_step = 4; if (sr && !sat_rules(changed)) return false;
         lf_step = 5; if (sr && !outsplit_rules(changed)) return false;
@@ -2955,7 +3001,7 @@ static void learn_from_fail(int code) {
     learned++;
     learned_len += ng.size();
 }
-long long fail_by_code[8], fail0_split[8];
+long long fail_by_code[8], fail0_split[9];
 static void on_prop_fail() {
     int code = fail_code;
     fail_by_code[code]++;
@@ -4142,6 +4188,7 @@ int main(int argc, char** argv) {
         else if (a == "--dupstat") dupstat = true;
         else if (a == "--storage") {}                                  // read before init_masks (storage pieces T0-T3)
         else if (a == "--minsplit" && i + 1 < argc) min_split = atoi(argv[++i]);
+        else if (a == "--minbranch" && i + 1 < argc) min_branch = atoi(argv[++i]);
         else if (a == "--lpmax" && i + 1 < argc) lp_maxvars = atoi(argv[++i]);
         else if (a == "--machines-json" && i + 1 < argc) geofile = argv[++i];
     }
@@ -4293,6 +4340,7 @@ int main(int argc, char** argv) {
     if (use_cdcl) printf("CDCL conflicts %lld learned %lld avglen %.1f badreasons %lld gexpl %lld/%lld lcg %lld/%lld lp %lld/%lld/%lld mindrop %lld/%lld reprobe %lld/%lld %.1fs\n", conflicts, learned_cdcl, learned_cdcl ? (double)learned_cdcl_len / learned_cdcl : 0.0, bad_reasons, gexpl, gexpl_checks, lcg_props, lcg_fails, lcglp_calls, lcglp_prunes, lcglp_warm, min_dropped, bin_dropped, rp_probes, rp_fixed, reprobe_time);
     if (c1_on) printf("C1 lines %zu fails %lld forces %lld\n", c1lines.size(), c1_fails, c1_forces);
     if (min_split) printf("MINSPLIT %d fails %lld forces %lld (FAIL0SPLIT minsplit %lld)\n", min_split, ms_fails, ms_forces, fail0_split[7]);
+    if (min_branch) printf("MINBRANCH %d fails %lld forces %lld (FAIL0SPLIT minbranch %lld)\n", min_branch, mb_fails, mb_forces, fail0_split[8]);
     if (cs_on) printf("CUBESEQ kept %lld dropped %lld\n", cs_kept, cs_dropped);
     if (checkmin) printf("CHECKMIN checked %lld fail %lld items %lld\n", val_checked, val_fail, val_fail_items);
     if (inproc_on) printf("INPROC calls %lld rootdel %lld rootitems %lld subsumed %lld strengthened %lld itemsremoved %lld checked %lld fail %lld\n", ip_calls, ip_rootdel, ip_rootitems, ip_sub, ip_str, ip_strrem, ip_chk, ip_chkfail);
