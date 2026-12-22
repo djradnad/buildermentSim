@@ -6,7 +6,11 @@
    no splitter with all slots into one sink; every splitter input <= 1 belt; output b gets exactly 1/m of each input.
    BFS discovery labelling + sorted targets within an arc group; prune with partial-flow lower bounds.
    Prints raw solutions "k: ... | t: ..." (t codes: j for splitter j, S+b for output b).
-   usage: netenum_c n m S [timeout_s] [maxk]
+   usage: netenum_c n m S [timeout_s] [maxk] [shard K i depth d [sub K2 i2 depth d2]] [countprefixes d]
+   shard: keep only the search prefixes at depth d (calls of rec(d), in DFS order) with index = i mod K; sub splits a
+   shard the same way at a deeper depth d2. A network can be found in several shards under different labels, so shard
+   output lines end with " | c: <canonical key>" and the census is the union of the shards' distinct keys.
+   countprefixes d: count the prefixes at depth d and stop.
 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -30,6 +34,8 @@ static double Y[MAXS][MAXN];
 static long long nodes = 0, nsol = 0;
 static double deadline;
 static int timed_out = 0;
+static int shK = 0, shI, shD, subK = 0, subI, subD, cpD = -1;
+static long long pc1 = 0, pc2 = 0;
 #define EPS 1e-9
 
 typedef __int128 I;
@@ -220,6 +226,7 @@ static void emit(void) {
     for (int j = 0; j < S; j++) printf(" %d", K[j]);
     printf(" | t:");
     for (int a = 0; a < qlen; a++) printf(" %d", tgt[a]);
+    if (shK) { printf(" | c:"); for (int x = 0; x < FL; x++) printf(" %d", best[x]); }
     printf("\n");
 }
 
@@ -227,6 +234,9 @@ static void rec(int pos) {
     nodes++;
     if ((nodes & 4095) == 0 && now() > deadline) timed_out = 1;
     if (timed_out) return;
+    if (pos == cpD) { pc1++; return; }
+    if (shK && pos == shD && pc1++ % shK != shI) return;
+    if (subK && pos == subD && pc2++ % subK != subI) return;
     if (pos == qlen) {
         if (disc == S && odisc == m && flows() && outs_ok(1)) emit();
         return;
@@ -281,7 +291,21 @@ static void rec(int pos) {
 int main(int argc, char **argv) {
     n = atoi(argv[1]); m = atoi(argv[2]); S = atoi(argv[3]);
     double tmo = argc > 4 ? atof(argv[4]) : 600;
-    if (argc > 5) maxk = atoi(argv[5]);
+    int ai = 4;
+    if (argc > ai && strchr("0123456789.", argv[ai][0])) tmo = atof(argv[ai++]);
+    if (argc > ai && strchr("0123456789", argv[ai][0])) maxk = atoi(argv[ai++]);
+    for (; ai < argc; ai++) {
+        if (!strcmp(argv[ai], "shard") && ai + 4 < argc && !strcmp(argv[ai + 3], "depth")) {
+            shK = atoi(argv[ai + 1]); shI = atoi(argv[ai + 2]); shD = atoi(argv[ai + 4]); ai += 4;
+        } else if (!strcmp(argv[ai], "sub") && ai + 4 < argc && !strcmp(argv[ai + 3], "depth")) {
+            subK = atoi(argv[ai + 1]); subI = atoi(argv[ai + 2]); subD = atoi(argv[ai + 4]); ai += 4;
+        } else if (!strcmp(argv[ai], "countprefixes") && ai + 1 < argc) {
+            cpD = atoi(argv[++ai]);
+        } else { fprintf(stderr, "netenum_x: bad argument %s\n", argv[ai]); return 2; }
+    }
+    if ((shK && (shK < 1 || shI < 0 || shI >= shK || shD < 1)) || (subK && (!shK || subK < 1 || subI < 0 || subI >= subK || subD <= shD))) {
+        fprintf(stderr, "netenum_x: bad shard (needs 0 <= i < K, depth >= 1; sub needs a shard and a deeper depth)\n"); return 2;
+    }
     r = (double)m / n; if (r > 1) r = 1;
     for (int i = 0; i < n; i++) { qtype[i] = 0; qa[i] = i; qslot[i] = 0; }
     qlen = n;
@@ -290,6 +314,10 @@ int main(int argc, char **argv) {
     rec(0);
     fprintf(stderr, "# n=%d m=%d S=%d distinct=%lld raw=%lld nodes=%lld time=%.1f status=%s\n", n, m, S, ndistinct, nsol, nodes,
             now() - t0, timed_out ? "TIMEOUT" : "COMPLETE");
-    printf("# status %s distinct %lld raw %lld nodes %lld time %.1f\n", timed_out ? "TIMEOUT" : "COMPLETE", ndistinct, nsol, nodes, now() - t0);
+    if (cpD >= 0) { printf("# prefixes %d %lld nodes %lld time %.1f status %s\n", cpD, pc1, nodes, now() - t0, timed_out ? "TIMEOUT" : "COMPLETE"); return 0; }
+    printf("# status %s distinct %lld raw %lld nodes %lld time %.1f", timed_out ? "TIMEOUT" : "COMPLETE", ndistinct, nsol, nodes, now() - t0);
+    if (shK) printf(" shard %d %d depth %d prefixes %lld", shK, shI, shD, pc1);
+    if (subK) printf(" sub %d %d depth %d prefixes %lld", subK, subI, subD, pc2);
+    printf("\n");
     return 0;
 }
