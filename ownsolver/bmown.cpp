@@ -13,6 +13,8 @@
 #include <chrono>
 #include <cmath>
 #include <cfenv>
+#include <sys/wait.h>
+#include <unistd.h>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -78,6 +80,10 @@ long long D;
 vector<Port> fixedPorts;
 vector<vector<vector<Port>>> portGroups;     // groups -> options -> ports
 vector<pair<int, Mask>> fixedTiles;
+vector<pair<int, Mask>> premises;     // --premises FILE: root removals "C cell mask" (the --checkreasons child)
+struct LeafPrem { int kind, p, d, c, side; long long b; Mask mask; };
+vector<vector<pair<int, Mask>>> prem_clauses;   // --premises: link literals as nogoods (set by init_domains)
+vector<LeafPrem> leaf_prem;           // --premises: "L kind p d mask" (link literal) and "B kind p d c side b" (flow bound)
 
 // active port layout
 int portKind[MAXN][4];
@@ -158,8 +164,102 @@ static inline void bin1_add(int y, int x) {
     if (v.size() >= 16 || std::find(v.begin(), v.end(), x) != v.end()) return;
     v.push_back(x); bin1_n++;
 }
+// --checkreasons K (debug): every K-th reasoned restriction and conflict of each rule is kept, and after the search each
+// is re-checked from the root in a fresh --dfs child: premises applied (each item (q, M): q lacks M), the consequence
+// negated (the cell keeps only the removed values; none for a conflict). A FOUND child means the reason is invalid.
+int chk_every = 0, chk_cap = 300;
+int chk_corrupt = 0;                   // negative controls: --reasoncorrupt drops one premise item, --reasoncorruptall all
+bool in_prop = false;
+struct ChkSample { int rule; bool conflict; Pairs prem; int cell; Mask removed; };
+vector<ChkSample> chk_samples;
+static long long chk_seen[32], chk_taken[32];
+static int chk_rule();
+static void chk_take(const Pairs& prem, bool conflict, int cell, Mask removed) {
+    int r = chk_rule();
+    if (chk_seen[r]++ % chk_every || chk_taken[r] >= chk_cap) return;
+    chk_taken[r]++;
+    chk_samples.push_back({r, conflict, prem, cell, removed});
+}
+static const char* CHK_NAME[] = {"support", "unit", "count", "c1", "sat", "outsplit", "nogood", "minsplit", "minbranch",
+                                 "reach", "flow_lb", "flow_ub", "maxflow", "lp", "lpbounds", "lcg", "other"};
+// --witness FILE: a known valid layout of this spec (text grid, two-character codes, '..' empty). Every reason, conflict,
+// bound and learned clause is checked against it as it is made (no search): when all its premises hold on the
+// witness, its consequence must too, else WITNESSFAIL. Literals read by bmown's own definitions (lit_prop), flows exact
+// (leaf_check). An item the witness cannot value (machines, pure-feed literals) makes the check "unknown".
+string wit_file;
+vector<int> wit;                                   // value per cell (tiles, link literals), -1 unknown
+vector<Q> wit_flow;                                // exact flow per bound variable (after lcg_build)
+bool wit_ready = false, wit_cap = false;
+long long wit_chk[17], wit_live[17], wit_bad[17], wit_unk[17], wit_ng = 0, wit_ngbad = 0, wit_ngunk = 0;   // live: premises hold
+long long wit_on[17], wit_onbad[17];               // steps (removals, bounds, fails) taken while the domains still hold the
+long long wit_props = 0;                          // propagations (every rule, global checks included) run to
+bool wit_assume = false;                           // witness, with or without a reason; assume: a probe or DFS branch
+extern vector<long long> fb[2];
+static int wit_lastoff = -1;                       // the cell (or -2 - j: bound) that last showed a disagreement
+static bool wit_agrees() {                         // every domain and bound still holds the witness
+    if (wit_lastoff >= 0 && wit_lastoff < (int)wit.size() && wit[wit_lastoff] >= 0 && !(dom[wit_lastoff] >> wit[wit_lastoff] & 1)) return false;
+    for (int c = 0; c < (int)wit.size(); c++) if (wit[c] >= 0 && !(dom[c] >> wit[c] & 1)) { wit_lastoff = c; return false; }
+    for (size_t j = 0; j < wit_flow.size() && j < fb[0].size(); j++)
+        if (cmpq(wit_flow[j], Q(fb[0][j])) > 0 || cmpq(wit_flow[j], Q(fb[1][j])) < 0) { wit_lastoff = -2 - (int)j; return false; }
+    return true;
+}
+static int wit_item(const pair<int, Mask>& it, bool in) {   // 1 holds, 0 not, -1 unknown; in: nogood item (c in M),
+    if (it.first >= 0) {                                    // else a reason item (c lacks M)
+        if (it.first >= (int)wit.size() || wit[it.first] < 0) return -1;
+        bool has = it.second >> wit[it.first] & 1;
+        return in ? has : !has;
+    }
+    int j = (-1 - it.first) >> 1, side = (-1 - it.first) & 1;
+    if (j >= (int)wit_flow.size()) return -1;
+    int c = cmpq(wit_flow[j], Q((long long)it.second));
+    return side == 0 ? c <= 0 : c >= 0;
+}
+static int wit_all(const Pairs& ps, bool in) {
+    int r = 1;
+    for (auto& it : ps) { int s = wit_item(it, in); if (s == 0) return 0; if (s < 0) r = -1; }
+    return r;
+}
+static void wit_fail(const char* what, int r, const Pairs& ps, int cell, long long info) {
+    printf("WITNESSFAIL rule %s %s cell %d %lld items", r < 17 ? CHK_NAME[r] : "learned", what, cell, info);
+    for (auto& it : ps) printf(" (%d,%llu)", it.first, (unsigned long long)it.second);
+    printf("\n");
+}
+static void wit_check(const Pairs& why, int p, Mask removed) {   // p < 0: a conflict
+    int r = chk_rule(), a = wit_all(why, false);
+    wit_chk[r]++;
+    if (a == 0) return;
+    wit_live[r] += a == 1;
+    if (p >= 0 && (p >= (int)wit.size() || wit[p] < 0)) { wit_unk[r]++; return; }
+    if (p >= 0 && !(removed >> wit[p] & 1)) return;
+    if (a < 0) { wit_unk[r]++; return; }
+    wit_bad[r]++;
+    wit_fail(p < 0 ? "conflict" : "restrict", r, why, p, (long long)removed);
+}
+static void wit_bound(int j, int side, long long v, const Pairs& why) {
+    if (j >= (int)wit_flow.size()) return;
+    int r = chk_rule(), c = cmpq(wit_flow[j], Q(v)), a = wit_all(why, false);
+    wit_chk[r]++;
+    wit_live[r] += a == 1;
+    if (a == 0 || (side == 0 ? c <= 0 : c >= 0)) return;
+    if (a < 0) { wit_unk[r]++; return; }
+    wit_bad[r]++;
+    wit_fail(side == 0 ? "bound_hi" : "bound_lo", r, why, j, v);
+}
+static void wit_clause(const Pairs& ng) {
+    int a = wit_all(ng, true);
+    wit_ng++;
+    if (a < 0) wit_ngunk++;
+    if (a == 1) { wit_ngbad++; wit_fail("clause", 17, ng, -1, 0); }
+}
 static inline bool setdom(int p, Mask m, bool& changed, const Pairs* why = nullptr) {
     if (m == dom[p]) return true;
+    if (chk_every && R_ON && why && !deciding && m) chk_take(*why, false, p, dom[p] & ~m);
+    if (wit_ready && R_ON && why && !deciding) wit_check(*why, p, dom[p] & ~m);
+    if (wit_ready && !deciding && !wit_assume && p < (int)wit.size() && wit_agrees()) {   // a step taken on the witness
+        int r = chk_rule();
+        wit_on[r]++;
+        if (wit[p] >= 0 && !(m >> wit[p] & 1)) { wit_onbad[r]++; wit_fail("removes_witness", r, why ? *why : Pairs(), p, (long long)(dom[p] & ~m)); }
+    }
     if (!m) {
         if (R_ON) {
             if (why == nullptr || deciding) CR_dec = true;
@@ -217,6 +317,12 @@ static inline bool setb(int j, int side, long long v, const Pairs& why) {
     v = dnorm(side, v);
     long long& cur = fb[side][j];
     if (side == 0 ? v >= cur : v <= cur) return true;
+    if (wit_ready) wit_bound(j, side, v, why);
+    if (wit_ready && !wit_assume && j < (int)wit_flow.size() && wit_agrees()) {   // a bound set on the witness
+        int r = chk_rule(), c = cmpq(wit_flow[j], Q(v));
+        wit_on[r]++;
+        if (side == 0 ? c > 0 : c < 0) { wit_onbad[r]++; wit_fail("bound_excludes_witness", r, why, j, v); }
+    }
     long long other = fb[side ^ 1][j];
     if (side == 0 ? v < other : v > other) {
         CR_dec = false; CRp = why; CRp.push_back(side == 1 ? hi_item(j) : make_pair(aenc(j, 1), (Mask)other));
@@ -2422,7 +2528,22 @@ static bool local_fix() {
     }
     return true;
 }
+static bool propagate_();
 static bool propagate() {
+    in_prop = true;
+    bool ok = propagate_();
+    if (wit_ready && !wit_assume) {                    // --witness: a fail while every domain still holds the witness
+        int r = chk_rule();
+        bool ag = wit_agrees();                        // the end on a state holding the witness
+        if (ok && ag) wit_props++;
+        if (!ok && ag) { wit_onbad[r]++; wit_fail("fails_on_witness", r, CR_dec ? Pairs() : CRp, -1, 0); }
+    }
+    in_prop = false;
+    return ok;
+}
+
+static int chk_rule() { return !in_prop ? 16 : fail_code == 0 ? lf_step : 8 + fail_code; }
+static bool propagate_() {
     fail_code = 0;
     while (true) {
         if (!local_fix()) return false;
@@ -2476,6 +2597,7 @@ static bool propagate() {
 }
 
 // ------------------------------------------------------------------ exact leaf check (check.py semantics)
+static bool wit_build();
 // returns 1 ok, 0 fail, -1 uncertain (overflow)
 // Machines (as tests/common.machine_check): the piece in front of a machine output gets make as a source, a piece's push
 // into a machine input is one of its outputs (a splitter counts it in its share), and each machine must get exactly
@@ -2604,6 +2726,50 @@ static int leaf_check() {
             if (cmpq(got[y][c], Q((long long)mtypes[places[y].type].need[c])) != 0) return qctx.overflow ? -1 : 0;
     }
     if (qctx.overflow) return -1;
+    if (!leaf_prem.empty() || wit_cap) {            // --premises / --witness: link and flow items, read on the finished grid
+        auto tile_is = [&](int p, int kind, int d) { return p >= 0 && dom[p] == BIT(VAL(kind, d)); };
+        auto exit_of = [&](int r, int d) { for (int s = 1; s <= REACH; s++) { int q = nbn(r, d, s); if (q < 0) return -1; if (tile_is(q, KO, d)) return s; } return -1; };
+        auto flow = [&](const LeafPrem& L, int c) -> Q {          // the key's exact flow of commodity c, in D units
+            int p = L.p, d = L.d;
+            if (L.kind == 0) {
+                int q = nb(p, d), i = idx[p];
+                if (i < 0 || q < 0 || !(dom[p] & PUSH[d]) || !(dom[q] & ACC[d])) return Q(0);
+                return KIND(only(dom[p])) == KS ? mulq(A[i][n + c], Q((i128)1, (i128)nout[i])) : A[i][n + c];
+            }
+            if (L.kind == 1) return tile_is(p, KI, d) ? A[idx[p]][n + c] : Q(0);
+            if (L.kind == 2) return tile_is(p, KO, d) ? A[idx[p]][n + c] : Q(0);
+            Q t(0);                                                 // channel p -> p+d: an I d at p - k d whose exit is past p
+            for (int k = 0; k < REACH; k++) { int r = nbn(p, OPP(d), k); if (r < 0) break; if (tile_is(r, KI, d) && exit_of(r, d) > k) t = addq(t, A[idx[r]][n + c]); }
+            return t;
+        };
+        auto present = [&](int kind, int p, int d) {        // a link literal by lit_prop's definition
+            if (kind == 0) { int q = nb(p, d); return q >= 0 && (dom[p] & PUSH[d]) && (dom[q] & ACC[d]); }
+            for (int a = 0; a < REACH; a++) {                   // channel: an I d at p - a d, an O d at p + b d, a + b <= REACH
+                int r = nbn(p, OPP(d), a);
+                if (r < 0) break;
+                if (!tile_is(r, KI, d)) continue;
+                for (int b = 1; a + b <= REACH; b++) { int q = nbn(p, d, b); if (q < 0) break; if (tile_is(q, KO, d)) return true; }
+            }
+            return false;
+        };
+        if (wit_cap) {                                          // --witness: every key's literal and exact flows
+            wit_flow.assign(fkeys.size() * NC, Q(0));
+            for (size_t k = 0; k < fkeys.size(); k++) {
+                auto& fk = fkeys[k];
+                for (int c = 0; c < NC; c++) wit_flow[k * NC + c] = flow({fk.kind, fk.p, fk.d, c, 0, 0, 0}, c);
+                if (key_lit[k] >= 0 && key_lit[k] < (int)wit.size()) wit[key_lit[k]] = present(fk.kind, fk.p, fk.d);
+            }
+        }
+        for (auto& L : leaf_prem) {
+            if (L.c < 0) {                                          // link literal: lacks mask (bit 0 absent, bit 1 present)
+                if (L.mask & BIT(present(L.kind, L.p, L.d))) return 0;
+            } else {                                                // bound atom: side 0 flow <= b, side 1 flow >= b
+                int cmp = cmpq(flow(L, L.c), Q((long long)L.b));
+                if (L.side == 0 ? cmp > 0 : cmp < 0) return 0;
+            }
+        }
+        if (qctx.overflow) return -1;
+    }
     return 1;
 }
 
@@ -2911,7 +3077,7 @@ static bool probe_all() {
                 if (!(dom[p] & BIT(v))) continue;
                 size_t mk = trail.size();
                 bool ch = false;
-                setdom(p, BIT(v), ch);
+                wit_assume = true; setdom(p, BIT(v), ch); wit_assume = false;
                 probes++;
                 if ((probes & 7) == 0 && chrono::duration<double>(chrono::steady_clock::now() - t0).count() > timeout) { timed_out = true; undo(mk); return true; }
                 bool lp = use_lp; use_lp = probe_lp;                   // the LP per probe costs more than it removes
@@ -3076,7 +3242,7 @@ static int dfs() {
         if (!(dom[p] & BIT(v))) continue;
         bool ch = false;
         size_t m2 = trail.size();
-        setdom(p, BIT(v), ch);
+        wit_assume = true; setdom(p, BIT(v), ch); wit_assume = false;
         path.push_back({p, v, true});
         long long f0 = fails;
         int r = dfs();
@@ -3766,6 +3932,7 @@ static int cdcl_solve() {
     if (probe_depth >= 0) { if (!probe_all()) { R_ON = false; return 0; } if (timed_out) { R_ON = false; return 2; } }
     if (use_lcg && D < (1LL << 31) - 2) {
         if (!lcg_build()) { R_ON = false; return 0; }
+        if (!wit_file.empty()) wit_ready = wit_build();
         if (flb_on) flb_index();
         lcg_on = true;
         if (!propagate()) { R_ON = false; return 0; }
@@ -3874,7 +4041,7 @@ static int cdcl_solve() {
             bool ch = false;
             deciding = true; setdom(p, S, ch); deciding = false;
             CR_dec = true;
-            if (!propagate()) { conflict = true; fail_by_code[fail_code]++; if (fail_code == 0) fail0_split[lf_step]++; if (CR_dec && gexplain) explain_global(fail_code); }
+            if (!propagate()) { conflict = true; fail_by_code[fail_code]++; if (fail_code == 0) fail0_split[lf_step]++; if (chk_every && !CR_dec) { in_prop = true; chk_take(CRp, true, -1, 0); in_prop = false; } if (wit_ready && !CR_dec) { in_prop = true; wit_check(CRp, -1, 0); in_prop = false; } if (CR_dec && gexplain) explain_global(fail_code); }
         }
         while (conflict) {
             conflicts++; fails++; since++;
@@ -3917,6 +4084,7 @@ static int cdcl_solve() {
             ng_lbd.push_back(lbd); ng_used.push_back(conflicts);
             ng_tag.resize(nogoods.size(), cs_on ? 1 : 0); ng_tag.push_back(cs_on && cs_tag);
             if (dupstat) dup_count(items);
+            if (wit_ready) wit_clause(items);
             nogoods.push_back(items);
             learned_cdcl++; learned_cdcl_len += items.size();
             if (fail_code == 7) learned7++, learned7_len += items.size();
@@ -3948,6 +4116,8 @@ static int cdcl_solve() {
             CR_dec = true;
             conflict = !propagate();
             if (conflict) { fail_by_code[fail_code]++; if (fail_code == 0) fail0_split[lf_step]++; }
+            if (conflict && chk_every && !CR_dec) { in_prop = true; chk_take(CRp, true, -1, 0); in_prop = false; }
+            if (conflict && wit_ready && !CR_dec) { in_prop = true; wit_check(CRp, -1, 0); in_prop = false; }
             if (conflict && CR_dec && gexplain) explain_global(fail_code);
         }
     }
@@ -4098,6 +4268,38 @@ static bool init_domains() {
     for (int y = YC0; y < LIT0; y++) dom[y] = BIT(0) | BIT(1);
     bool ch = false;
     for (auto& ft : fixedTiles) if (!setdom(ft.first, dom[ft.first] & ft.second, ch)) return false;
+    for (auto& pr : premises) if (!setdom(pr.first, dom[pr.first] & ~pr.second, ch)) return false;   // --premises (checkreasons child)
+    prem_clauses.clear();                                   // link items that also prune the child: a link literal, or a
+    for (auto& L : leaf_prem) {                             // flow lower bound above 0 (no flow without the key)
+        int p = L.p, d = L.d;
+        bool present = L.c < 0 ? (L.mask & BIT(0)) != 0 : L.side == 1 && L.b > 0;
+        if (!present && !(L.c < 0 && (L.kind == 0 || L.kind == 3))) continue;
+        if (L.kind == 1 || L.kind == 2) { if (!setdom(p, dom[p] & BIT(VAL(L.kind == 1 ? KI : KO, d)), ch)) return false; }
+        if (L.kind == 0 && nb(p, d) >= 0) {
+            if (present) {                                                  // p pushes d, its neighbour accepts
+                if (!setdom(p, dom[p] & PUSH[d], ch) || !setdom(nb(p, d), dom[nb(p, d)] & ACC[d], ch)) return false;
+            } else prem_clauses.push_back({{p, PUSH[d]}, {nb(p, d), ACC[d]}});   // absent: not both (a nogood item is c in M)
+        }
+        if (L.kind == 3 && !present) {                                      // channel absent: no straddling I d / O d pair
+            for (int n = 0; n < REACH && nbn(p, OPP(d), n) >= 0; n++)
+                for (int m = 1; n + m <= REACH && nbn(p, d, m) >= 0; m++)
+                    prem_clauses.push_back({{nbn(p, OPP(d), n), BIT(VAL(KI, d))}, {nbn(p, d, m), BIT(VAL(KO, d))}});
+            continue;
+        }
+        if (L.kind == 3)                                                    // channel present: an I d at or behind p and
+            for (int side = 0; side < 2; side++) {                          // an O d past p, each within REACH
+                Pairs cl;
+                Mask v = BIT(VAL(side ? KO : KI, d));
+                for (int k = side; k < REACH + side; k++) {
+                    int r = side ? nbn(p, d, k) : nbn(p, OPP(d), k);
+                    if (r < 0) break;
+                    if (dom[r] & v) cl.push_back({r, ALL & ~v});
+                }
+                if (cl.empty()) return false;
+                if (cl.size() == 1) { if (!setdom(cl[0].first, dom[cl[0].first] & v, ch)) return false; }   // (else not all lack v)
+                else prem_clauses.push_back(cl);
+            }
+    }
     for (int p = 0; p < N; p++)
         for (int d = 0; d < 4; d++) {                                  // (a machine there makes the tile empty)
             if (nb(p, d) >= 0) continue;
@@ -4109,6 +4311,109 @@ static bool init_domains() {
     memset(ev_pos, -1, sizeof(int) * LIT0 * NVAL);
     ng_qhead = 0; ng_rewatch = true; lf_all = true; reach_all = true;
     return true;
+}
+
+static bool wit_build() {                              // --witness: tiles from the file; literals and flows once built
+    ifstream f(wit_file);
+    if (!f) { fprintf(stderr, "--witness: cannot read %s\n", wit_file.c_str()); exit(2); }
+    wit.assign(max(NT, N), -1);
+    string row;
+    for (int y = 0; y < H && getline(f, row); y++)
+        for (int x = 0; x < W && 2 * x + 1 < (int)row.size(); x++) {
+            JV c; c.t = JV::STR; c.str = row.substr(2 * x, 2);
+            wit[y * W + x] = __builtin_ctz(code_mask(c));
+        }
+    int bad = 0;
+    for (int p = 0; p < N; p++) if (wit[p] < 0 || !(dom[p] & BIT(wit[p]))) bad++;
+    vector<Mask> sv(dom, dom + N);
+    for (int p = 0; p < N; p++) if (wit[p] >= 0) dom[p] = BIT(wit[p]);
+    wit_cap = true;
+    int ok = leaf_check();
+    wit_cap = false;
+    copy(sv.begin(), sv.end(), dom);
+    int outb = 0;
+    for (size_t j = 0; j < wit_flow.size() && j < fb[0].size(); j++)
+        if (cmpq(wit_flow[j], Q(fb[0][j])) > 0 || cmpq(wit_flow[j], Q(fb[1][j])) < 0) outb++;
+    printf("WITNESS %s: root excludes %d tiles, leaf_check %d, keys %zu, root bounds exclude %d flows\n", wit_file.c_str(), bad, ok,
+           fkeys.size(), outb);
+    return true;
+}
+static string chk_time = "5";                                       // --chktime: each child's limit in seconds
+// --checkreasons: re-check the kept samples, one child at a time. Per rule: valid (child INFEASIBLE), invalid (FOUND:
+// REASONFAIL), unknown (child UNKNOWN within --chktime, never counted as valid), skipped (an item on a pure-feed literal).
+// Link-literal and flow-bound items go to the child as leaf filters, read on the finished grid with leaf_check's exact
+// flows (not the LCG): such a reason is checked only at complete grids, so its child prunes less and more often ends UNKNOWN.
+static void chk_run(int argc, char** argv) {
+    static const int NR = 17;
+    long long val[NR] = {}, inv[NR] = {}, unk[NR] = {}, skip[NR] = {}, withl[NR] = {}, withb[NR] = {};
+    vector<string> base;
+    for (int i = 1; i < argc; i++) {
+        string a = argv[i];
+        if (a == "--checkreasons" || a == "--chkcap" || a == "--chktime" || a == "--timeout" || a == "--premises") { i++; continue; }
+        if (a == "--cube") { i += 2; continue; }
+        if (a == "--reasoncorrupt" || a == "--reasoncorruptall" || a == "--checkmin" || a == "--dfs") continue;
+        base.push_back(a);
+    }
+    const char* td = getenv("TMPDIR");
+    string dir = td && *td ? td : "/tmp";
+    int nfail = 0;
+    for (size_t k = 0; k < chk_samples.size(); k++) {
+        auto& S = chk_samples[k];
+        Pairs prem = S.prem;
+        if (chk_corrupt == 1 && !prem.empty()) prem.erase(prem.begin() + k % prem.size());
+        if (chk_corrupt == 2) prem.clear();
+        if (!S.conflict) prem.push_back({S.cell, ALL & ~S.removed});
+        string lines; bool skipit = false; int nl = 0, nb2 = 0;
+        for (auto& it : prem) {
+            int c = it.first;
+            if (c >= 0 && c < LIT0) { lines += "C " + to_string(c) + " " + to_string((unsigned long long)it.second) + "\n"; continue; }
+            if (c >= LIT0) {                                        // a link literal (a pure-feed literal is skipped)
+                if (c - LIT0 >= (int)lit_key.size()) { skipit = true; break; }
+                auto& fk = fkeys[lit_key[c - LIT0]]; nl++;
+                lines += "L " + to_string(fk.kind) + " " + to_string(fk.p) + " " + to_string(fk.d) + " " + to_string((unsigned long long)(it.second & 3)) + "\n";
+                continue;
+            }
+            int j = (-1 - c) / 2, side = (-1 - c) % 2; auto& fk = fkeys[j / NC]; nb2++;   // the atom held: hi_j <= b or lo_j >= b
+            lines += "B " + to_string(fk.kind) + " " + to_string(fk.p) + " " + to_string(fk.d) + " " + to_string(j % NC) + " " + to_string(side) + " " + to_string((long long)it.second) + "\n";
+        }
+        if (skipit) { skip[S.rule]++; continue; }
+        if (nl) withl[S.rule]++;
+        if (nb2) withb[S.rule]++;
+        string fn = dir + "/bmown_chk_" + to_string(getpid()) + "_" + to_string(k) + ".txt";
+        FILE* pf = fopen(fn.c_str(), "w");
+        fputs(lines.c_str(), pf);
+        fclose(pf);
+        vector<string> args = {argv[0]};
+        args.insert(args.end(), base.begin(), base.end());
+        for (const char* x : {"--dfs", "--timeout", chk_time.c_str(), "--premises"}) args.push_back(x);
+        args.push_back(fn);
+        int fd[2];
+        if (pipe(fd)) { perror("pipe"); exit(2); }
+        fflush(stdout);
+        pid_t pid = fork();
+        if (pid == 0) {
+            dup2(fd[1], 1); close(fd[0]); close(fd[1]);
+            vector<char*> av; for (auto& x : args) av.push_back((char*)x.c_str()); av.push_back(nullptr);
+            execv(argv[0], av.data()); _exit(127);
+        }
+        close(fd[1]);
+        string out; char buf[4096]; ssize_t n;
+        while ((n = read(fd[0], buf, sizeof buf)) > 0) out.append(buf, n);
+        close(fd[0]);
+        int st; waitpid(pid, &st, 0);
+        size_t z = out.find("STATUS ");
+        string res = z == string::npos ? "NONE" : out.substr(z + 7, out.find('\n', z) - z - 7);
+        if (res == "INFEASIBLE") { val[S.rule]++; remove(fn.c_str()); }
+        else if (res == "FOUND") {
+            inv[S.rule]++; nfail++;
+            printf("REASONFAIL rule %s %s cell %d mask %llu premises %zu file %s\n", CHK_NAME[S.rule], S.conflict ? "conflict" : "restrict",
+                   S.cell, (unsigned long long)S.removed, prem.size(), fn.c_str());
+        } else { unk[S.rule]++; remove(fn.c_str()); }
+    }
+    for (int r = 0; r < NR; r++)
+        if (chk_seen[r]) printf("CHECKREASONS rule %s seen %lld sampled %lld valid %lld invalid %lld unknown %lld skipped %lld (with link items %lld, with bound items %lld)%s\n",
+                                CHK_NAME[r], chk_seen[r], chk_taken[r], val[r], inv[r], unk[r], skip[r], withl[r], withb[r], chk_corrupt ? " (corrupted)" : "");
+    printf("CHECKREASONS total samples %zu invalid %d\n", chk_samples.size(), nfail);
 }
 
 int main(int argc, char** argv) {
@@ -4144,6 +4449,23 @@ int main(int argc, char** argv) {
         else if (a == "--nolean") lcg_lean = false;
         else if (a == "--nomin") minmode = 0;
         else if (a == "--checkmin") checkmin = true;
+        else if (a == "--checkreasons" && i + 1 < argc) chk_every = max(1, atoi(argv[++i]));
+        else if (a == "--chkcap" && i + 1 < argc) chk_cap = atoi(argv[++i]);
+        else if (a == "--chktime" && i + 1 < argc) chk_time = argv[++i];
+        else if (a == "--witness" && i + 1 < argc) wit_file = argv[++i];
+        else if (a == "--reasoncorrupt") chk_corrupt = 1;
+        else if (a == "--reasoncorruptall") chk_corrupt = 2;
+        else if (a == "--premises" && i + 1 < argc) {
+            FILE* pf = fopen(argv[++i], "r"); char t; int c, k, p, d, sd; unsigned long long mk; long long b;
+            if (!pf) { fprintf(stderr, "cannot read %s\n", argv[i]); return 2; }
+            while (fscanf(pf, " %c", &t) == 1) {
+                if (t == 'C' && fscanf(pf, "%d %llu", &c, &mk) == 2) premises.push_back({c, (Mask)mk});
+                else if (t == 'L' && fscanf(pf, "%d %d %d %llu", &k, &p, &d, &mk) == 4) leaf_prem.push_back({k, p, d, -1, 0, 0, (Mask)mk});
+                else if (t == 'B' && fscanf(pf, "%d %d %d %d %d %lld", &k, &p, &d, &c, &sd, &b) == 6) leaf_prem.push_back({k, p, d, c, sd, b, 0});
+                else { fprintf(stderr, "bad premise line in %s\n", argv[i]); return 2; }
+            }
+            fclose(pf);
+        }
         else if (a == "--minmode" && i + 1 < argc) minmode = atoi(argv[++i]);
         else if (a == "--phase") phase_on = true;
         else if (a == "--phaseseed" && i + 1 < argc) { phase_on = true; phase_file = argv[++i]; }
@@ -4283,6 +4605,8 @@ int main(int argc, char** argv) {
             c1_init();
             nogoods.clear(); ng_lbd.clear(); ng_used.clear(); ng_rewatch = true;
             machine_clauses();
+            nogoods.insert(nogoods.end(), prem_clauses.begin(), prem_clauses.end());   // --premises
+            if (!wit_file.empty()) { wit_flow.clear(); wit_ready = wit_build(); }
             have_root = false; probed_root = false;
             int r = 0;
             long long k = 0;
@@ -4343,9 +4667,19 @@ int main(int argc, char** argv) {
     if (min_branch) printf("MINBRANCH %d fails %lld forces %lld (FAIL0SPLIT minbranch %lld)\n", min_branch, mb_fails, mb_forces, fail0_split[8]);
     if (cs_on) printf("CUBESEQ kept %lld dropped %lld\n", cs_kept, cs_dropped);
     if (checkmin) printf("CHECKMIN checked %lld fail %lld items %lld\n", val_checked, val_fail, val_fail_items);
+    if (chk_every) chk_run(argc, argv);
     if (inproc_on) printf("INPROC calls %lld rootdel %lld rootitems %lld subsumed %lld strengthened %lld itemsremoved %lld checked %lld fail %lld\n", ip_calls, ip_rootdel, ip_rootitems, ip_sub, ip_str, ip_strrem, ip_chk, ip_chkfail);
     if (flb_on || flb_stats) printf("FLB calls %lld hits %lld used %lld items %.1f lcg %.1f learned7 %lld avglen7 %.1f\n", flb_calls, flb_hits, flb_used, flb_used ? (double)flb_items_sum / flb_used : 0.0, flb_used ? (double)flb_lcg_sum / flb_used : 0.0, learned7, learned7 ? (double)learned7_len / learned7 : 0.0);
     if (flb_dump) fclose(flb_dump);
+    if (!wit_file.empty()) {
+        for (int r = 0; r < 17; r++)
+            if (wit_chk[r] || wit_on[r] || wit_onbad[r])
+                printf("WITNESS rule %s checked %lld live %lld fail %lld unknown %lld on_witness %lld fail %lld\n", CHK_NAME[r], wit_chk[r], wit_live[r],
+                       wit_bad[r], wit_unk[r], wit_on[r], wit_onbad[r]);
+        printf("WITNESS learned %lld fail %lld unknown %lld\n", wit_ng, wit_ngbad, wit_ngunk);
+        printf("WITNESS propagations on the witness %lld (flow_lb %s, flow_ub %s)\n", wit_props, use_cdcl && lcg_lean && use_lcg ? "off" : "on",
+               use_cdcl && lcg_lean && use_lcg ? "off" : use_sat ? "on" : "off");
+    }
     printf("FAILCODES"); for (int i = 0; i < 8; i++) printf(" %lld", fail_by_code[i]); printf("\n");
     if (use_cdcl) printf("FAIL0SPLIT support %lld unit %lld count %lld c1 %lld sat %lld outsplit %lld nogood %lld\n", fail0_split[0], fail0_split[1], fail0_split[2], fail0_split[3], fail0_split[4], fail0_split[5], fail0_split[6]);
     if (dupstat) {
