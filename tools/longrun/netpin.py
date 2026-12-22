@@ -7,8 +7,9 @@ List mode (RESEARCH 18.G2 (iii)): each network of a census/mergeorders.py file i
 E rows a.., outputs on W rows b.. (netplace ports are interchangeable), each with at most PER s, all within TIMEOUT.
   netpin.py NETS.jsonl TIMEOUT --box N:W:H:a:b [--range i:j] [--per PER] [--workers K] [--engine cpsat|kissat]
 One line per merge order: NET id STATUS time; then per census network (all its merge orders in the range):
-NETWORK census-line INFEASIBLE (every order INFEASIBLE) | FOUND | OPEN, and SUMMARY. An INFEASIBLE holds for that
-network in that box only. Every find is checked with netplace.check_layout, common.exact_check and common.gsim_one,
+NETWORK census-line "INFEASIBLE (listed merge orders only)" (every listed order INFEASIBLE) | FOUND | OPEN, and SUMMARY.
+mergeorders.py lists merge trees of arity 2-3 only, while one underground exit can merge up to 7 entrances (audit MO1),
+so such an INFEASIBLE does not cover every merge order: use --fold for that claim. It holds in that box only. Every find is checked with netplace.check_layout, common.exact_check and common.gsim_one,
 and printed as rows.
 Folded mode (RESEARCH 18.M (d)): each census network line ("k: arities | t: targets") of a file, one folded-merge solve
 covering all its merge orders, in the same box.
@@ -77,7 +78,7 @@ if cid.endswith('.jsonl'):
         by.setdefault(L['census'], []).append(st)
     for c, sts in by.items():
         v = 'FOUND' if any(x in ('FEASIBLE', 'OPTIMAL') for x in sts) else \
-            'INFEASIBLE' if all(x == 'INFEASIBLE' for x in sts) and len(sts) == next(L['orders'] for L in lines if L['census'] == c) else 'OPEN'
+            'INFEASIBLE (listed merge orders only)' if all(x == 'INFEASIBLE' for x in sts) and len(sts) == next(L['orders'] for L in lines if L['census'] == c) else 'OPEN'
         print('NETWORK', c, v, 'orders', len(sts), ' '.join('%s:%d' % (x, sts.count(x)) for x in sorted(set(sts))))
     print('SUMMARY nets %d:%d box %d:%d:%d:%d:%d' % (i, j, n, W, H, a, b), ' '.join(
         '%s %d' % (x, sum(1 for s_ in by.values() for y in s_ if y == x)) for x in sorted({y for s_ in by.values() for y in s_})))
