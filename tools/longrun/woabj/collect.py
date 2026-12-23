@@ -15,6 +15,11 @@ import re, sys
 from collections import defaultdict
 
 FL = [6, 62, 531, 4830, 51440, 594415]
+W17_ARGS = re.compile(r'mitm 3 3 17 4 6 --mirror --batch 2000000 --fshard (\d+)/(512|4096) --fshardlayer 6 --time \d+ '
+                      r'--recheck 1000 --maxhits 50')
+W18_ARGS = 'mitm 3 3 18 4 6 --mirror --batch 2000000 --fshard 405/512 --fshardlayer 6 --time 18000 --recheck 1000 --maxhits 50'
+EAST_ARGS = re.compile(r'mitm 2 3 6 3 6 --in 0,2 --out 0,2 --mirror --batch 100 --fshard [0-3]/4 --fshardlayer 1 '
+                       r'--recheck 1000 --maxhits 1000')
 BINDEX = 'backward members 1198713'
 BX = ('Vv classes 917971', 'rows words 35166')
 
@@ -66,8 +71,10 @@ def hits(p):
     return int(m.group(1)) if m else None
 
 
-def control(p, need_fl):
+def control(p, need_fl, args, head):
     why = []
+    if not (p['args'] == args if isinstance(args, str) else args.fullmatch(p['args'])): why.append('args differ from the spec')
+    if head not in p['result']: why.append('RESULT header is not %r' % head)
     if p['exit'] != 0: why.append('EXIT %s' % p['exit'])
     if not (hits(p) and 'CANDIDATES' in p['result']): why.append('no CANDIDATES')
     if not grids_ok(p): why.append('grids line %r' % p['grids'])
@@ -77,6 +84,8 @@ def control(p, need_fl):
 
 def w17(p, bindex):
     why = []
+    if not W17_ARGS.fullmatch(p['args']): why.append('args differ from the template')
+    if 'N 3 H 3 W 17 L 4 EMAX 6:' not in p['result']: why.append('RESULT header is not N 3 H 3 W 17 L 4 EMAX 6')
     if p['exit'] != 0: why.append('EXIT %s' % p['exit'])
     if 'INF (open-stream join at line L, scope EMAX)' not in p['result']:
         why.append('RESULT %r' % p['result'][-90:])
@@ -93,18 +102,19 @@ def main(logs):
     print('parts read %d from %d logs' % (len(ps), len(logs)))
     c18 = [p for p in ps if (p['N'], p['W'], p['k'], p['K']) == (3, 18, 405, 512)]
     for p in c18:
-        why = control(p, True)
+        why = control(p, True, W18_ARGS, 'N 3 H 3 W 18 L 4 EMAX 6:')
         print('CTRL W18 405/512 %s  rss %s MB wall %s s  %s | %s' % ('PASS' if not why else 'FAIL', p['rss'], p['wall'], p['grids'], '; '.join(why)))
     ce = [p for p in ps if (p['N'], p['W'], p['K']) == (2, 6, 4)]
-    east = 0
+    east, east_ok = 0, set()
     for p in sorted(ce, key=lambda p: p['k']):
-        why = control(p, False)
+        why = control(p, False, EAST_ARGS, 'N 2 H 3 W 6 L 3 EMAX 6:')
+        if not why: east_ok.add(p['k'])
         m = re.search(r'hits by e ([0-9/]+)', p['ijoin'])
         e = [int(x) for x in m.group(1).split('/')] if m else []
         east += sum(e[1:])
         print('CTRL east 2:2 6x3 %d/4 %s  hits by e %s  %s | %s' % (p['k'], 'PASS' if not why else 'FAIL', '/'.join(map(str, e)), p['grids'], '; '.join(why)))
-    if ce:
-        print('CTRL east e>=1 hits %d (%s)' % (east, 'PASS' if east and len({p['k'] for p in ce}) == 4 else 'FAIL'))
+    east_pass = east > 0 and east_ok == {0, 1, 2, 3}
+    print('CTRL east e>=1 hits %d, parts passed %d/4 (%s)' % (east, len(east_ok), 'PASS' if east_pass else 'FAIL'))
     w = [p for p in ps if (p['N'], p['H'], p['W']) == (3, 3, 17)]
     if not w:
         return
@@ -148,7 +158,7 @@ def main(logs):
         print('W17 missing parts: %s' % ' '.join(map(str, missing)))
     if rev:
         print('VERDICT W17: an exact_ok 17x3 3:3 grid was printed: the claim REVERSES (check the grids)')
-    elif ok and passed == 512 and c18 and not control(c18[-1], True):
+    elif ok and passed == 512 and east_pass and any(not control(p, True, W18_ARGS, 'N 3 H 3 W 18 L 4 EMAX 6:') for p in c18):
         print('VERDICT W17: all 512 parts INF within scope (EMAX 6, east links, line 4); claim still gated by addition 4 and A-G')
     else:
         print('VERDICT W17: UNKNOWN')

@@ -81,9 +81,12 @@ def jobs_at(sha):
 
 
 def job_seconds(x):
-    """a job's wall-time bound: its --budget (lns: timeout is per band) or its timeout"""
+    """a job's wall-time bound: its --budget (lns: timeout is per band) or its timeout (woabj: per part, the
+    parts separated by ';')"""
     b = re.search(r'--budget (\d+)', x.get('args', ''))
-    return int(b.group(1)) if b else int(x['timeout'])
+    if b:
+        return int(b.group(1))
+    return int(x['timeout']) * (x.get('args', '').count(';') + 1 if x.get('solver') == 'woabj' else 1)
 
 
 def timeouts_at(sha, cache={}):

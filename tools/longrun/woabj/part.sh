@@ -16,5 +16,5 @@ grep -v '^GRID\|^END\|^[BSIO.][0-9.] ' raw.txt
 cat rss.txt; echo "WALL $((SECONDS - s))"
 echo "SUMMARY grids_printed $(grep -c '^GRID' raw.txt)"
 if grep -q '^GRID' raw.txt; then
-  BMROOT=$GITHUB_WORKSPACE timeout 3600 python3 -I "$(dirname "$0")/woe_check.py" "$n" "$h" "$w" raw.txt $io; echo "CHECK_EXIT $?"
+  BMROOT=$GITHUB_WORKSPACE timeout 900 python3 -I "$(dirname "$0")/woe_check.py" "$n" "$h" "$w" raw.txt $io; echo "CHECK_EXIT $?"
 fi
