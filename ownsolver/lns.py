@@ -68,6 +68,12 @@ def solve(win, timeout, engine, seeds=1):
     return '\n'.join(r['grid']) if 'grid' in r else None
 
 
+def tunnels(grid, axis, c, b):
+    """underground pieces and splitters in the band attempt() frees around seam c"""
+    lo = c - b // 2
+    return sum(1 for p, v in grid.items() if v and v[0] in 'IOS' and lo <= p[axis] < lo + b)
+
+
 def attempt(win, grid, axis, c, b, timeout, engine, seeds=1, k=1):
     w2 = smaller(win, axis, c, k)
     if w2 is None:
@@ -101,6 +107,8 @@ def main():
     ap.add_argument('--seeds', type=int, default=1)
     ap.add_argument('--drop', type=int, default=1)
     ap.add_argument('--cols', default='')
+    ap.add_argument('--order', default='', choices=['', 'tunnels'],
+                    help='tunnels: try seams whose band holds the most I/O/S pieces first (a try-order heuristic)')
     a = ap.parse_args()
     win = from_json(json.load(open(a.spec)))
     win.fixed = {}
@@ -119,6 +127,8 @@ def main():
                 cs = [x for x in range(k, n - a.drop)] + [x for x in range(1, min(k, n - a.drop))]
                 if a.cols:
                     cs = [x for x in cs if x in set(map(int, a.cols.split(',')))]
+                if a.order == 'tunnels':
+                    cs.sort(key=lambda c: -tunnels(grid, axis, c, b))
                 for c in cs:
                     if time.time() - t0 > a.budget:
                         break
