@@ -75,10 +75,6 @@ def main(argv):
         ok, why = exact_check(win, g)
         if (win.W, win.H) != best or not ok:
             print('%s: final grid fails (%dx%d, %s), not chained' % (name, win.W, win.H, why)); continue
-        base = 'tools/longrun/specs/chain_%s' % name
-        js = win_json(win); js['name'] = '%s %dx%d (chain of %s)' % (name, win.W, win.H, sha[:7])
-        json.dump(js, open(os.path.join(R, base + '.json'), 'w'))
-        open(os.path.join(R, base + '.txt'), 'w').write(grid_text(g, win.W, win.H) + '\n')
         args = j['args']
         m = re.search(r'--cols ([0-9,]+)', args)
         if m:                                       # seams keep their distance to the nearer edge
@@ -93,6 +89,10 @@ def main(argv):
             if not cols:
                 print('%s: no seam left in --cols, not chained' % name); continue
             args = args.replace(m.group(0), '--cols ' + ','.join(map(str, cols)))
+        base = 'tools/longrun/specs/chain_%s' % name
+        js = win_json(win); js['name'] = '%s %dx%d (chain of %s)' % (name, win.W, win.H, sha[:7])
+        json.dump(js, open(os.path.join(R, base + '.json'), 'w'))
+        open(os.path.join(R, base + '.txt'), 'w').write(grid_text(g, win.W, win.H) + '\n')
         nxt.append(dict(j, name=re.sub(r'_c\d+$', '', name) + '_c%d' % (len(steps)), spec='%s.json %s.txt' % (base, base), args=args))
     if park and nxt:
         json.dump({'park': True, 'jobs': nxt}, open(park, 'w'), indent=1)
