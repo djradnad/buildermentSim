@@ -114,6 +114,14 @@ jobs:
             IFS=';' read -ra parts <<< "${{ matrix.job.args }}"
             for p in "${parts[@]}"; do tools/longrun/woabj/part.sh ${{ matrix.job.timeout }} $p; done
           } > out.txt 2>&1 || true
+      # CONTROL of unsigned code: woabk (18.AE rowprune revision, not signed), same part.sh, own binary.
+      - if: matrix.job.solver == 'woabk'
+        run: |
+          g++ -O2 -std=c++17 -DWOABK_SRC="\"$(sha256sum tools/longrun/woabj/woabk.cpp | cut -d' ' -f1)\"" -o woabk tools/longrun/woabj/woabk.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/woabj/* woabk
+            BIN=./woabk tools/longrun/woabj/part.sh ${{ matrix.job.timeout }} ${{ matrix.job.args }}
+          } > out.txt 2>&1 || true
       - if: matrix.job.solver == 'bpget'
         run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       # The whole output up to 2 MB (a tail cut the start of long per-class lists), then its summary lines.
@@ -121,7 +129,7 @@ jobs:
         run: |
           head -c 2000000 out.txt
           [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
-          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT)' out.txt | tail -n 400 || true
+          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB)' out.txt | tail -n 400 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
