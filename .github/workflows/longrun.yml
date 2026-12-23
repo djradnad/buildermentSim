@@ -104,6 +104,16 @@ jobs:
             echo "SUMMARY grids_printed $(grep -c '^GRID' raw.txt)"
             BMROOT=$GITHUB_WORKSPACE timeout 3600 python3 tools/longrun/wo2/hits_collect.py 3 3 18 raw.txt; echo "COLLECT_EXIT $?"
           } > out.txt 2>&1 || true
+      # 18.AE: woabj, one or more parts per job, separated by ';' in args; each part gets its own timeout
+      # (matrix timeout), EXIT, MAXRSS_MB and grid check (part.sh). One build of the signed source per job.
+      - if: matrix.job.solver == 'woabj'
+        run: |
+          g++ -O2 -march=native -std=c++17 -o woabj tools/longrun/woabj/woabj.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/woabj/*
+            IFS=';' read -ra parts <<< "${{ matrix.job.args }}"
+            for p in "${parts[@]}"; do tools/longrun/woabj/part.sh ${{ matrix.job.timeout }} $p; done
+          } > out.txt 2>&1 || true
       - if: matrix.job.solver == 'bpget'
         run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       # The whole output up to 2 MB (a tail cut the start of long per-class lists), then its summary lines.
@@ -111,7 +121,7 @@ jobs:
         run: |
           head -c 2000000 out.txt
           [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
-          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT)' out.txt | tail -n 400 || true
+          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT)' out.txt | tail -n 400 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
