@@ -5,8 +5,10 @@ Runs at the end of every longrun run (the feed job), because schedule and
 workflow_run only fire from the default branch.  It sums the timeouts of the
 longrun jobs that are queued or running, then walks the backlog in order and
 starts each entry while the sum stays under cap_hours (an entry always starts
-when nothing is queued or running).  It stops at the first entry that does not
-fit, so the order is kept.
+when nothing is queued or running, and the first entry a walk starts may go over
+the cap when fewer than LOW_JOBS matrix jobs are live, so a large park cannot leave
+runners idle behind a few long jobs).  It stops at the first entry that does
+not fit, so the order is kept.
 
 The chain must not die: when an entry does not fit, nothing was started and no
 other live run has a feed job of its own (runs of older commits have none), this
@@ -54,6 +56,7 @@ BACKLOG = 'tools/longrun/backlog.json'
 DEFAULT_TIMEOUT = 20500
 BAD = ('cancelled', 'failure', 'timed_out')
 POLL, PATIENCE = 900, 18000
+LOW_JOBS = 20                                      # 20 runners
 
 
 def gh(path, method='GET'):
@@ -208,7 +211,7 @@ def plan_entry(e, branch):
     return 'ready', hours, f'repos/{REPO}/actions/runs/{rid}/rerun-failed-jobs', txt + f' ({len(bad)} jobs, {hours:.0f} h)'
 
 
-def walk(entries, branch, cap, load, dry, force=False):
+def walk(entries, branch, cap, load, n, dry, force=False):
     """Start entries in order; return (first entry that does not fit or None,
     whether anything started)."""
     started = False
@@ -219,10 +222,13 @@ def walk(entries, branch, cap, load, dry, force=False):
             return e, started
         if state != 'ready':
             print(f'{state:5} {txt}'); continue
-        if load > 0 and load + hours > cap and not force:
-            print(f'wait  {txt}: {load:.0f} + {hours:.0f} > {cap:.0f}')
+        low = n < LOW_JOBS and not started         # n is stale once this walk started anything
+        if load > 0 and load + hours > cap and not (force or low):
+            print(f'wait  {txt}: {load:.0f} + {hours:.0f} > {cap:.0f}, {n} live jobs')
             return e, started
-        print(f"{'would' if dry else 'start'} {txt}" + (' (over cap: no other feeder)' if force else ''))
+        over = load > 0 and load + hours > cap
+        why = 'no other feeder' if force else f'{n} live jobs < {LOW_JOBS}'
+        print(f"{'would' if dry else 'start'} {txt}" + (f' (over cap: {why})' if over else ''))
         if not dry:
             try:
                 gh(action, 'POST')
@@ -250,7 +256,7 @@ def main():
                 print('a newer feed is running: exiting'); return
             print(f'load {load:.0f} h in {n} jobs, cap {cap:.0f} h, {feeders} other live runs with a feed job')
             # A run started here has a feed job of its own, so the chain lives on.
-            blocked, started = walk(b['entries'], branch, cap, load, dry, force=waited >= PATIENCE)
+            blocked, started = walk(b['entries'], branch, cap, load, n, dry, force=waited >= PATIENCE)
             if blocked is None or started or feeders or dry:
                 return
             print(f'no other feeder: checking again in {POLL // 60} min')
