@@ -7,7 +7,8 @@ Prints every shrink: job, size before -> after, seam, band, attempt time, elapse
 --budget used, then each job's best size and whether it ended mid-streak (a shrink in the last third of the budget).
 --park: for every job that shrank, writes the shrunk spec and final grid to tools/longrun/specs/chain_<job>.{json,txt}
 (spec = the job's spec with each recorded seam dropped by lns.smaller, grid = the job's final grid, exact_checked)
-and a parked jobs.json at OUT.json with the same args, so the next park continues from the new grid."""
+and a parked jobs.json at OUT.json with the same args (--cols in the east half shifted with the east edge), so the next park
+continues from the new grid."""
 import json, os, re, subprocess, sys
 R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path[:0] = [os.path.join(R, 'ownsolver'), os.path.join(R, 'ownsolver', 'tests'), R]
@@ -78,8 +79,20 @@ def main(argv):
         js = win_json(win); js['name'] = '%s %dx%d (chain of %s)' % (name, win.W, win.H, sha[:7])
         json.dump(js, open(os.path.join(R, base + '.json'), 'w'))
         open(os.path.join(R, base + '.txt'), 'w').write(grid_text(g, win.W, win.H) + '\n')
-        n = win.W if 'ax0' in name or '--axes 0' in j['args'] else win.H
-        args = re.sub(r'--cols [0-9,]+', lambda m: '--cols ' + ','.join(x for x in m.group(0)[7:].split(',') if 1 <= int(x) <= n - 2), j['args'])
+        args = j['args']
+        m = re.search(r'--cols ([0-9,]+)', args)
+        if m:                                       # seams keep their distance to the nearer edge
+            ax = int(re.search(r'--axes (\d)', args).group(1)) if '--axes' in args else 0
+            cols = [int(x) for x in m.group(1).split(',')]
+            for s in steps:
+                if s['axis'] == ax:
+                    n0 = s['W'] if ax == 0 else s['H']
+                    cols = [x - s['k'] if 2 * x >= n0 else x for x in cols]
+            n = win.W if ax == 0 else win.H
+            cols = sorted({x for x in cols if 1 <= x <= n - 2})
+            if not cols:
+                print('%s: no seam left in --cols, not chained' % name); continue
+            args = args.replace(m.group(0), '--cols ' + ','.join(map(str, cols)))
         nxt.append(dict(j, name=re.sub(r'_c\d+$', '', name) + '_c%d' % (len(steps)), spec='%s.json %s.txt' % (base, base), args=args))
     if park and nxt:
         json.dump({'park': True, 'jobs': nxt}, open(park, 'w'), indent=1)
