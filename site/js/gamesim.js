@@ -103,7 +103,7 @@ const roundf = x => Math.sign(x) * Math.floor(Math.abs(x) + 0.5);
 let RND = roundf;
 export function setRoundf(on) { RND = on ? roundf : null; }
 
-// Tile hash map order (CHAINS.md section 3, FUN_140e89370; map type robin_hood 3.11, growth and paste/load insertion
+// Tile hash map order (CHAINS.md section 3; map type robin_hood 3.11, growth and paste/load insertion
 // order traced; checked slot for slot against the real robin_hood.h with the game's key hash). The game walks its tile maps in bucket order, which decides creation order within a pass.
 const U64 = (1n << 64n) - 1n, HM = 0xFF51AFD7ED558CCDn, HMUL0 = 0xc4ceb9fe1a85ec53n;
 // the key hash before the table's multiplier
@@ -792,7 +792,7 @@ class Extractor {
   }
 }
 
-// Power plant (FUN_140f04b20 / FUN_140f046e0): holds one load of fuel (nuclear 1 cell, coal 5 coal); its timer
+// Power plant: holds one load of fuel (nuclear 1 cell, coal 5 coal); its timer
 // runs down by DT and at 0 burns a load if it has one (timer = 120 s / 30 s). While the timer runs it boosts every
 // machine, arm and extractor whose tiles overlap the box of `radius` tiles around it (+0.4 / +0.2); a building in
 // range of several plants takes the largest, never the sum.
@@ -853,7 +853,7 @@ export class Factory extends World {
   constructor(buildings, opts = {}) {
     super(buildings, opts);
     this.machines = []; this.storages = []; this.arms = []; this.feeds = []; this.extractors = []; this.plants = []; this.trees = [];
-    this.harvestPool = [];                     // extractors and gem trees: one pool, ticked in pool order (FUN_140ee7e90)
+    this.harvestPool = [];                     // extractors and gem trees: one pool, ticked in pool order
     this.bobj = new Map();
     this.sinks = new Map();                    // segment -> {kind: count}
     const gen = opts.gen || 2, ext = opts.extractors || {};

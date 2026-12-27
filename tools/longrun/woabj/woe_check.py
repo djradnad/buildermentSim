@@ -1,7 +1,7 @@
 """18.AC: exact_check every GRID printed by woe (east-link prototype). Usage: python3 -I woe_check.py N H W RAW [--in r,r --out r,r]
 Prints 'grids G exact_ok K mismatches M east_link_grids E' (E = grids that contain a piece pushing or tunnelling east)."""
 import sys, os
-R = os.environ.get('BMROOT', '/home/claude/buildermentsim')
+R = os.environ.get('BMROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
 sys.path[:0] = [R, os.path.join(R, 'ownsolver', 'tests')]
 from common import balancer_window, exact_check
 a = sys.argv[1:]

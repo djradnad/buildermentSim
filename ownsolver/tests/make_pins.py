@@ -1,6 +1,6 @@
 """Write pinned regression specs (every tile fixed) for every known design to specs/pin_*.json.
 Each design is first verified with the exact check; ones that fail it are listed and skipped.
-Sources: tests/designs/*.txt, /root/data/box33_*.txt, site/catalogue.json (W*H <= MAXAREA)."""
+Sources: tests/designs/*.txt, $BM_BOX33_DIR/box33_*.txt (when set), site/catalogue.json (W*H <= MAXAREA)."""
 import glob
 import json
 import os
@@ -38,7 +38,7 @@ def emit(name, design, ins, outs, mix, rows):
 def main():
     from bmsolver.check import find_ports
     rows = []
-    files = sorted(glob.glob(os.path.join(ROOT, 'tests', 'designs', '*.txt'))) + sorted(glob.glob('/root/data/box33_*.txt'))
+    files = sorted(glob.glob(os.path.join(ROOT, 'tests', 'designs', '*.txt'))) + (sorted(glob.glob(os.path.join(os.environ['BM_BOX33_DIR'], 'box33_*.txt'))) if os.environ.get('BM_BOX33_DIR') else [])
     for f in files:
         d = Design.load(f).normalized()
         if d.size[0] * d.size[1] > MAXAREA:

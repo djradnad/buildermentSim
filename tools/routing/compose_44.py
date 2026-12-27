@@ -1,5 +1,5 @@
-import sys
-sys.path.insert(0, '/home/claude/buildermentsim')
+import os, sys
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 from bmsolver.colreach import *
 from bmsolver import spec as S, bench
 from bmsolver.pieces import mirror_code

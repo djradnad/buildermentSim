@@ -10,6 +10,7 @@ Statuses: FOUND / INFEASIBLE / UNKNOWN (timeout) / ERROR. A FOUND that fails the
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -20,7 +21,7 @@ sys.path.insert(0, HERE)
 from common import ROOT, from_json, exact_check, check_py, parse_grid, gsim_one  # noqa: E402
 
 BMOWN = os.environ.get('BMOWN', os.path.join(ROOT, 'ownsolver', 'bmown'))
-KISSAT = os.environ.get('KISSAT', '/root/evo/v2_ts/build/kissat')
+KISSAT = os.environ.get('KISSAT') or shutil.which('kissat') or 'kissat'   # set KISSAT, else the one on PATH
 
 
 def run_own(path, timeout, seeds=1):

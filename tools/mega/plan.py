@@ -1,11 +1,15 @@
 """The 2CCJhI production plan as data: for every item, how many belts (480/min) each consumer recipe takes.
 Parsed from the belts table of the ET plan (mega/belts_and_valves.md).   python tools/mega/plan.py [table.md]"""
 import json
+import os
 import re
 import sys
 
 
-def parse(path='/mnt/project-files/builderment/mega/belts_and_valves.md'):
+def parse(path=None):
+    path = path or os.environ.get('BM_MEGA_PLAN')
+    if not path:
+        sys.exit('plan.py: give the belts table (belts_and_valves.md) as an argument or in BM_MEGA_PLAN')
     plan = {}
     for line in open(path):
         cols = [c.strip() for c in line.strip().strip('|').split('|')]

@@ -1,7 +1,7 @@
 """18.AB: run wo2 (C++) and exact_check every printed grid. Usage: ab_run.py BIN mode N H W [L] [args...]
 Prints the binary's RESULT line plus 'grids G exact_ok K mismatches M'. Any mismatch on a mitm/fwd grid is a model bug."""
 import sys, os, subprocess
-R = os.environ.get('BMROOT', '/home/claude/buildermentsim')
+R = os.environ.get('BMROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
 sys.path[:0] = [R, os.path.join(R, 'ownsolver', 'tests')]
 from common import balancer_window, exact_check
 binp, mode, N, H, W = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5])

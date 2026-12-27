@@ -10,7 +10,7 @@ isomorphism test splits any bucket that holds non-isomorphic graphs, so the coun
 Prints: grids, exact_ok, mismatches, distinct networks, and per network: count of layouts, node/edge summary, one layout."""
 import sys, os, json, hashlib, itertools
 from collections import defaultdict, Counter
-R = os.environ.get('BMROOT', '/home/claude/buildermentsim')
+R = os.environ.get('BMROOT') or os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', '..')
 sys.path[:0] = [R, os.path.join(R, 'ownsolver', 'tests')]
 from common import balancer_window, exact_check
 

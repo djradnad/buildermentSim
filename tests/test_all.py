@@ -5,6 +5,7 @@ with all of its tiles fixed. If a change to the model rejects one of them, the c
 """
 import glob
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -98,15 +99,15 @@ def test_compose_4():
 
 def test_satnet_accepts_known_layouts():
     """The direct-CNF kissat path (bmsolver/satnet.py) must accept every known layout with all tiles fixed: test
-    designs, the 3:3 boxes in /root/data (when present) and a sample of the catalogue. Checked once (2026-11-23)
+    designs, the 3:3 boxes in $BM_BOX33_DIR (when set) and a sample of the catalogue. Checked once (2026-11-23)
     also for box66_28x6_fixed.txt (FEASIBLE, ~90 s and ~8 GB, so not repeated here) and all catalogue designs."""
     import json
     from bmsolver import satnet
-    if not os.path.exists(satnet.KISSAT):
+    if not shutil.which(satnet.KISSAT) and not os.path.exists(satnet.KISSAT):
         print('skip: no kissat')
         return
     texts = [(f, open(f).read(), None) for f in DESIGNS] + \
-        [(f, open(f).read(), None) for f in sorted(glob.glob('/root/data/box33_*.txt'))]
+        [(f, open(f).read(), None) for f in (sorted(glob.glob(os.path.join(os.environ['BM_BOX33_DIR'], 'box33_*.txt'))) if os.environ.get('BM_BOX33_DIR') else [])]
     cat = json.load(open(os.path.join(HERE, '..', 'site', 'catalogue.json')))['designs']
     for d in [d for d in cat if d['kind'] == 'balance' and d['W'] * d['H'] <= 40][:12] + \
             [d for d in cat if d['kind'] == 'split' and d['W'] * d['H'] <= 30][:6]:

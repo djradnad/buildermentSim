@@ -1,7 +1,7 @@
 """Gather the proven routing gadget results into one table for solvers: per case and height, the narrowest width
 found (checked) and whether every narrower width at that height is proven impossible.
 
-    python tools/routing/laws.py /mnt/project-files/builderment/routing/laws.json
+    python tools/routing/laws.py OUT.json
 Squeeze cases (sq<k>_<h>) are listed per stretch length L instead.
 """
 import json

@@ -1,7 +1,7 @@
 """Real-data test of the fast router: take a finished factory layout (blueprint rows), keep every machine, arm,
 splitter, merge and every belt an arm touches, rip out all plain connecting belt runs, and route them again.
 
-    python tools/mega/reroute_core.py /mnt/project-files/builderment/core/core_c134.json [out.json]
+    python tools/mega/reroute_core.py CORE.json [out.json]
 
 Prints how many runs were ripped, the time, and old vs new piece counts; the new layout is traced piece by piece.
 """

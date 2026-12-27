@@ -18,15 +18,15 @@ Every SAT answer is decoded to a grid and checked with netplace.check_layout (ex
 network); a failed check is reported as status 'BADMODEL', never as a find.
 """
 import os
+import shutil
 import subprocess
 import tempfile
 import time
 
-# a kissat built with options (seeds, --time); the /root/evo build is configured with --no-options, so with it
-# a seed s > 0 runs on a copy of the CNF with the clauses shuffled by s instead
-KISSAT = os.environ.get('BM_KISSAT') or next((b for b in ('/root/solvers/kissat', '/root/evo/v2_ts/build/kissat')
-                                              if os.path.exists(b)), 'kissat')
-DRAT_TRIM = os.environ.get('BM_DRAT_TRIM', '/root/solvers/drat-trim')
+# kissat and drat-trim: set BM_KISSAT / BM_DRAT_TRIM, else the ones on PATH. A kissat built with --no-options takes
+# no seeds, so with it a seed s > 0 runs on a copy of the CNF with the clauses shuffled by s instead
+KISSAT = os.environ.get('BM_KISSAT') or shutil.which('kissat') or 'kissat'
+DRAT_TRIM = os.environ.get('BM_DRAT_TRIM') or shutil.which('drat-trim') or 'drat-trim'
 
 
 # ---------------------------------------------------------------- a CpModel stand-in that writes clauses
