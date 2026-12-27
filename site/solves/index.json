@@ -1,1 +1,10 @@
-[]
+[
+{"name": "2:2 5x3, inputs rows 1-2, outputs rows 1-2", "file": "22_5x3_in12_out12.json"},
+{"name": "2:2 5x3, inputs rows 1-2, outputs rows 2-3", "file": "22_5x3_in12_out23.json"},
+{"name": "2:2 5x3, inputs rows 1 and 3, outputs rows 1 and 3", "file": "22_5x3_in13_out13.json"},
+{"name": "2:2 4x3, inputs rows 1-2, outputs rows 1 and 3", "file": "22_4x3_in12_out13.json"},
+{"name": "2:2 4x3, inputs rows 1 and 3, outputs rows 1-2", "file": "22_4x3_in13_out12.json"},
+{"name": "2:2 3x5, side-by-side ports", "file": "22_3x5.json"},
+{"name": "2:2 2x7, side-by-side ports", "file": "22_2x7.json"},
+{"name": "3:3 18x3, known layouts", "file": "33_18x3_known.json"}
+]

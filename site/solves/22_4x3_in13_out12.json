@@ -1,0 +1,39 @@
+{
+ "name": "2:2 4x3, inputs rows 1 and 3, outputs rows 1-2",
+ "note": "Complete list: every 2:2 layout in a 4x3 box with inputs on rows 1 and 3 and outputs on rows 1-2, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, and no splitter stands in for a plain belt. Mirror images are shown once.",
+ "solves": [
+  {
+   "name": "#1",
+   "grid": [
+    "B1B1B1S1",
+    "O1B0I1B1",
+    "..B0B1S1"
+   ],
+   "ins": [
+    [
+     3,
+     0,
+     1
+    ],
+    [
+     3,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ]
+   ],
+   "note": "open edge faces out"
+  }
+ ]
+}
