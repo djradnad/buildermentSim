@@ -1,10 +1,138 @@
-[
- {
-  "name": "CONTROL_unsigned_woabk_rowprune_W18_p405_expect",
-  "solver": "woabk",
-  "spec": "tools/longrun/woabj/woabk.cpp",
-  "timeout": 21000,
-  "expect": "8jyy9y",
-  "args": "mitm 3 3 18 4 6 --mirror --batch 2000000 --fshard 405/512 --fshardlayer 6 --time 18000 --recheck 1000 --maxhits 50 --rowprune --nmrecheck 1000"
- }
-]
+{
+ "park": true,
+ "jobs": [
+  {
+   "name": "lnsW_c1616p_52x16_ax0_west",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1616p.json tools/longrun/specs/seed_c1616p.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 1,2,3,4,5 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1616p_52x16_ax0_east",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1616p.json tools/longrun/specs/seed_c1616p.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 46,47,48,49,50 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1616p_52x16_ax0_mid",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1616p.json tools/longrun/specs/seed_c1616p.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 16,17,18,19,20,21,22,23,24,25,26 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1515p_52x15_ax0_west",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1515p.json tools/longrun/specs/seed_c1515p.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 1,2,3,4,5 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1515p_52x15_ax0_east",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1515p.json tools/longrun/specs/seed_c1515p.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 46,47,48,49,50 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1515p_52x15_ax0_mid",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1515p.json tools/longrun/specs/seed_c1515p.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 16,17,18,19,20,21,22,23,24,25,26,27 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1414f_54x16_ax0_west",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1414f.json tools/longrun/specs/seed_c1414f.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 1,2,3,4,5 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1414f_54x16_ax0_east",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1414f.json tools/longrun/specs/seed_c1414f.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 48,49,50,51,52 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1414f_54x16_ax0_mid",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1414f.json tools/longrun/specs/seed_c1414f.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 17,18,19,20,21,22,23,24,25,26,27,28 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1414f_54x16_ax1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1414f.json tools/longrun/specs/seed_c1414f.txt",
+   "timeout": 600,
+   "args": "--axes 1 --engine cpsat_np --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1313ff_56x17_ax0_west",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1313ff.json tools/longrun/specs/seed_c1313ff.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 1,2,3,4,5 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1313ff_56x17_ax0_east",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1313ff.json tools/longrun/specs/seed_c1313ff.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 50,51,52,53,54 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1313ff_56x17_ax0_mid",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1313ff.json tools/longrun/specs/seed_c1313ff.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 18,19,20,21,22,23,24,25,26,27,28,29 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1313ff_56x17_ax1",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1313ff.json tools/longrun/specs/seed_c1313ff.txt",
+   "timeout": 600,
+   "args": "--axes 1 --engine cpsat_np --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "lnsW_c1212a_43x12_ax0_mid",
+   "solver": "lns",
+   "spec": "tools/longrun/specs/lns_c1212a.json tools/longrun/specs/seed_c1212a.txt",
+   "timeout": 600,
+   "args": "--axes 0 --engine cpsat_np --cols 16,17,18,19,20,21,22,23,24,25,26 --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+  },
+  {
+   "name": "portmove_m88w_b12",
+   "solver": "cpsat",
+   "spec": "tools/longrun/specs/pm_m88w_b12.json",
+   "timeout": 18000,
+   "args": ""
+  },
+  {
+   "name": "portmove_m88w_b16",
+   "solver": "cpsat",
+   "spec": "tools/longrun/specs/pm_m88w_b16.json",
+   "timeout": 18000,
+   "args": ""
+  },
+  {
+   "name": "portmove_m1010gap_b12",
+   "solver": "cpsat",
+   "spec": "tools/longrun/specs/pm_m1010gap_b12.json",
+   "timeout": 18000,
+   "args": ""
+  },
+  {
+   "name": "portmove_m1010gap_b16",
+   "solver": "cpsat",
+   "spec": "tools/longrun/specs/pm_m1010gap_b16.json",
+   "timeout": 18000,
+   "args": ""
+  }
+ ]
+}
