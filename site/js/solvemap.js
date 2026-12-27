@@ -9,13 +9,13 @@ import { itemColor } from './view.js';
 
 const $ = id => document.getElementById(id);
 const PAGE = 10, STUB = 2, GAP = 3;
-const GOLD = { 3000: 2, 3001: 12, 3002: 10, 3003: 10, 3011: 0 };
 const BED = '#202424', RAIL = '#7c8a88', RAIL_DARK = '#5f6a6b', JOINT = '#696d7b', TEAL = '#0a6f74';
 const GRASS = ['#4a7551', '#527a57', '#3f6e47', '#396440'], SAND = ['#8d7a62', '#857259'];
 
 // ------------------------------------------------------------------ one layout on the map
-// What each splitter does: 3 or 2 real ways, or only one way. A one-way splitter (or a storage) guards against a spill when
-// a neighbour splitter's open side faces it where a belt would take the items; otherwise it is only a costly belt.
+// What each splitter and storage does (by its links, not by measured flow). Splitters: 3 or 2 ways, or only one way. A
+// one-way piece guards against a spill when a neighbour pushes at it where a belt would take the items: a splitter in a
+// curve is a corner splitter ('guard'), a straight one could be a storage ('swap'). Any other is only a costly belt.
 export function classify(w) {
   const out = new Map();
   const at = (x, y) => w.belt.get(x + ',' + y);
@@ -24,16 +24,17 @@ export function classify(w) {
     if (n.outputs.length > 1) { out.set(n, n.outputs.length === 3 ? 'three' : 'two'); continue; }
     if (!n.outputs.length) { out.set(n, 'idle'); continue; }
     const o = n.outputs[0], d = DV.findIndex(v => v[0] === o.x - n.x && v[1] === o.y - n.y);
-    out.set(n, spilledOn(at, n.x, n.y, d, n.dir) ? 'guard' : 'trivial');
+    out.set(n, !spilledOn(at, n.x, n.y, d, n.dir) ? 'trivial' : d === n.dir ? 'swap' : 'guard');
   }
+  for (const b of w.buildings) if (b.id === 3011) out.set(b, spilledOn(at, b.x, b.y, b.o, b.o) ? 'storage' : 'trivial');
   return out;
 }
-// does a splitter next to (x, y) push into it from a side a belt leaving towards d would take, other than from behind the piece?
+// does a piece next to (x, y) push into it from a side a belt leaving towards d would take, other than from behind the piece?
 function spilledOn(at, x, y, d, back) {
   for (let c = 0; c < 4; c++) {                  // c: direction the items would travel in
     if (c === back || c === ((d + 2) & 3)) continue;
     const m = at(x - DV[c][0], y - DV[c][1]);
-    if (m && m.sub === 1 && m.dir !== ((c + 2) & 3)) return true;
+    if (m && (m.sub === 1 ? m.dir !== ((c + 2) & 3) : m.sub !== 2 && m.dir === c)) return true;
   }
   return false;
 }
@@ -71,9 +72,8 @@ export class Build {
   }
 
   stats() {
-    const c = { three: 0, two: 0, guard: 0, trivial: 0, idle: 0 };
+    const c = { three: 0, two: 0, guard: 0, storage: 0, swap: 0, trivial: 0, idle: 0 };
     for (const v of this.kinds.values()) c[v]++;
-    c.storage = this.rows.filter(r => r[0] === 3011).length;
     c.tunnels = this.rows.filter(r => r[0] === 3002).length;
     c.pieces = this.rows.length;
     return c;
@@ -319,8 +319,6 @@ export class MapView {
       if (this.marks) {
         ctx.lineWidth = Math.max(0.09, 1.5 / s);
         for (const [n, k] of b.kinds) { ctx.strokeStyle = MARK[k]; ctx.strokeRect(n.x - 0.44, n.y - 0.44, 0.88, 0.88); }
-        ctx.strokeStyle = MARK.guard;
-        for (const o of b.w.buildings) if (o.id === 3011) ctx.strokeRect(o.x - 0.46, o.y - 0.46, 0.92, 0.92);
       }
       if (b === this.sel) {
         ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 2 / s; ctx.setLineDash([6 / s, 4 / s]);
@@ -335,7 +333,7 @@ export class MapView {
     }
   }
 }
-export const MARK = { three: '#ffb02e', two: '#6fd3ff', guard: '#c79bff', trivial: '#ff5f52', idle: '#ff5f52' };
+export const MARK = { three: '#ffb02e', two: '#6fd3ff', guard: '#c79bff', storage: '#c79bff', swap: '#ff8ad0', trivial: '#ff5f52', idle: '#ff5f52' };
 
 function shade(hex, k) {
   const n = parseInt(hex.slice(1), 16), f = c => Math.max(0, Math.min(255, Math.round(k > 0 ? c + (255 - c) * k : c * (1 + k))));
@@ -461,7 +459,8 @@ export function initSolveMap({ openInSim }) {
     const c = b.stats(), s = b.solve;
     $('mapInfo').innerHTML = `<b>${b.no}. ${html(s.name || cur.name)}</b><br>${b.W}x${b.H}, ${c.pieces} pieces, ${c.tunnels} tunnels<br>` +
       `<span class="mk" style="--c:${MARK.three}"></span>${c.three} three-way <span class="mk" style="--c:${MARK.two}"></span>${c.two} two-way ` +
-      `<span class="mk" style="--c:${MARK.guard}"></span>${c.guard + c.storage} spill guards${c.storage ? ` (${c.storage} storage)` : ''} ` +
+      `<span class="mk" style="--c:${MARK.guard}"></span>${c.guard} corner, ${c.storage} storage ` +
+      `<span class="mk" style="--c:${MARK.swap}"></span>${c.swap} could be storage ` +
       `<span class="mk" style="--c:${MARK.trivial}"></span>${c.trivial + c.idle} not needed${s.note ? '<br>' + html(s.note) : ''}`;
     const a = $('mapActions'); a.innerHTML = '';
     const btn = (t, f) => { const x = document.createElement('button'); x.textContent = t; x.addEventListener('click', f); a.append(x); };
