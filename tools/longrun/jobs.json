@@ -2,571 +2,200 @@
  "park": true,
  "jobs": [
   {
-   "name": "lnsS_c88x17_8_17x10_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_c88x17.json tools/longrun/specs/st_c88x17.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_8x5_0_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_8x5_0_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_c88x17_8_17x10_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_c88x17.json tools/longrun/specs/st_c88x17.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_8x5_0_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_8x5_0_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_c77x41_7_41x7_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_c77x41.json tools/longrun/specs/st_c77x41.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_8x5_0_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_8x5_0_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_z7dsmt_2_2x7_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_z7dsmt.json tools/longrun/specs/st_z7dsmt.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_8x5_1_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_8x5_1_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_z7dsmt_2_2x7_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_z7dsmt.json tools/longrun/specs/st_z7dsmt.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_8x5_1_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_8x5_1_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_fr658r_2_5x3_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_fr658r.json tools/longrun/specs/st_fr658r.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_7x6_0_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_7x6_0_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_kv36hd_2_3x5_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_kv36hd.json tools/longrun/specs/st_kv36hd.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_7x6_0_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_7x6_0_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_0rkgkd_2_3x5_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_0rkgkd.json tools/longrun/specs/st_0rkgkd.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_7x6_0_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_7x6_0_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_0rkgkd_2_3x5_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_0rkgkd.json tools/longrun/specs/st_0rkgkd.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_7x6_0_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_7x6_0_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_bxmhls_2_3x6_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_bxmhls.json tools/longrun/specs/st_bxmhls.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_7x6_1_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_7x6_1_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_bxmhls_2_3x6_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_bxmhls.json tools/longrun/specs/st_bxmhls.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_7x6_1_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_7x6_1_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_fth35q_2_3x6_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_fth35q.json tools/longrun/specs/st_fth35q.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_7x6_1_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_7x6_1_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_fth35q_2_3x6_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_fth35q.json tools/longrun/specs/st_fth35q.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_7x6_1_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_7x6_1_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_y6rnw7_3_8x5_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_y6rnw7.json tools/longrun/specs/st_y6rnw7.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_0_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_0_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_9bfnha_3_10x4_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_9bfnha.json tools/longrun/specs/st_9bfnha.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_0_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_0_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_wn79m1_3_5x8_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_wn79m1.json tools/longrun/specs/st_wn79m1.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_0_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_0_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_wn79m1_3_5x8_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_wn79m1.json tools/longrun/specs/st_wn79m1.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_0_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_0_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_a3281j_3_4x10_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_a3281j.json tools/longrun/specs/st_a3281j.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_0_4",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_0_4.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_a3281j_3_4x10_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_a3281j.json tools/longrun/specs/st_a3281j.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_1_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_1_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_v2llkx_3_7x6_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_v2llkx.json tools/longrun/specs/st_v2llkx.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_1_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_1_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_prchmz_3_6x7_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_prchmz.json tools/longrun/specs/st_prchmz.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_1_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_1_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_prchmz_3_6x7_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_prchmz.json tools/longrun/specs/st_prchmz.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_1_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_1_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_y1wm90_3_5x9_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_y1wm90.json tools/longrun/specs/st_y1wm90.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_1_4",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_1_4.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_y1wm90_3_5x9_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_y1wm90.json tools/longrun/specs/st_y1wm90.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_2_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_2_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_c7my5y_3_3x16_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_c7my5y.json tools/longrun/specs/st_c7my5y.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_2_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_2_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_c7my5y_3_3x16_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_c7my5y.json tools/longrun/specs/st_c7my5y.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_6x7_2_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_6x7_2_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_0n8h0y_3_3x16_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_0n8h0y.json tools/longrun/specs/st_0n8h0y.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
+   "name": "all33_10x4_0_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_10x4_0_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   },
   {
-   "name": "lnsS_0n8h0y_3_3x16_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_0n8h0y.json tools/longrun/specs/st_0n8h0y.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_prvc19_3_10x5_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_prvc19.json tools/longrun/specs/st_prvc19.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_tgsctx_3_4x13_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_tgsctx.json tools/longrun/specs/st_tgsctx.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_tgsctx_3_4x13_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_tgsctx.json tools/longrun/specs/st_tgsctx.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_8jyy9y_3_18x3_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_8jyy9y.json tools/longrun/specs/st_8jyy9y.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_t6t6fg_4_7x7_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_t6t6fg.json tools/longrun/specs/st_t6t6fg.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_qxb083_4_5x10_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_qxb083.json tools/longrun/specs/st_qxb083.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_qxb083_4_5x10_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_qxb083.json tools/longrun/specs/st_qxb083.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_r3t72c_4_6x9_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_r3t72c.json tools/longrun/specs/st_r3t72c.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_2n8fx8_4_9x6_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_2n8fx8.json tools/longrun/specs/st_2n8fx8.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_j1mwax_4_11x5_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_j1mwax.json tools/longrun/specs/st_j1mwax.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_tfqtfb_4_4x13_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_tfqtfb.json tools/longrun/specs/st_tfqtfb.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_tfqtfb_4_4x13_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_tfqtfb.json tools/longrun/specs/st_tfqtfb.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_3xx7d0_4_4x13_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_3xx7d0.json tools/longrun/specs/st_3xx7d0.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_3xx7d0_4_4x13_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_3xx7d0.json tools/longrun/specs/st_3xx7d0.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_pjshc3_4_5x12_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_pjshc3.json tools/longrun/specs/st_pjshc3.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_pjshc3_4_5x12_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_pjshc3.json tools/longrun/specs/st_pjshc3.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_bxad8h_4_8x8_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_bxad8h.json tools/longrun/specs/st_bxad8h.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_bxad8h_4_8x8_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_bxad8h.json tools/longrun/specs/st_bxad8h.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_ds1rfp_4_7x10_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_ds1rfp.json tools/longrun/specs/st_ds1rfp.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_ds1rfp_4_7x10_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_ds1rfp.json tools/longrun/specs/st_ds1rfp.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_qkqc1d_4_9x8_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_qkqc1d.json tools/longrun/specs/st_qkqc1d.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_qkqc1d_4_9x8_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_qkqc1d.json tools/longrun/specs/st_qkqc1d.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_62bmrj_4_18x4_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_62bmrj.json tools/longrun/specs/st_62bmrj.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_5yvp7g_4_19x4_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_5yvp7g.json tools/longrun/specs/st_5yvp7g.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_20rn7v_5_12x10_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_20rn7v.json tools/longrun/specs/st_20rn7v.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_20rn7v_5_12x10_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_20rn7v.json tools/longrun/specs/st_20rn7v.txt",
-   "timeout": 300,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_44xcmb_5_26x5_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_44xcmb.json tools/longrun/specs/st_44xcmb.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_a9bwrj_5_28x5_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_a9bwrj.json tools/longrun/specs/st_a9bwrj.txt",
-   "timeout": 300,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_f8b67f_6_12x10_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_f8b67f.json tools/longrun/specs/st_f8b67f.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_f8b67f_6_12x10_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_f8b67f.json tools/longrun/specs/st_f8b67f.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_vpr23d_6_13x10_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_vpr23d.json tools/longrun/specs/st_vpr23d.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_vpr23d_6_13x10_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_vpr23d.json tools/longrun/specs/st_vpr23d.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_mn5k53_6_17x9_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_mn5k53.json tools/longrun/specs/st_mn5k53.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_mn5k53_6_17x9_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_mn5k53.json tools/longrun/specs/st_mn5k53.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_t3rpc6_6_27x6_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_t3rpc6.json tools/longrun/specs/st_t3rpc6.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_nv1ws3_6_28x6_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_nv1ws3.json tools/longrun/specs/st_nv1ws3.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_cpjn86_7_15x12_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_cpjn86.json tools/longrun/specs/st_cpjn86.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_cpjn86_7_15x12_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_cpjn86.json tools/longrun/specs/st_cpjn86.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_5g2phn_7_19x11_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_5g2phn.json tools/longrun/specs/st_5g2phn.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_5g2phn_7_19x11_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_5g2phn.json tools/longrun/specs/st_5g2phn.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_95mca2_7_25x9_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_95mca2.json tools/longrun/specs/st_95mca2.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_95mca2_7_25x9_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_95mca2.json tools/longrun/specs/st_95mca2.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_xjbjyd_7_42x7_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_xjbjyd.json tools/longrun/specs/st_xjbjyd.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_rxwds2_8_15x12_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_rxwds2.json tools/longrun/specs/st_rxwds2.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_rxwds2_8_15x12_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_rxwds2.json tools/longrun/specs/st_rxwds2.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_mfbj1v_8_20x10_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_mfbj1v.json tools/longrun/specs/st_mfbj1v.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_m10x30_8_27x8_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_m10x30.json tools/longrun/specs/st_m10x30.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_x67kn7_9_19x15_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_x67kn7.json tools/longrun/specs/st_x67kn7.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_x67kn7_9_19x15_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_x67kn7.json tools/longrun/specs/st_x67kn7.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_0badd1_9_30x12_ax0",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_0badd1.json tools/longrun/specs/st_0badd1.txt",
-   "timeout": 600,
-   "args": "--axes 0 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "lnsS_0badd1_9_30x12_ax1",
-   "solver": "lns",
-   "spec": "tools/longrun/specs/st_0badd1.json tools/longrun/specs/st_0badd1.txt",
-   "timeout": 600,
-   "args": "--axes 1 --engine own --storage --bands 6,8,10 --drop 1 --budget 18000 --seeds 1 --out lns_out.jsonl"
-  },
-  {
-   "name": "portmove_m88w_b12",
-   "solver": "cpsat",
-   "spec": "tools/longrun/specs/pm_m88w_b12.json",
-   "timeout": 18000,
-   "args": ""
-  },
-  {
-   "name": "portmove_m88w_b16",
-   "solver": "cpsat",
-   "spec": "tools/longrun/specs/pm_m88w_b16.json",
-   "timeout": 18000,
-   "args": ""
+   "name": "all33_10x4_0_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_10x4_0_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   }
  ]
 }
