@@ -1,7 +1,7 @@
 """Band LNS with bmown as the engine: shrink a valid layout one column (or row) at a time.
 
   python3 ownsolver/lns.py SPEC.json SEED.txt [--timeout 30] [--bands 4,6,8] [--axes 0] [--budget S] [--out FILE]
-                           [--engine own|cpsat_np] [--seeds K] [--drop K] [--cols C,C,...]
+                           [--engine own|cpsat_np] [--seeds K] [--drop K] [--cols C,C,...] [--storage]
 
 SPEC gives the ports, flow unit and size of the seed's box; SEED holds the layout (one row per line, 2 chars per
 tile, '..' empty) and must pass the exact check. A step deletes line c, keeps every tile outside a band of b lines
@@ -11,7 +11,7 @@ kept; the smallest layout so far is printed and appended to --out as JSON. --eng
 CP-SAT on model.py instead (1 worker, as in race.py), for an A/B of the engines under the same driver. --seeds K
 runs K bmown processes per band with different decision-order seeds and takes the first answer (run.portfolio).
 --drop K deletes K adjacent lines c..c+K-1 per step (the box shrinks by K); --cols limits the seams c tried, so a
-sweep can be split over several runners."""
+sweep can be split over several runners; --storage lets bmown place storage (T) in the band (own engine only)."""
 import argparse
 import json
 import os
@@ -53,10 +53,13 @@ def smaller(win, axis, c, k=1):
     return w2
 
 
+EXTRA = ()                                          # extra bmown options (--storage)
+
+
 def solve(win, timeout, engine, seeds=1):
     """the band's grid text from the engine, or None"""
     if engine == 'own':
-        r = run(win, timeout, seeds=seeds)
+        r = run(win, timeout, extra=EXTRA, seeds=seeds)
         return r.get('grid')
     from race import run_cpsat_np
     with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
@@ -107,9 +110,15 @@ def main():
     ap.add_argument('--seeds', type=int, default=1)
     ap.add_argument('--drop', type=int, default=1)
     ap.add_argument('--cols', default='')
+    ap.add_argument('--storage', action='store_true', help='bmown may place storage (T); --engine own only')
     ap.add_argument('--order', default='', choices=['', 'tunnels'],
                     help='tunnels: try seams whose band holds the most I/O/S pieces first (a try-order heuristic)')
     a = ap.parse_args()
+    if a.storage:
+        if a.engine != 'own':
+            ap.error('--storage needs --engine own (the CP-SAT band model has no storage piece)')
+        global EXTRA
+        EXTRA = ('--storage',)
     win = from_json(json.load(open(a.spec)))
     win.fixed = {}
     grid = {p: v for p, v in parse_grid(open(a.seed).read().strip()).items() if v}
