@@ -106,10 +106,10 @@ def run_jobs(run_id, attempt=None):
     path = (f'repos/{REPO}/actions/runs/{run_id}/attempts/{attempt}/jobs' if attempt
             else f'repos/{REPO}/actions/runs/{run_id}/jobs')
     out, page = [], 1
-    while True:
-        r = gh(f'{path}?per_page=100&page={page}')
+    while True:                     # 50 a page: a page of 100 jobs of the 256-job park runs answers HTTP 502 every time
+        r = gh(f'{path}?per_page=50&page={page}')
         out += r['jobs']
-        if len(r['jobs']) < 100:
+        if len(r['jobs']) < 50:
             return out
         page += 1
 
