@@ -187,6 +187,9 @@ static const char* CHK_NAME[] = {"support", "unit", "count", "c1", "sat", "outsp
 // witness, its consequence must too, else WITNESSFAIL. Literals read by bmown's own definitions (lit_prop), flows exact
 // (leaf_check). An item the witness cannot value (machines, pure-feed literals) makes the check "unknown".
 string wit_file;
+// --block FILE: layouts that must not be found again (all-solutions driver): grids of H rows of 2W chars, a blank line
+// between grids. Each grid becomes the nogood "every tile equals this grid" (an empty tile included).
+vector<vector<string>> block_grids;
 vector<int> wit;                                   // value per cell (tiles, link literals), -1 unknown
 vector<Q> wit_flow;                                // exact flow per bound variable (after lcg_build)
 bool wit_ready = false, wit_cap = false;
@@ -3275,6 +3278,21 @@ static int dfs() {
 // gives a nogood that is asserting after a backjump. Reasons are exact for the local rules (supports, unit rules,
 // nogoods, reach cuts) and DEC (= all decisions up to that level) for the rest, which is always valid.
 bool use_cdcl = true;              // default: CDCL; --dfs = plain DFS
+// --all: every layout, in one search. A find is printed (SOLUTION, the rows, OPTIONS), then it and its top/bottom
+// mirror are kept as nogoods for good (lbd 0) and the leaf counts as a conflict on its decisions, so the search goes on.
+// STATUS ALLDONE once the port options are exhausted with no uncertain leaf.
+bool all_on = false;
+long long all_found = 0;
+vector<int> all_sel;
+static void all_report() {
+    printf("SOLUTION %lld\n", ++all_found);
+    for (int y = 0; y < H; y++) {
+        for (int x = 0; x < W; x++) { int v = only(dom[y * W + x]); if (v == 0) printf(".."); else printf("%c%d", KCH[KIND(v)], DIRV(v)); }
+        printf("\n");
+    }
+    printf("OPTIONS"); for (int s : all_sel) printf(" %d", s); printf("\n");
+    fflush(stdout);
+}
 long long cdcl_db = 4000;
 bool phase_on = false, rglucose = true;    // --phase: phase saving (a cell's last value first); glucose restarts (default; --rluby: Luby only)
 vector<signed char> phase_seed;            // --phaseseed GRID (CDCL): a layout's value per tile, always tried first while still in the
@@ -4031,6 +4049,21 @@ static int cdcl_solve() {
             if (lcg_on && !lcg_lp()) fail_by_code[5]++;                // exact reason instead of all decisions
             else {
                 int r = leaf_check();
+                if (r == 1 && all_on) {
+                    all_report();
+                    for (int m = 0; m < 2; m++) {
+                        vector<pair<int, Mask>> ng;
+                        for (int c = 0; c < N; c++) {
+                            int v = only(dom[c]), y = c / W;
+                            if (m && v) v = VAL(KIND(v), DIRV(v) == 0 ? 2 : DIRV(v) == 2 ? 0 : DIRV(v));
+                            ng.push_back({m ? (H - 1 - y) * W + c % W : c, BIT(v)});
+                        }
+                        ng_lbd.resize(nogoods.size(), 0); ng_used.resize(nogoods.size(), 0); ng_tag.resize(nogoods.size(), 0);
+                        ng_lbd.push_back(0); ng_used.push_back(conflicts); ng_tag.push_back(0);
+                        nogoods.push_back(ng);
+                    }
+                    r = 0;
+                }
                 if (r == 1) { if (cs_on) cs_report("FOUND"); R_ON = false; return 1; }
                 if (r < 0) uncertain++;
                 CR_dec = true;
@@ -4124,6 +4157,40 @@ static int cdcl_solve() {
 }
 
 // ------------------------------------------------------------------ input
+// --necessity: local consequences of the necessity-only rules N2, N3 (RESEARCH 18.AH) as nogoods. Each forbids a piece
+// that no necessity-only layout can hold; the rules themselves (the least fixed point) are checked by the driver.
+//   N2: a splitter with neither side linked (one output, ahead: it is a T or a belt; or none: stuck).
+//   N3: a T_o needs a splitter beside it pushing into its side (only a side push is an open side the belt B_o accepts).
+//       A corner S_o (ahead and side o+3 not linked) needs a splitter on side o+3 pushing o+1 or ahead pushing o+2;
+//       the same mirrored for side o+1.
+// An edge with an output port is a link, so a nogood that needs that side unlinked is left out.
+bool nec_on = false;
+static Mask SPUSH(int d) { Mask m = 0; for (int x = 0; x < 4; x++) if (x != OPP(d)) m |= BIT(VAL(KS, x)); return m; }
+static void nec_clauses() {
+    for (int p = 0; p < N; p++)
+        for (int o = 0; o < 4; o++) {
+            int sd[2] = {(o + 1) & 3, (o + 3) & 3};
+            // item "side d of p is not linked", or false when it is a port
+            auto unl = [&](int d, Mask extra, vector<pair<int, Mask>>& ng) {
+                int q = nb(p, d);
+                if (q < 0) return portKind[p][d] != 2;
+                ng.push_back({q, (ALL & ~ACC[d]) & ~extra});
+                return true;
+            };
+            vector<pair<int, Mask>> ng = {{p, BIT(VAL(KS, o))}};               // N2
+            if (unl(sd[0], 0, ng) && unl(sd[1], 0, ng)) nogoods.push_back(ng);
+            if (storage_on) {                                                   // N3, T_o
+                ng = {{p, BIT(VAL(KT, o))}};
+                for (int d : sd) { int r = nb(p, OPP(d)); if (r >= 0) ng.push_back({r, ALL & ~SPUSH(d)}); }
+                nogoods.push_back(ng);
+            }
+            for (int k = 0; k < 2; k++) {                                       // N3, corner S_o with output sd[1-k]
+                int e = sd[k];                                                  // the unlinked side
+                ng = {{p, BIT(VAL(KS, o))}};
+                if (unl(o, SPUSH(OPP(o)), ng) && unl(e, SPUSH(OPP(e)), ng)) nogoods.push_back(ng);
+            }
+        }
+}
 static Mask code_mask(const JV& c) {
     if (c.t == JV::NUL) return BIT_E;
     string s = c.str;
@@ -4455,6 +4522,17 @@ int main(int argc, char** argv) {
         else if (a == "--witness" && i + 1 < argc) wit_file = argv[++i];
         else if (a == "--reasoncorrupt") chk_corrupt = 1;
         else if (a == "--reasoncorruptall") chk_corrupt = 2;
+        else if (a == "--necessity") nec_on = true;
+        else if (a == "--all") all_on = true;
+        else if (a == "--block" && i + 1 < argc) {
+            ifstream bf(argv[++i]); string l; vector<string> g;
+            if (!bf) { fprintf(stderr, "cannot read %s\n", argv[i]); return 2; }
+            while (getline(bf, l)) {
+                l.erase(remove(l.begin(), l.end(), ' '), l.end());
+                if (l.empty()) { if (!g.empty()) block_grids.push_back(g); g.clear(); } else g.push_back(l);
+            }
+            if (!g.empty()) block_grids.push_back(g);
+        }
         else if (a == "--premises" && i + 1 < argc) {
             FILE* pf = fopen(argv[++i], "r"); char t; int c, k, p, d, sd; unsigned long long mk; long long b;
             if (!pf) { fprintf(stderr, "cannot read %s\n", argv[i]); return 2; }
@@ -4553,6 +4631,7 @@ int main(int argc, char** argv) {
         for (int lf : cs_leaves) { cube_lits.clear(); if (!load_cube(cs_file, lf, 0)) return 2; cs_paths.push_back(cube_lits); }
         cube_lits.clear();
     }
+    if (all_on && (!use_cdcl || cs_on || cube_n || !cube_file.empty())) { fprintf(stderr, "--all needs CDCL and no cubes\n"); return 2; }
     if (cs_on && (spec.has("port_options") || !use_cdcl)) { fprintf(stderr, "cubes need CDCL and fixed ports\n"); return 2; }
     if ((cube_n || !cube_file.empty()) && (spec.has("port_options") || !use_cdcl)) { fprintf(stderr, "cubes need CDCL and fixed ports\n"); return 2; }
     W = spec["W"].i(); H = spec["H"].i(); N = W * H; NT = N; YC0 = LIT0 = N;
@@ -4606,10 +4685,27 @@ int main(int argc, char** argv) {
             nogoods.clear(); ng_lbd.clear(); ng_used.clear(); ng_rewatch = true;
             machine_clauses();
             nogoods.insert(nogoods.end(), prem_clauses.begin(), prem_clauses.end());   // --premises
+            for (auto& bg : block_grids) {                                              // --block
+                vector<pair<int, Mask>> ng;
+                for (int y = 0; y < H && y < (int)bg.size() && ng.size() == (size_t)(y * W); y++) {
+                    if ((int)bg[y].size() != 2 * W) break;
+                    for (int x = 0; x < W; x++) {
+                        string c = bg[y].substr(2 * x, 2);
+                        int k = string(storage_on ? "BSIOT" : "BSIO").find(c[0]);
+                        if (c == "..") ng.push_back({y * W + x, BIT_E});
+                        else if (k >= 0 && c[1] >= '0' && c[1] <= '3') ng.push_back({y * W + x, BIT(VAL(k, c[1] - '0'))});
+                        else break;
+                    }
+                }
+                if (ng.size() != (size_t)N || (int)bg.size() != H) { fprintf(stderr, "--block: a grid is not %dx%d tiles\n", W, H); return 2; }
+                nogoods.push_back(ng);
+            }
+            if (nec_on) nec_clauses();
             if (!wit_file.empty()) { wit_flow.clear(); wit_ready = wit_build(); }
             have_root = false; probed_root = false;
             int r = 0;
             long long k = 0;
+            all_sel = sel;
             if (use_cdcl) { r = cdcl_solve(); lcg_on = false; }
             if (r == 3) { printf("STATUS CUBES\n"); return 0; }
             while (!use_cdcl) {
@@ -4629,7 +4725,8 @@ int main(int argc, char** argv) {
         if (g == sel.size()) done = true;
     }
     double el = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-    if (found) {
+    if (all_on) printf(exhaustive && uncertain == 0 ? "STATUS ALLDONE %lld\n" : "STATUS UNKNOWN %lld\n", all_found);
+    else if (found) {
         printf("STATUS FOUND\n");
         for (int y = 0; y < H; y++) {
             for (int x = 0; x < W; x++) {
