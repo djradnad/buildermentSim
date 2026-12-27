@@ -1,0 +1,1 @@
+{"W": 3, "H": 6, "D": 12, "ncom": 2, "ports": [[0, 0, 1, "out", [6, 6]], [0, 1, 1, "out", [6, 6]], [2, 2, 3, "in", [12, 0]], [2, 3, 3, "in", [0, 12]]], "fixed": [], "port_options": [], "name": "storage LNS seed bxmhls 2:2 3x6"}
