@@ -113,3 +113,23 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
 .badge.asym { color: var(--muted); }
 #dAll { max-height: 220px; overflow-y: auto; }
 .good { color: var(--good); }
+
+/* map of solves */
+#tab-map.active { display: block; }
+.mapstage { position: relative; height: 100%; overflow: hidden; background: #4a7551; }
+.mapbar, .mapcard { position: absolute; z-index: 5; background: rgba(18,24,22,.88); color: #eef2ee; border-radius: 10px; padding: 6px 10px; }
+.mapbar { left: 8px; top: 8px; max-width: calc(100% - 16px); }
+.mapbar .row { margin: 2px 0; }
+.mapbar button, .mapbar select, .mapcard button { background: #2b3833; color: #eef2ee; border-color: #44544d; min-height: 32px; }
+.mapbar select { max-width: 190px; }
+.mapcard { left: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: min(460px, calc(100% - 16px)); font-size: 13px; padding-right: 44px; }
+.mapcard a { color: #8fd0ff; }
+#mapClose { position: absolute; right: 6px; top: 6px; }
+.mk { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--c); margin: 0 4px 0 6px; vertical-align: -1px; }
+[hidden] { display: none !important; }
+@media (max-width: 760px) {
+  .top .brand { display: none; }
+  .tabs { width: 100%; justify-content: space-between; }
+  .mapbar select { max-width: 150px; }
+  .mapbar button, .mapbar select { padding: 4px 8px; }
+}

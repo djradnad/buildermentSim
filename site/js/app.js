@@ -5,6 +5,7 @@ import { rowsToBuildings, parseBlueprintText, fetchBlueprint, addFeeders, addDra
 import { View, itemColor, fmtRate } from './view.js';
 import { initDesigner } from './designer.js';
 import { initWorld } from './world.js';
+import { initSolveMap } from './solvemap.js';
 
 const $ = id => document.getElementById(id);
 const TPS = 60;
@@ -699,6 +700,11 @@ else fetch('examples/split_1_5_3x5.txt').then(r => r.text())
   .then(t => loadBlueprint(parseBlueprintText(t).rows, { name: '1:5 splitter 3x5 (wiki)' }, 'fwgldk', { hash: false }));
 
 initDesigner({ openInSim: (rows, meta, id) => {
+  document.querySelector('.tab[data-tab="sim"]').click();
+  loadBlueprint(rows, meta, id || null);
+} });
+
+initSolveMap({ openInSim: (rows, meta, id) => {
   document.querySelector('.tab[data-tab="sim"]').click();
   loadBlueprint(rows, meta, id || null);
 } });

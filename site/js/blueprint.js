@@ -35,17 +35,17 @@ export function parseBlueprintText(text) {
 }
 
 // Text grids as the solver writes them (.txt files): two characters per tile, piece and direction, e.g.
-// "B1S3..I2" (B belt, S splitter, I/O underground in/out; 0 N, 1 W, 2 S, 3 E; ".." empty).
+// "B1S3..I2" (B belt, S splitter, I/O underground in/out, T storage; 0 N, 1 W, 2 S, 3 E; ".." empty).
 // A grid of plain arrows (< ^ v >) also works.
 export function gridToRows(text) {
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(l => l.length);
   const rows = [];
-  const two = lines.every(l => /^([BSIO][0-3]|\.\.)+$/.test(l));
+  const two = lines.every(l => /^([BSIOT][0-3]|\.\.)+$/.test(l));
   lines.forEach((line, y) => {
     if (two) {
       for (let i = 0, x = 0; i < line.length; i += 2, x++) {
         const tok = line.slice(i, i + 2);
-        if (tok !== '..') rows.push([{ B: 3000, S: 3001, I: 3002, O: 3003 }[tok[0]], x, y, +tok[1], 0, -1, 0]);
+        if (tok !== '..') rows.push([{ B: 3000, S: 3001, I: 3002, O: 3003, T: 3011 }[tok[0]], x, y, +tok[1], 0, -1, 0]);
       }
       return;
     }
