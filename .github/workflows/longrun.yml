@@ -123,6 +123,15 @@ jobs:
             BIN=./woabk tools/longrun/woabj/part.sh ${{ matrix.job.timeout }} ${{ matrix.job.args }}
             if [ -n "${{ matrix.job.expect }}" ]; then python3 tools/longrun/woabj/expect.py raw.txt $(awk '{print $3}' <<< "${{ matrix.job.args }}") ${{ matrix.job.expect }}; fi
           } > out.txt 2>&1 || true
+      # aurepc: the auditor's independent W17 replication (reviewed by the researcher), one process per job (run.sh).
+      - if: matrix.job.solver == 'aurepc'
+        run: |
+          SRC=$(sha256sum tools/longrun/aurepc/aurepc.cpp | cut -d' ' -f1)
+          g++ -O2 -march=native -std=c++17 -DAUREPC_SRC="\"$SRC\"" -o aurepc tools/longrun/aurepc/aurepc.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/aurepc/* aurepc
+            EXPECT_GRID="${{ matrix.job.spec }}" tools/longrun/aurepc/run.sh ${{ matrix.job.timeout }} ${{ matrix.job.args }}
+          } > out.txt 2>&1 || true
       - if: matrix.job.solver == 'bpget'
         run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       # The whole output up to 2 MB (a tail cut the start of long per-class lists), then its summary lines.
@@ -130,7 +139,7 @@ jobs:
         run: |
           head -c 2000000 out.txt
           [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
-          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT)' out.txt | tail -n 400 || true
+          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT|FSHARD|SHARDRESULT|CHECK|LAYER|ABORT)' out.txt | tail -n 400 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
