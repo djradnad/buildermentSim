@@ -1,0 +1,135 @@
+{
+ "name": "3:3 18x3, known layouts",
+ "note": "Not a complete list: the trimmed forms of the 6 known 3:3 18x3 layouts (one family). Same piece rules: built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, and no splitter stands in for a plain belt. Mirror images are shown once.",
+ "solves": [
+  {
+   "name": "#1",
+   "grid": [
+    "B1B1B1S1O1B2B1B1B1B1B1I1B1B1B1S1B1B1",
+    "O1B0I1B1S1B1B2S1O1B0S1B1..B0I1B1B2B1",
+    "O1B0B1B1B1I1B1B1B1B1B1B0O1B0B1S1B1I1"
+   ],
+   "ins": [
+    [
+     17,
+     0,
+     1
+    ],
+    [
+     17,
+     1,
+     1
+    ],
+    [
+     17,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ]
+   ],
+   "note": "open edge faces out"
+  },
+  {
+   "name": "#2",
+   "grid": [
+    "B1B1B1S1O1B2B1B1B1B1B1I1B1B1B1S1B1B1",
+    "O1B0I1B1S1B1B2S1O1B0S1B1I1S0I1B1B2B1",
+    "O1B0B1B1B1I1B1B1B1B1B1B0O1B0B1B1B1I1"
+   ],
+   "ins": [
+    [
+     17,
+     0,
+     1
+    ],
+    [
+     17,
+     1,
+     1
+    ],
+    [
+     17,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ]
+   ],
+   "note": "open edge faces out"
+  },
+  {
+   "name": "#3, 1 storage",
+   "grid": [
+    "B1B1B1S1O1B2B1T1B1B1B1I1B1B1B1S1B1B1",
+    "O1B0I1B1S1B1S1S1O1B0S1B1I1S0I1B1B2B1",
+    "O1B0B1B1B1I1B1B1B1B1B1B0O1B0B1B1B1I1"
+   ],
+   "ins": [
+    [
+     17,
+     0,
+     1
+    ],
+    [
+     17,
+     1,
+     1
+    ],
+    [
+     17,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ]
+   ],
+   "note": "open edge faces out"
+  }
+ ]
+}
