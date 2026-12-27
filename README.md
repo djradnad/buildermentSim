@@ -136,6 +136,65 @@ out 10x6 to 11x6 where 9x6 is known; 8:8 20x12, 9:9 21x15), so better builders a
 stage builder makes plain (not mirrored) balancers; mixing custom shapes with 4+ inputs get slow; the improver needs inputs and outputs on
 two opposite sides; machines, arms and recipes are not in the model yet.
 
+## ownsolver: the newer tile solver
+
+`ownsolver/` holds a second solver written for this project, plus the tools that grew around it. It is what found
+many of the newer catalogue entries (for example the long, low 7:7 42x7 and the 7:7 19x11).
+
+- **bmown** (`ownsolver/bmown.cpp`) is a C++ tile search with clause learning (CDCL). It places belts, splitters
+  and undergrounds (and storage with `--storage`) in a fixed box with pinned ports and answers FOUND with a grid,
+  INFEASIBLE (no layout in that box, under its piece set) or UNKNOWN (out of time). It uses the same piece rules as
+  `bmsolver/model.py`, and every find is re-checked with exact fractions before it is kept.
+- **lns.py** shrinks a valid layout: it deletes one column (or row), keeps everything outside a band around the gap
+  fixed and lets bmown (or CP-SAT) re-solve the band in the box one smaller. Repeated, this walks a wide layout
+  down to a narrower one.
+- **tidy.py** cleans a valid layout by local moves that keep it exact: least gold first, then the most open
+  space, then fewer splitters.
+
+Build and run (needs g++ with C++17; the Python parts need Python 3.9+ and ortools):
+
+```
+make -C ownsolver
+python3 ownsolver/run.py bal 2 2 3 5 --timeout 30        # 2:2 balancer in a 3x5 box
+python3 ownsolver/lns.py SPEC.json SEED.txt --axes 0 --bands 6,8,10 --timeout 60
+python3 ownsolver/tidy.py SPEC.json GRID.txt --out tidy.txt
+```
+
+The first line prints `FOUND`, the grid (2 characters per tile: B belt, S splitter, I/O underground in/out, T
+storage, then the direction 0 N, 1 W, 2 S, 3 E; `..` empty) and `exact check: (True, 'ok')`:
+
+```
+B1B1B1
+B1O0S0
+B0B1S1
+B0I0S1
+B0S1B1
+```
+
+A SPEC file is JSON with the box (`W`, `H`), the flow unit `D`, the number of item kinds `ncom` and the ports
+(`[x, y, direction, "in"|"out", rates per item kind]`); `ownsolver/run.py` writes one for any balancer window.
+
+## Column search (woabj): the 3:3 at 3 tall proof
+
+`tools/longrun/woabj/woabj.cpp` is an exhaustive meet-in-the-middle search over every layout of a box only a few
+rows tall: it builds all column-by-column states from the input side and from the output side, and joins them at
+a middle line with exact (rational) flow algebra, also when belts or tunnels cross that line going back east.
+
+```
+g++ -O2 -std=c++17 -o woabj tools/longrun/woabj/woabj.cpp
+./woabj mitm 3 3 17 4 6 --mirror --fshard 0/512 --fshardlayer 6 --batch 2000000   # one of 512 parts of the 17x3 run
+```
+
+**What is proven, and its limits.** Within the exact flow model our checker uses (belts, splitters and horizontal
+tunnels of reach 7, exact real-valued flows, at most one lane per tile), no 3:3 balancer fits in a 17-wide, 3-tall
+box with its three inputs on the east edge and its three outputs on the west edge, with or without east-moving belts
+and tunnels. So none fits at width 16 or less either, and 18 (catalogue layout 8jyy9y) is the minimum width at 3 rows.
+This is a computer search result from one program (512 parts, all INFEASIBLE, with positive controls that find the
+known 18-wide layouts), cross-checked by an independent implementation on smaller boxes. It is not a formally
+verified or independently replicated proof. It says nothing about other port placements (ports on the long edges,
+inputs and outputs on the same edge), other heights or ratios, storage pieces, or game behaviour outside the
+steady-state flow model.
+
 ## Layout of the code
 
 ```
@@ -151,6 +210,9 @@ bmsolver/
   sim.py       tick-by-tick belt simulation (game rules)
   live.py      local live web page
   cli.py       command line
+ownsolver/     bmown (C++ tile solver), lns.py (shrink by bands), tidy.py (clean-up), tests/ (checks and races)
+tools/longrun/ GitHub Actions batch jobs: specs, the job feed, woabj (column search)
+site/          web page: simulator, designer, catalogue and the map of solves
 tests/         python -m pytest tests (known designs, pins, search, sim)
 examples/      custom shape files and library use
 ```

@@ -5,6 +5,7 @@ with all of its tiles fixed. If a change to the model rejects one of them, the c
 """
 import glob
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
@@ -96,11 +97,34 @@ def test_compose_4():
     assert lay.check()['ok']
 
 
-if __name__ == '__main__':
-    for name, fn in list(globals().items()):
-        if name.startswith('test_'):
-            fn()
-            print('ok', name, flush=True)
+def test_satnet_accepts_known_layouts():
+    """The direct-CNF kissat path (bmsolver/satnet.py) must accept every known layout with all tiles fixed: test
+    designs, the 3:3 boxes in $BM_BOX33_DIR (when set) and a sample of the catalogue. Checked once (2026-11-23)
+    also for box66_28x6_fixed.txt (FEASIBLE, ~90 s and ~8 GB, so not repeated here) and all catalogue designs."""
+    import json
+    from bmsolver import satnet
+    if not shutil.which(satnet.KISSAT) and not os.path.exists(satnet.KISSAT):
+        print('skip: no kissat')
+        return
+    texts = [(f, open(f).read(), None) for f in DESIGNS] + \
+        [(f, open(f).read(), None) for f in (sorted(glob.glob(os.path.join(os.environ['BM_BOX33_DIR'], 'box33_*.txt'))) if os.environ.get('BM_BOX33_DIR') else [])]
+    cat = json.load(open(os.path.join(HERE, '..', 'site', 'catalogue.json')))['designs']
+    for d in [d for d in cat if d['kind'] == 'balance' and d['W'] * d['H'] <= 40][:12] + \
+            [d for d in cat if d['kind'] == 'split' and d['W'] * d['H'] <= 30][:6]:
+        texts.append((d['id'], '\n'.join(d['grid']), ([((x, y), q) for x, y, q in d['ins']],
+                                                     [((x, y), q) for x, y, q in d['outs']])))
+    for name, txt, ports in texts:
+        dsg = Design.from_text(txt).normalized()
+        ins, outs = ports or find_ports(dsg)
+        lay = Layout(dsg, ins, outs, mix=True)
+        if len(lay.design) > 400:
+            continue
+        W, H = lay.design.size
+        win, sub = cut_window(lay, 0, W - 1)
+        grid = {(x, y): lay.design.tiles.get((x, y)) for x in range(W) for y in range(H)}
+        assert satnet.pin(grid, win) == 'FEASIBLE', name
+
+
 
 
 def test_staged_model_accepts_known_balancers():
@@ -113,3 +137,51 @@ def test_staged_model_accepts_known_balancers():
         win.fixed = {(x, y): lay.design.tiles.get((x, y)) for x in range(W) for y in range(H)}
         r = radix.solve(win, arity, 'cpsat', 60)
         assert r['status'] in ('OPTIMAL', 'FEASIBLE'), (name, r['status'])
+
+
+def test_handrules_keep_known_layouts():
+    """Every optional hand rule (bmsolver/handrules.py, BM_RULES) must accept the known layouts with every tile
+    fixed, in the netplace models (edge labels and mix classes) and in the flow model."""
+    from ortools.sat.python import cp_model
+    from bmsolver import netplace as NP, handrules as HR
+    from bmsolver.design import Design
+    g18 = ('B1B1B1S1O1B2B1B1B1B1B1I1B1B1B1S1B1B1\n'
+           'O1B0I1B1S1B1B2S1O1B0S1B1..B0I1B1B2B1\n'
+           'O1B0B1B1B1I1B1B1B1B1B1B0O1B0B1S1B1I1\n')
+    cases = []
+    for f in DESIGNS:
+        lay = layout_of(f)
+        if len(lay.design) <= 400:
+            cases.append(lay)
+    d = Design.from_text(g18).normalized()
+    ins, outs = find_ports(d)
+    cases.append(Layout(d, ins, outs, mix=True))
+    old = os.environ.get('BM_RULES')
+    try:
+        for lay in cases:
+            W, H = lay.design.size
+            win, sub = cut_window(lay, 0, W - 1)
+            grid = {(x, y): lay.design.tiles.get((x, y)) for x in range(W) for y in range(H)}
+            os.environ['BM_RULES'] = ''
+            net = NP.extract(grid, win)
+            win.fixed = dict(grid)
+            os.environ['BM_RULES'] = 'f1,p1,static,adj3,hop3'
+            assert HR.prefilter(net, win) is None
+            for mod in (NP.build(net, win), NP.build_cls(net, win), model.Model(win, flows=True)):
+                sv = cp_model.CpSolver()
+                sv.parameters.max_time_in_seconds = 60
+                sv.parameters.num_workers = 2
+                st = sv.StatusName(sv.Solve(mod.m))
+                assert st in ('OPTIMAL', 'FEASIBLE'), (W, H, st)
+    finally:
+        if old is None:
+            os.environ.pop('BM_RULES', None)
+        else:
+            os.environ['BM_RULES'] = old
+
+
+if __name__ == '__main__':
+    for name, fn in list(globals().items()):
+        if name.startswith('test_'):
+            fn()
+            print('ok', name, flush=True)

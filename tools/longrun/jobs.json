@@ -1,0 +1,19 @@
+{
+ "park": true,
+ "jobs": [
+  {
+   "name": "aurepc_cal_W17_4shards",
+   "solver": "aurepc",
+   "spec": "",
+   "timeout": 20000,
+   "args": "3 3 17 4 6 --shard 101,357,613,869/1024 --shardlayer 6 --batch 2000000"
+  },
+  {
+   "name": "aurepc_cal_W18_s358",
+   "solver": "aurepc",
+   "spec": "tools/longrun/aurepc/8jyy9y.txt",
+   "timeout": 20000,
+   "args": "3 3 18 4 6 --shard 358/1024 --shardlayer 6 --batch 2000000 --hits hits.grids --maxhits 1000"
+  }
+ ]
+}

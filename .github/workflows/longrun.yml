@@ -1,0 +1,165 @@
+name: longrun
+on:
+  push:
+    branches: [claude/project-thread-p5bd66]
+    paths: [tools/longrun/jobs.json, tools/longrun/backlog.json]
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.j.outputs.jobs }}
+      parked1: ${{ steps.j.outputs.parked1 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      # Jobs run only when this push changed jobs.json.  A parked list
+      # ({"park": true, "jobs": [...]}) plans nothing on attempt 1; feed.py
+      # starts it later by re-running the run.  The push payload does not list
+      # changed files, so compare with the commit before the push (a re-run
+      # keeps both commits).  The step fails loudly when it cannot diff, or
+      # when jobs.json changed and nothing was planned outside a parked
+      # attempt 1, so the plan never silently falls back to no jobs.
+      - id: j
+        env:
+          ATTEMPT: ${{ github.run_attempt }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git fetch -q --depth=1 origin "$BEFORE" 2>/dev/null || BEFORE=HEAD^
+          rc=0; git diff --quiet "$BEFORE" HEAD -- tools/longrun/jobs.json || rc=$?
+          if [ "$rc" -gt 1 ]; then echo "::error::plan: cannot diff jobs.json against $BEFORE"; exit 1; fi
+          jobs='[]'; parked1=false
+          if [ "$rc" = 1 ]; then
+            jobs=$(jq -c --arg a "$ATTEMPT" 'if type == "array" then . elif $a == "1" then [] else .jobs end' tools/longrun/jobs.json)
+            parked1=$(jq --arg a "$ATTEMPT" 'type == "object" and .park == true and $a == "1"' tools/longrun/jobs.json)
+            if [ "$jobs" = "[]" ] && [ "$parked1" != true ]; then echo "::error::plan: jobs.json changed but no jobs planned"; exit 1; fi
+          fi
+          echo "planned $(jq length <<< "$jobs") jobs (attempt $ATTEMPT, jobs.json changed: $([ "$rc" = 1 ] && echo yes || echo no))"
+          echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
+          echo "parked1=$parked1" >> "$GITHUB_OUTPUT"
+  run:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        job: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - if: matrix.job.solver != 'own'
+        run: pip install ortools==9.15.6755
+      - if: matrix.job.solver == 'own'
+        run: make -C ownsolver && ownsolver/bmown ${{ matrix.job.spec }} --timeout ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'cpsat'
+        run: python tools/longrun/cpsat.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'race'
+        run: make -C ownsolver && python ownsolver/tests/race.py --timeout ${{ matrix.job.timeout }} --jobs 2 --solvers own,cpsat_np --out out.jsonl ${{ matrix.job.spec }} > out.txt 2>&1 || true; cat out.jsonl >> out.txt 2>/dev/null || true
+      - if: matrix.job.solver == 'lns'
+        run: make -C ownsolver && python ownsolver/lns.py ${{ matrix.job.spec }} --timeout ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'bench'
+        run: make -C ownsolver && python ownsolver/tests/abbench.py ${{ matrix.job.spec }} --timeout ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'place'
+        run: make -C ownsolver && python tools/longrun/place.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'find'
+        run: make -C ownsolver && python tools/longrun/find.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'chain'
+        run: make -C ownsolver && python tools/longrun/chain.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'qcount'
+        run: timeout ${{ matrix.job.timeout }} python tools/longrun/qcount.py ${{ matrix.job.spec }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'qdiag'
+        run: timeout ${{ matrix.job.timeout }} python tools/longrun/qdiag.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'net'
+        run: python tools/longrun/netpin.py ${{ matrix.job.spec }} ${{ matrix.job.timeout }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'census'
+        run: tools/longrun/census/run.sh ${{ matrix.job.spec }} ${{ matrix.job.timeout }} > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'sf1'
+        run: make -C ownsolver && timeout 10700 python tools/longrun/sf1/sf1chain.py . ${{ matrix.job.spec }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      # 18.AB/18.AC: wo2 (OpenMP). ab_run.py streams and exact_checks every grid it prints; args --gates runs ab_gates.py.
+      # The runner's cores, RAM and the file hashes go first; python -u keeps the log of a killed job.
+      - if: matrix.job.solver == 'wo2'
+        run: |
+          g++ -O2 -march=native -std=c++17 -fopenmp -o wo2 tools/longrun/wo2/wo2.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/wo2/*
+            if [ "${{ matrix.job.args }}" = "--gates" ]; then
+              BMROOT=$GITHUB_WORKSPACE timeout ${{ matrix.job.timeout }} python3 -u tools/longrun/wo2/ab_gates.py ./wo2
+            else
+              BMROOT=$GITHUB_WORKSPACE timeout ${{ matrix.job.timeout }} python3 -u tools/longrun/wo2/ab_run.py ./wo2 ${{ matrix.job.args }}
+            fi
+            echo "EXIT $? (124: timeout)"
+          } > out.txt 2>&1 || true
+      # 18.AC W=18: raw wo2 output kept for hits_collect.py, which exact_checks every grid and lists the networks.
+      - if: matrix.job.solver == 'wo2raw'
+        run: |
+          g++ -O2 -march=native -std=c++17 -fopenmp -o wo2 tools/longrun/wo2/wo2.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/wo2/*
+            timeout 17400 ./wo2 ${{ matrix.job.args }} > raw.txt; echo "EXIT $?"
+            grep -v '^GRID\|^END\|^[BSIO.][0-9.] ' raw.txt
+            echo "SUMMARY grids_printed $(grep -c '^GRID' raw.txt)"
+            BMROOT=$GITHUB_WORKSPACE timeout 3600 python3 tools/longrun/wo2/hits_collect.py 3 3 18 raw.txt; echo "COLLECT_EXIT $?"
+          } > out.txt 2>&1 || true
+      # 18.AE: woabj, one or more parts per job, separated by ';' in args; each part gets its own timeout
+      # (matrix timeout), EXIT, MAXRSS_MB and grid check (part.sh). One build of the signed source per job.
+      - if: matrix.job.solver == 'woabj'
+        run: |
+          g++ -O2 -march=native -std=c++17 -o woabj tools/longrun/woabj/woabj.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/woabj/*
+            IFS=';' read -ra parts <<< "${{ matrix.job.args }}"
+            for p in "${parts[@]}"; do tools/longrun/woabj/part.sh ${{ matrix.job.timeout }} $p; done
+          } > out.txt 2>&1 || true
+      # CONTROL of unsigned code: woabk (18.AE rowprune revision, not signed), same part.sh, own binary.
+      - if: matrix.job.solver == 'woabk'
+        run: |
+          g++ -O2 -std=c++17 -DWOABK_SRC="\"$(sha256sum tools/longrun/woabj/woabk.cpp | cut -d' ' -f1)\"" -o woabk tools/longrun/woabj/woabk.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/woabj/* woabk
+            BIN=./woabk tools/longrun/woabj/part.sh ${{ matrix.job.timeout }} ${{ matrix.job.args }}
+            if [ -n "${{ matrix.job.expect }}" ]; then python3 tools/longrun/woabj/expect.py raw.txt $(awk '{print $3}' <<< "${{ matrix.job.args }}") ${{ matrix.job.expect }}; fi
+          } > out.txt 2>&1 || true
+      # aurepc: the auditor's independent W17 replication (reviewed by the researcher), one process per job (run.sh).
+      - if: matrix.job.solver == 'aurepc'
+        run: |
+          SRC=$(sha256sum tools/longrun/aurepc/aurepc.cpp | cut -d' ' -f1)
+          g++ -O2 -march=native -std=c++17 -DAUREPC_SRC="\"$SRC\"" -o aurepc tools/longrun/aurepc/aurepc.cpp
+          {
+            nproc; free -m; sha256sum tools/longrun/aurepc/* aurepc
+            EXPECT_GRID="${{ matrix.job.spec }}" tools/longrun/aurepc/run.sh ${{ matrix.job.timeout }} ${{ matrix.job.args }}
+          } > out.txt 2>&1 || true
+      - if: matrix.job.solver == 'bpget'
+        run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
+      # The whole output up to 2 MB (a tail cut the start of long per-class lists), then its summary lines.
+      - if: always()
+        run: |
+          head -c 2000000 out.txt
+          [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
+          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT|FSHARD|SHARDRESULT|CHECK|LAYER|ABORT)' out.txt | tail -n 400 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ${{ matrix.job.name }}
+          path: out.txt
+  # A park's attempt 1 runs no feed, so its run completes as soon as it is planned (feed.py starts a park only
+  # once its run completed; a queued feed job of its own kept it waiting for a free runner). The backlog commit
+  # that follows every park, or any other run's feed, starts it.
+  feed:
+    needs: [plan, run]
+    if: always() && needs.plan.outputs.parked1 != 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: claude/project-thread-p5bd66
+          fetch-depth: 0
+      - run: python3 tools/longrun/feed.py
+        env:
+          GH_TOKEN: ${{ github.token }}

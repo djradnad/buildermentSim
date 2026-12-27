@@ -10,7 +10,7 @@ import os
 import subprocess
 import tempfile
 
-from .pieces import BUILDING_ID, DIRS
+from .pieces import BUILDING_ID, STORAGE_ID, DIRS
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIM = os.path.join(HERE, '..', 'tools', 'simlayout.mjs')
@@ -22,8 +22,8 @@ def buildings(win, grid, machines, recipes, tiers=None, filters=None, items=None
         if c[0] == 'A':                 # robotic arm, filtered to the item the solver routed through it
             f = (filters or {}).get((x, y))
             bs.append(dict(id=3012, x=x, y=y, o=int(c[1]), tier=win.arm_tier, filter=items[f] if f is not None else 0))
-        else:
-            bs.append(dict(id=BUILDING_ID[c[0]], x=x, y=y, o=int(c[1])))
+        else:                           # 'T': storage, o = item direction as for belts (bmown --storage)
+            bs.append(dict(id=BUILDING_ID.get(c[0], STORAGE_ID), x=x, y=y, o=int(c[1])))
     for ti, (ax, ay), o in machines:
         mt = win.machines[ti]
         bs.append(dict(id=mt['bid'], x=ax, y=ay, o=o, recipe=recipes[ti], tier=(tiers or {}).get(ti, mt.get('tier', 1))))

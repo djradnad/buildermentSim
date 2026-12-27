@@ -13,6 +13,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="sim" role="tab">Simulator</button>
     <button class="tab" data-tab="designer" role="tab">Designer</button>
+    <button class="tab" data-tab="map" role="tab">Map</button>
     <button class="tab" data-tab="world" role="tab">World</button>
   </nav>
   <a class="gh" href="https://github.com/djradnad/buildermentSim" target="_blank" rel="noopener">GitHub</a>
@@ -123,6 +124,27 @@
         Open belt starts become inputs. Open belt ends that face out of the build become outputs (red tiles; inputs are green); any other open end stops, as in game. Tap a tile to add or remove an input or output. Labs take every item (not traced yet); power plants take one load of fuel and boost what is in range.</p>
     </div>
   </aside>
+</main>
+
+<main id="tab-map" class="tabpane">
+  <section class="stage mapstage" id="mapStage" aria-label="map of solved layouts">
+    <div class="mapbar" id="mapBar">
+      <div class="row">
+        <select id="mapSet" aria-label="set of solves"></select>
+        <button id="mapPrev" aria-label="previous page">&#9664;</button><span id="mapPage"></span><button id="mapNext" aria-label="next page">&#9654;</button>
+        <button id="mapFit" title="show the whole page of solves">Fit</button>
+      </div>
+      <div class="row small">
+        <button id="mapPlay">Pause</button>
+        <select id="mapSpeed" aria-label="game speed"><option value="1">1&times;</option><option value="4">4&times;</option><option value="16">16&times;</option></select>
+        <select id="mapItems" aria-label="items on the belts"><option value="same">Same item</option><option value="inputs">Item per input</option><option value="off">No items</option></select>
+        <label><input type="checkbox" id="mapMarks"> splitters</label>
+      </div>
+      <div class="small mapkey" id="mapKey" hidden><span class="mk" style="--c:#ffb02e"></span>three-way <span class="mk" style="--c:#6fd3ff"></span>two-way <span class="mk" style="--c:#c79bff"></span>corner or storage <span class="mk" style="--c:#ff8ad0"></span>could be storage <span class="mk" style="--c:#ff5f52"></span>not needed</div>
+      <div class="small" id="mapNote"></div>
+    </div>
+    <div class="mapcard" id="mapCard" hidden><button id="mapClose" aria-label="close">&times;</button><div id="mapInfo"></div><div class="row small" id="mapActions"></div></div>
+  </section>
 </main>
 
 <main id="tab-designer" class="tabpane">
