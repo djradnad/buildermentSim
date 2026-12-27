@@ -2,200 +2,28 @@
  "park": true,
  "jobs": [
   {
-   "name": "all33_8x5_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_8x5_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "alle_W18_p237_rp",
+   "solver": "alle",
+   "env": "ALLE=1 NEC=1",
+   "timeout": 18000,
+   "args": "mitm 3 3 18 4 6 --mirror --nodom --rowprune --batch 1000000 --fshard 237/512 --fshardlayer 6 --time 17500 --recheck 1000 --maxhits 5000000",
+   "post": "python3 -I gen_alle/alle_check.py out.txt gen_alle/pin_8jyy9y.txt gen_alle/b33_18x3_known.json"
   },
   {
-   "name": "all33_8x5_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_8x5_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "alle_W18_p0_rp",
+   "solver": "alle",
+   "env": "ALLE=1 NEC=1",
+   "timeout": 18000,
+   "args": "mitm 3 3 18 4 6 --mirror --nodom --rowprune --batch 1000000 --fshard 0/512 --fshardlayer 6 --time 17500 --recheck 1000 --maxhits 5000000",
+   "post": "python3 -I gen_alle/alle_check.py out.txt gen_alle/pin_8jyy9y.txt gen_alle/b33_18x3_known.json"
   },
   {
-   "name": "all33_8x5_0_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_8x5_0_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_8x5_1_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_8x5_1_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_8x5_1_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_8x5_1_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_7x6_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_7x6_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_7x6_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_7x6_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_7x6_0_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_7x6_0_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_7x6_0_3",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_7x6_0_3.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_7x6_1_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_7x6_1_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_7x6_1_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_7x6_1_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_7x6_1_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_7x6_1_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_7x6_1_3",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_7x6_1_3.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_0_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_0_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_0_3",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_0_3.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_0_4",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_0_4.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_1_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_1_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_1_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_1_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_1_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_1_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_1_3",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_1_3.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_1_4",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_1_4.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_2_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_2_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_2_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_2_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_6x7_2_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_6x7_2_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_10x4_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_10x4_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all33_10x4_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all33_10x4_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "alle_W18_p237_norp",
+   "solver": "alle",
+   "env": "ALLE=1 NEC=1",
+   "timeout": 18000,
+   "args": "mitm 3 3 18 4 6 --mirror --nodom --batch 1000000 --fshard 237/512 --fshardlayer 6 --time 17500 --recheck 1000 --maxhits 5000000",
+   "post": "python3 -I gen_alle/alle_check.py out.txt gen_alle/pin_8jyy9y.txt gen_alle/b33_18x3_known.json"
   }
  ]
 }
