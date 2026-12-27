@@ -59,14 +59,18 @@ POLL, PATIENCE = 900, 18000
 LOW_JOBS = 20                                      # 20 runners
 
 
-def gh(path, method='GET'):
-    for t in range(6):
+def gh(path, method='GET', tries=9):
+    """gh api with retries: a GET on any error, a POST only on a 5xx or a network error (not on a 4xx answer);
+    the waits double from 15 s up to 10 min (about 36 min in all), so an outage of the API does not stop the chain"""
+    for t in range(tries):
         p = subprocess.run(['gh', 'api', '-X', method, path], capture_output=True, text=True)
         if p.returncode == 0:
             return json.loads(p.stdout) if p.stdout.strip() else None
-        if method != 'GET' or t == 5:
-            raise RuntimeError(f'{method} {path}: {p.stderr.strip()}')
-        time.sleep(10 * (t + 1))
+        err = p.stderr.strip()
+        if t == tries - 1 or (method != 'GET' and re.search(r'HTTP 4\d\d', err)):
+            raise RuntimeError(f'{method} {path}: {err}')
+        print(f'retry {t + 1}: {method} {path}: {err}', flush=True)
+        time.sleep(min(15 * 2 ** t, 600))
 
 
 def git(*a):
