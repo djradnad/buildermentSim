@@ -64,7 +64,9 @@ def edge_splitters(layout):
 
 
 def gold(design):
-    return sum(GOLD[c[0]] for c in design.tiles.values())
+    """gold of the belt pieces; a storage's cost is not known yet, so storages count 0 (the catalogue names say
+    "plus the storages")"""
+    return sum(GOLD.get(c[0], 0) for c in design.tiles.values())
 
 
 def score(layout):
