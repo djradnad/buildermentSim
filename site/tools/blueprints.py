@@ -26,7 +26,7 @@ import urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__))
 CATALOGUE = os.path.join(HERE, '..', 'catalogue.json')
 WORKER = 'https://builderment.hcrow.workers.dev'
-CODE_ID = {'B': 3000, 'S': 3001, 'I': 3002, 'O': 3003}
+CODE_ID = {'B': 3000, 'S': 3001, 'I': 3002, 'O': 3003, 'T': 3011}
 
 
 # ---- the game file -------------------------------------------------------------------------------------------

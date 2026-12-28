@@ -2,7 +2,9 @@
 """Feed the longrun queue from tools/longrun/backlog.json.
 
 Runs at the end of every longrun run (the feed job), because schedule and
-workflow_run only fire from the default branch.  It sums the timeouts of the
+workflow_run only fire from the default branch, and with --once as the last
+step of every matrix job, so the next entry starts when runners free up and
+not only when a whole run is done.  It sums the timeouts of the
 longrun jobs that are queued or running, then walks the backlog in order and
 starts each entry while the sum stays under cap_hours (an entry always starts
 when nothing is queued or running, and the first entry a walk starts may go over
@@ -21,6 +23,8 @@ Only the newest running feed walks: a feed that sees a feed job of another run
 that started after its own (ties: the higher run id) exits, at the start and at
 every poll, so a burst of finishing runs cannot start the backlog many times
 over against the same load.
+--once walks only when this job and the live matrix jobs other than it leave a
+runner free (fewer than LOW_JOBS), and never waits.
 Any other API error is printed as a ::error:: annotation, ends the walk and
 fails the job, so a red feed job means the chain may have stopped.
 
@@ -36,7 +40,9 @@ Entries (only content committed on the branch is ever started):
       that attempt are re-run with the lost jobs.  While the plan job of its
       attempt 1 has not completed, later entries wait, so parks start in
       backlog order (only the plan: a run is not completed while its own feed
-      runs, and that feed must not wait for itself).  A run whose workflow
+      runs, and that feed must not wait for itself).  The same holds while a
+      re-run's plan job has not completed, so feeds that walk at once do not
+      start the next park before the jobs of this one are queued.  A run whose workflow
       cannot plan on a re-run (the plan step before the fix read changed files
       from the push payload, which has none) is skipped: its jobs need a new
       park commit.  So is a park
@@ -46,7 +52,7 @@ Entries (only content committed on the branch is ever started):
       past attempt A or none of its jobs were cancelled or failed.  Skipped
       (not blocking) while the run is still going.
 
-  python tools/longrun/feed.py [--dry-run]
+  python tools/longrun/feed.py [--dry-run] [--once]
 """
 import json, os, re, subprocess, sys, time
 
@@ -182,9 +188,8 @@ def plan_entry(e, branch):
         hours = sum(job_seconds(x) for x in j['jobs']) / 3600
         txt = f"park {sha[:7]} run {run['id']} ({len(j['jobs'])} jobs, {hours:.0f} h)"
         if run['status'] != 'completed':
-            if run['run_attempt'] == 1 and not any(j['name'] == 'plan' and j['status'] == 'completed'
-                                                   for j in run_jobs(run['id'])):
-                return 'block', hours, None, txt + ': attempt 1 not planned yet'   # later parks wait for it
+            if not any(j['name'] == 'plan' and j['status'] == 'completed' for j in run_jobs(run['id'])):
+                return 'block', hours, None, txt + f": attempt {run['run_attempt']} not planned yet"   # later parks wait
             return 'skip', 0, None, txt + ': run not completed'
         if run['run_attempt'] >= 2:
             last = run_jobs(run['id'], run['run_attempt'])
@@ -242,14 +247,14 @@ def walk(entries, branch, cap, load, n, dry, force=False):
             except RuntimeError:
                 if plan_entry(e, branch)[0] == 'ready':
                     raise
-                print(f'skip  {txt}: started by another feed'); continue
+                print(f'stop  {txt}: started by another feed'); return e, started   # its jobs are not counted yet
         load += hours
         force, started = False, True
     return None, started
 
 
 def main():
-    dry = '--dry-run' in sys.argv
+    dry, once = '--dry-run' in sys.argv, '--once' in sys.argv
     if not os.path.exists(BACKLOG):
         print('no backlog'); return
     b = json.load(open(BACKLOG))
@@ -259,6 +264,12 @@ def main():
         waited = 0
         while True:
             load, n, feeders, newer = load_hours()
+            if once:
+                n -= 1                             # this matrix job, about to end
+                print(f'once: {n} other live jobs, {LOW_JOBS} runners')
+                if n < LOW_JOBS:
+                    walk(b['entries'], branch, cap, load, n, dry)
+                return
             if newer and not dry:
                 print('a newer feed is running: exiting'); return
             print(f'load {load:.0f} h in {n} jobs, cap {cap:.0f} h, {feeders} other live runs with a feed job')

@@ -42,6 +42,9 @@ jobs:
     if: needs.plan.outputs.jobs != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    permissions:
+      actions: write
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -155,12 +158,23 @@ jobs:
         run: |
           head -c 2000000 out.txt
           [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
-          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT|FSHARD|SHARDRESULT|CHECK|LAYER|ABORT|ALLECHECK|NORMAL|ALLE|ROWPRUNE|FLAYER|COMPARE)' out.txt | tail -n 400 || true
+          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT|FSHARD|SHARDRESULT|CHECK|LAYER|ABORT|ALLECHECK|NORMAL|ALLE|ROWPRUNE|FLAYER|COMPARE|FORM)' out.txt | tail -n 400 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ${{ matrix.job.name }}
           path: out.txt
+      # This job frees a runner: start the next backlog entry now (feed.py --once), from the branch tip's feed.py
+      # and backlog, not only when the whole run is done. A failure here does not fail the job.
+      - if: always()
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch -q --unshallow origin claude/project-thread-p5bd66 || git fetch -q origin claude/project-thread-p5bd66
+          git worktree add -q ../tip origin/claude/project-thread-p5bd66
+          cd ../tip && python3 tools/longrun/feed.py --once
   # A park's attempt 1 runs no feed, so its run completes as soon as it is planned (feed.py starts a park only
   # once its run completed; a queued feed job of its own kept it waiting for a free runner). The backlog commit
   # that follows every park, or any other run's feed, starts it.
