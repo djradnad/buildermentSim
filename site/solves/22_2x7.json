@@ -1,6 +1,6 @@
 {
  "name": "2:2 2x7, side-by-side ports",
- "note": "Every solve found by one program (side-by-side ports only): 2:2 layouts in a 2x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, and no splitter stands in for a plain belt. Mirror images are shown once.",
+ "note": "Every solve found by one program (side-by-side ports only): 2:2 layouts in a 2x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
  "solves": [
   {
    "name": "#1, inputs rows 3-4, outputs rows 4-5",

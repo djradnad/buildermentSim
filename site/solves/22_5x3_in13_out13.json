@@ -1,6 +1,6 @@
 {
  "name": "2:2 5x3, inputs rows 1 and 3, outputs rows 1 and 3",
- "note": "Complete list: every 2:2 layout in a 5x3 box with inputs and outputs on rows 1 and 3, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, and no splitter stands in for a plain belt. Mirror images are shown once.",
+ "note": "Complete list: every 2:2 layout in a 5x3 box with inputs and outputs on rows 1 and 3, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
  "solves": [
   {
    "name": "#1",
@@ -38,9 +38,9 @@
   {
    "name": "#2",
    "grid": [
-    "B1B1B1B1S1",
-    "B2O1B0I1B1",
-    "B1B1S1O1I1"
+    "B1B1S1B1B1",
+    "B0O1B2I1B1",
+    "O1I1B1I1S1"
    ],
    "ins": [
     [
@@ -70,138 +70,6 @@
   },
   {
    "name": "#3",
-   "grid": [
-    "B1B1S1B1B1",
-    "B0O1B2I1B1",
-    "O1I1B1B1S1"
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#4",
-   "grid": [
-    "B1B1S1B1B1",
-    "B0O1B2I1B1",
-    "O1I1B1I1S1"
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#5",
-   "grid": [
-    "B1B1S1O1I1",
-    "B0O1B2I1B1",
-    "O1I1B1B1S1"
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#6",
-   "grid": [
-    "B1B1S1O1I1",
-    "B0O1B2I1B1",
-    "O1I1B1I1S1"
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#7",
    "grid": [
     "B1..B2B1S1",
     "B0O1B2I1B1",
@@ -234,40 +102,7 @@
    "note": "open edge faces out"
   },
   {
-   "name": "#8",
-   "grid": [
-    "B1..B2B1S1",
-    "B0O1B2I1B1",
-    "O1I1B1B1S1"
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#9",
+   "name": "#4",
    "grid": [
     "B1..B2B1S1",
     "B0O1B2I1B1",
@@ -300,44 +135,11 @@
    "note": "open edge faces out"
   },
   {
-   "name": "#10",
+   "name": "#5",
    "grid": [
     "B1B1B1..B2",
     "S1O1B0I1B1",
     "B1B1S1B1B1"
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#11",
-   "grid": [
-    "B1B1B1..B2",
-    "S1O1B0I1B1",
-    "B1B1S1O1I1"
    ],
    "ins": [
     [
