@@ -4164,6 +4164,9 @@ static int cdcl_solve() {
 //       A corner S_o (ahead and side o+3 not linked) needs a splitter on side o+3 pushing o+1 or ahead pushing o+2;
 //       the same mirrored for side o+1.
 // An edge with an output port is a link, so a nogood that needs that side unlinked is left out.
+//   N4 (with storage): I_o directly behind O_o, with no other I_o behind it within reach of that exit, is an
+//       unnecessary hop: the same layout with T_o T_o there (then belts where nothing needs blocking) has the same
+//       links and flows in the same box (necform.py).
 bool nec_on = false;
 static Mask SPUSH(int d) { Mask m = 0; for (int x = 0; x < 4; x++) if (x != OPP(d)) m |= BIT(VAL(KS, x)); return m; }
 static void nec_clauses() {
@@ -4183,6 +4186,16 @@ static void nec_clauses() {
                 ng = {{p, BIT(VAL(KT, o))}};
                 for (int d : sd) { int r = nb(p, OPP(d)); if (r >= 0) ng.push_back({r, ALL & ~SPUSH(d)}); }
                 nogoods.push_back(ng);
+                int q = nb(p, o);                                               // N4
+                if (q >= 0) {
+                    ng = {{p, BIT(VAL(KI, o))}, {q, BIT(VAL(KO, o))}};
+                    for (int j = 1; j < REACH; j++) {
+                        int r = nbn(p, OPP(o), j);
+                        if (r < 0) break;
+                        ng.push_back({r, ALL & ~BIT(VAL(KI, o))});
+                    }
+                    nogoods.push_back(ng);
+                }
             }
             for (int k = 0; k < 2; k++) {                                       // N3, corner S_o with output sd[1-k]
                 int e = sd[k];                                                  // the unlinked side
