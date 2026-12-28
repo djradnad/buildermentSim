@@ -79,9 +79,9 @@ export function initDesigner({ openInSim }) {
     update();
   });
 
-  // same box: smaller footprint (tiles inside the outline), fewer pieces, fewer splitters facing out of the edge,
-  // less gold to build; then the stricter rule and community designs first
-  const tail = d => [d.footprint ?? d.W * d.H, d.pieces, d.edge_splitters ?? 0, d.gold ?? 0, LOOSE[d.mode],
+  // same box: smaller footprint (tiles inside the outline), fewer pieces, fewer splitters facing out of the edge;
+  // then the stricter rule and community designs first (gold is the listed price, not a score)
+  const tail = d => [d.footprint ?? d.W * d.H, d.pieces, d.edge_splitters ?? 0, LOOSE[d.mode],
     d.source === 'ours' ? 1 : 0];
   const score = d => st.goal === 'area'
     ? [d.W * d.H, Math.max(d.W, d.H), ...tail(d)]

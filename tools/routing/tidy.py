@@ -181,7 +181,7 @@ def chain_pass(g, n, W, H, cap=10):
     return None
 
 
-GOLD = {'B': 4, 'S': 10, 'I': 10, 'O': 10}
+GOLD = {'B': 4, 'S': 10, 'I': 10, 'O': 10, 'T': 500}
 CODES = [k + str(d) for k in 'BSIO' for d in range(4)]
 
 

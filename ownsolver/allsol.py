@@ -6,7 +6,7 @@
   python3 ownsolver/allsol.py N M W H --only I,O --ingest OUT.txt     read that option's saved bmown --all output
   python3 ownsolver/allsol.py export FILE.jsonl OUT.json NAME [NOTE]    a Map-page solve set (site/README.md)
   python3 ownsolver/allsol.py families FILE.jsonl OUT.json NAME [NOTE]  the same, one solve per family
-  python3 ownsolver/allsol.py pareto FILE.jsonl OUT.json NAME [NOTE]    only the layouts the space score keeps (score.py)
+  python3 ownsolver/allsol.py pareto FILE.jsonl OUT.json NAME [NOTE]    only the layouts the space score keeps
   python3 ownsolver/allsol.py pareto_families FILE.jsonl OUT.json NAME [NOTE]   the same, grouped by family
   python3 ownsolver/allsol.py n4 FILE.jsonl OUT.jsonl     drop the layouts with an unnecessary hop (necform N4)
 
@@ -39,7 +39,7 @@ sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, 'tests')]
 from common import S, balancer_window, parse_grid, exact_check, grid_text  # noqa: E402
 from run import win_json, BIN  # noqa: E402
 from necform import normalize, nec_ok, links_of, open_sides, sinks_of, hops  # noqa: E402
-import score  # noqa: E402
+from bmsolver import score  # noqa: E402
 from bmsolver.design import Design, flows  # noqa: E402
 from bmsolver.pieces import step, push_dirs  # noqa: E402
 
@@ -198,8 +198,8 @@ def keep(rows, win, kept, seen, out):
 
 
 def pareto(src, dst, name, note='', by_family=False):
-    """every layout that no other layout of the list beats on the space score (score.py), in list order, or grouped
-    by family (families with the fewest pieces first)"""
+    """every layout that no other layout of the list beats on the space score (bmsolver/score.py), in list order,
+    or grouped by family (families with the fewest pieces first)"""
     es = [json.loads(line) for line in open(src)]
     keep = score.kept(es)
     if by_family:

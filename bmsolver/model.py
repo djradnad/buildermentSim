@@ -81,7 +81,8 @@ class Window:
 class Model:
     """Builds the CP-SAT model of a window. After solving, grid(solver) reads the layout back."""
 
-    def __init__(self, win, objective=False, weights=None, turn_weight=0, flows=True, pure_feeds=True, cpmodel=None):
+    def __init__(self, win, objective=False, weights=None, turn_weight=0, flows=True, pure_feeds=True, cpmodel=None,
+                 space=False):
         self.win = win
         # cpmodel: a stand-in with the CpModel interface (satnet.CnfModel writes clauses directly)
         m = self.m = cp_model.CpModel() if cpmodel is None else cpmodel
@@ -165,6 +166,8 @@ class Model:
         links = self.links = []           # (from tile or None, to tile, literal, kind)
         lin = {p: [] for p in cells}
         lout = {p: [] for p in cells}
+        plink = {}                        # (tile, d) -> the literal of 'p pushes into its neighbour in direction d'
+        ug_len = []                       # (literal, tiles an underground line covers, ends included)
 
         def new_link(p, q, lit, kind):
             links.append((p, q, lit, kind))
@@ -185,6 +188,7 @@ class Model:
                 m.Add(l <= sum(acc))
                 m.Add(l >= sum(push) + sum(acc) - 1)
                 new_link(p, q, l, 'push')
+                plink[p, d] = l
                 for v in nz([V(p, 'B', d), V(p, 'O', d)]):
                     if not win.arm_cap:             # a belt or exit must hand its items on (with arms a belt
                         m.AddImplication(v, l)      # may dead-end: arms then take everything that reaches it)
@@ -241,6 +245,7 @@ class Model:
                                 for b in between:
                                     m.AddImplication(pk, b.Not())
                                 m.AddBoolOr([ent.Not()] + between).OnlyEnforceIf(pk.Not())
+                                ug_len.append((pk, n + 1))
                                 if open_out:            # free flow; it crosses every line west of p
                                     self.open_tout.append((new_link(p, None, pk, 'oout'), p))
                                 else:
@@ -258,6 +263,7 @@ class Model:
                             m.AddImplication(pk, b.Not())
                         m.AddBoolOr([ent.Not(), V(q, 'O', d).Not()] + between).OnlyEnforceIf(pk.Not())
                         feeds[q, d].append(new_link(p, q, pk, 'ug'))
+                        ug_len.append((pk, n + 1))
                         pairs.append(pk)
                     if pairs:
                         m.Add(sum(pairs) == 1).OnlyEnforceIf(ent)
@@ -524,7 +530,9 @@ class Model:
             if all(r in cellset for r in ring):
                 m.AddBoolOr([X[ring[0], 'B3'].Not(), X[ring[1], 'B2'].Not(), X[ring[2], 'B1'].Not(), X[ring[3], 'B0'].Not()])
                 m.AddBoolOr([X[ring[0], 'B2'].Not(), X[ring[3], 'B3'].Not(), X[ring[2], 'B0'].Not(), X[ring[1], 'B1'].Not()])
-        if objective:
+        if objective and space:
+            m.Minimize(self._space_cost(X, cells, plink, splitter_edge, ug_len))
+        elif objective:
             # fewest pieces; a belt is preferred to a splitter or tunnel end when both work
             tw = weights or {'B': 2, 'S': 5, 'I': 9, 'O': 9, 'A': 9}
             cost = sum(tw[k[0]] * v for (p, k), v in X.items() if k[0] in tw)     # machines are fixed in number
@@ -547,6 +555,45 @@ class Model:
         for p, k in win.hint.items():
             if (p, k or 'E') in X:
                 m.AddHint(X[p, k or 'E'], 1)
+
+    def _space_cost(self, X, cells, plink, splitter_edge, ug_len):
+        """The space score (ownsolver/score.py) as one lexicographic cost, most important first: tiles with a piece,
+        trivial (one-output) splitters, underground tiles, open splitter sides that spill; then belts before other
+        pieces. An unlinked side facing a tile outside the window counts as a spill (the window cannot see it)."""
+        m, cellset = self.m, set(cells)
+        n = len(cells)
+        surf = sum(1 - X[p, 'E'] for p in cells)
+        other = sum(v for (p, k), v in X.items() if k[0] in 'SIOA')
+        triv, spill = [], []
+        for p in cells:
+            for o in range(4):
+                sv = X.get((p, 'S%d' % o))
+                if sv is None:
+                    continue
+                linked = []
+                for d in (o, (o + 1) % 4, (o + 3) % 4):
+                    q = (p[0] + DIRS[d][0], p[1] + DIRS[d][1])
+                    lk = plink.get((p, d), splitter_edge.get((p, d), False))
+                    linked.append(lk)
+                    sp = m.NewBoolVar('')
+                    if q in cellset:
+                        m.Add(sp >= sv + X[q, 'E'] - 1)
+                    elif lk is True:
+                        continue
+                    elif lk is False:
+                        m.Add(sp >= sv)
+                    else:
+                        m.Add(sp >= sv - lk)
+                    spill.append(sp)
+                t = m.NewBoolVar('')
+                m.Add(t >= 2 * sv - sum(1 if lk is True else 0 if lk is False else lk for lk in linked))
+                triv.append(t)
+        under = sum(k * lit for lit, k in ug_len)
+        w_sp = n + 1
+        w_ug = w_sp * (3 * n + 1)
+        w_tr = w_ug * (n * (UG_REACH + 1) + 1)              # at most one line from each tile
+        w_su = w_tr * (n + 1)
+        return w_su * surf + w_tr * sum(triv) + w_ug * under + w_sp * sum(spill) + other
 
     def _flows(self, win, links, lin, lout, inflow, outflow, splitter_edge, tin_vec, tout_links, V, nz):
         m, X, cells, D, nc = self.m, self.X, self.cells, win.D, win.ncom
