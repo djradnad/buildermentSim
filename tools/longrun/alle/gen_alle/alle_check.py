@@ -3,6 +3,7 @@ Prints:
   ALLECHECK grids G distinct D exact_ok K mismatches M sha256(sorted distinct grids) S
   EXPECT 8jyy9y <found|MISSING> (the pin grid or its top/bottom mirror among the printed grids)
   NORMAL distinct necessity-only normal forms F (one per mirror pair), known forms present: list
+  FORM k ROW|ROW|ROW  each of those forms, sorted (two characters a tile, rows top to bottom)
 Usage: python3 -I alle_check.py OUT.txt PIN.txt [KNOWN.json]   (3:3, H 3, W from the grids)"""
 import sys, os, json, hashlib
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")]   # necform.py (s18/); BMROOT env = repo root
@@ -37,3 +38,5 @@ if known:
         g = tuple(' '.join(r[k:k + 2] for k in range(0, len(r), 2)) for r in s['grid'])
         if g in nf or rows(mir(todict(g))) in nf: pres.append(j + 1)
 print('NORMAL distinct necessity-only normal forms %d (one per mirror pair), known forms present: %s' % (len(nf), pres))
+for k, f in enumerate(sorted(nf)):
+    print('FORM %d %s' % (k + 1, '|'.join(r.replace(' ', '') for r in f)))
