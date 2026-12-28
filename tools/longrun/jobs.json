@@ -2,37 +2,688 @@
  "park": true,
  "jobs": [
   {
-   "name": "all44_7x7_0_0",
+   "name": "all33_3x16_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_0_0.json",
+   "spec": "tools/longrun/specs/all33_3x16_0_0.json",
    "timeout": 20000,
    "args": "--all --storage --necessity"
   },
   {
-   "name": "all44_7x7_0_1",
+   "name": "all33_3x16_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_0_1.json",
+   "spec": "tools/longrun/specs/all33_3x16_0_1.json",
    "timeout": 20000,
    "args": "--all --storage --necessity"
   },
   {
-   "name": "all44_7x7_0_2",
+   "name": "all33_3x16_0_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_0_2.json",
+   "spec": "tools/longrun/specs/all33_3x16_0_2.json",
    "timeout": 20000,
    "args": "--all --storage --necessity"
   },
   {
-   "name": "all44_7x7_1_0",
+   "name": "all33_3x16_0_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_1_0.json",
+   "spec": "tools/longrun/specs/all33_3x16_0_3.json",
    "timeout": 20000,
    "args": "--all --storage --necessity"
   },
   {
-   "name": "all44_7x7_1_1",
+   "name": "all33_3x16_0_4",
    "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_1_1.json",
+   "spec": "tools/longrun/specs/all33_3x16_0_4.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_0_5",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_0_5.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_0_6",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_0_6.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_0_7",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_0_7.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_0_8",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_0_8.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_0_9",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_0_9.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_0_10",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_0_10.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_0_11",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_0_11.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_0_12",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_0_12.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_0_13",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_0_13.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_4",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_4.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_5",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_5.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_6",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_6.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_7",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_7.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_8",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_8.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_9",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_9.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_10",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_10.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_11",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_11.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_12",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_12.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_1_13",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_1_13.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_4",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_4.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_5",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_5.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_6",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_6.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_7",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_7.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_8",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_8.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_9",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_9.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_10",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_10.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_11",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_11.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_12",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_12.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_2_13",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_2_13.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_4",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_4.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_5",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_5.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_6",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_6.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_7",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_7.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_8",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_8.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_9",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_9.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_10",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_10.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_11",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_11.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_12",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_12.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_3_13",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_3_13.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_4",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_4.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_5",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_5.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_6",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_6.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_7",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_7.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_8",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_8.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_9",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_9.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_10",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_10.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_11",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_11.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_12",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_12.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_4_13",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_4_13.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_4",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_4.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_5",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_5.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_6",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_6.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_7",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_7.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_8",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_8.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_9",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_9.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_10",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_10.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_11",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_11.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_12",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_12.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_5_13",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_5_13.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_3.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_4",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_4.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_5",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_5.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_6",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_6.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_7",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_7.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_8",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_8.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_9",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_9.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_10",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_10.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_11",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_11.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_12",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_12.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all33_3x16_6_13",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all33_3x16_6_13.json",
    "timeout": 20000,
    "args": "--all --storage --necessity"
   }
