@@ -5,10 +5,10 @@
   {
    "name": "3:3 10x4, side-by-side ports, family 1 #1",
    "grid": [
-    "......B2O1B2B1B1B1I1",
-    "O1I1B1B2I1B1B2O1B0I1",
-    "O1I1S1B1I1S1B1I1S1B1",
-    "O1I1B1..I1B1..I1B1.."
+    "....B2O1B2B1B1B1B1I1",
+    "O1I1S2B3B2I1B1B1S1B1",
+    "O1B2B1I1B1B1S1O1B2I1",
+    "B1B1O1....I1B1B1B1.."
    ],
    "ins": [
     [
@@ -44,7 +44,1023 @@
      1
     ]
    ],
-   "note": "family 1: 1 of its 22 layouts shown; usable empty tiles 6, usable underground lanes 84 (tile and direction), spill 0"
+   "note": "family 1: 2 of its 164 layouts shown; usable empty tiles 5, usable underground lanes 92 (tile and direction), spill 0",
+   "same": [
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 1",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "O1B2B1I1B1B1S1O1B2I1",
+      "B1B1O1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 6
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 2",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "B1O1B2I1B1B1S1O1B2I1",
+      "O1I1B1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 6
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 3",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "O1B2B1I1B1I1S1O1B2I1",
+      "B1B1O1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 6
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 4",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "O1B2B1I1B1B1S1O1B2I1",
+      "B1B1O1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 6
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 5",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "B1O1B2I1B1B1S1O1B2I1",
+      "O1I1B1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 12
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 6",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "O1B2B1I1B1I1S1O1B2I1",
+      "B1B1O1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 12
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 7",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "B1O1B2I1B1I1S1O1B2I1",
+      "O1I1B1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 12
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 8",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "O1B2B1I1B1B1S1O1B2I1",
+      "B1B1O1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 12
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 9",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "B1O1B2I1B1B1S1O1B2I1",
+      "O1I1B1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 12
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 10",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "O1B2B1I1B1I1S1O1B2I1",
+      "B1B1O1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 12
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 11",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "B1O1B2I1B1B1S1O1B2I1",
+      "O1I1B1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 18
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 12",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "B1O1B2I1B1I1S1O1B2I1",
+      "O1I1B1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 18
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 13",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "O1B2B1I1B1I1S1O1B2I1",
+      "B1B1O1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 18
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 14",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "B1O1B2I1B1I1S1O1B2I1",
+      "O1I1B1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 18
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #1, same space 15",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "B1O1B2I1B1I1S1O1B2I1",
+      "O1I1B1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 24
+    }
+   ]
+  },
+  {
+   "name": "3:3 10x4, side-by-side ports, family 1 #2",
+   "grid": [
+    "....B2O1B2B1B1B1B1I1",
+    "O1I1S2B3B2I1B1B1S1B1",
+    "O1..B2I1B1B1S1O1B2I1",
+    "O1I1B1....I1B1B1B1.."
+   ],
+   "ins": [
+    [
+     9,
+     0,
+     1
+    ],
+    [
+     9,
+     1,
+     1
+    ],
+    [
+     9,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "note": "family 1: 2 of its 164 layouts shown; usable empty tiles 5, usable underground lanes 92 (tile and direction), spill 0",
+   "same": [
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #2, same space 1",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "O1..B2I1B1B1S1O1B2I1",
+      "O1I1B1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 6
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #2, same space 2",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "O1..B2I1B1I1S1O1B2I1",
+      "O1I1B1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 6
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #2, same space 3",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "O1..B2I1B1B1S1O1B2I1",
+      "O1I1B1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 6
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #2, same space 4",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "O1..B2I1B1I1S1O1B2I1",
+      "O1I1B1....I1B1B1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 12
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #2, same space 5",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "O1..B2I1B1B1S1O1B2I1",
+      "O1I1B1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 12
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #2, same space 6",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1B1S1B1",
+      "O1..B2I1B1I1S1O1B2I1",
+      "O1I1B1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 12
+    },
+    {
+     "name": "3:3 10x4, side-by-side ports, family 1 #2, same space 7",
+     "grid": [
+      "....B2O1B2B1B1B1B1I1",
+      "O1I1S2B3B2I1B1I1S1B1",
+      "O1..B2I1B1I1S1O1B2I1",
+      "O1I1B1....I1B1I1B1.."
+     ],
+     "ins": [
+      [
+       9,
+       0,
+       1
+      ],
+      [
+       9,
+       1,
+       1
+      ],
+      [
+       9,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "extra_gold": 18
+    }
+   ]
   },
   {
    "name": "3:3 10x4, side-by-side ports, family 2 #1",
@@ -139,10 +1155,10 @@
   {
    "name": "3:3 10x4, side-by-side ports, family 3 #1",
    "grid": [
-    "....B2O1B2B1B1B1B1I1",
-    "O1I1S2B3B2I1B1B1S1B1",
-    "O1..B2I1B1B1S1O1B2I1",
-    "O1I1B1....I1B1B1B1.."
+    "......B2O1B2B1B1B1I1",
+    "O1I1B1B2I1B1B2O1B0I1",
+    "O1I1S1B1I1S1B1I1S1B1",
+    "O1I1B1..I1B1..I1B1.."
    ],
    "ins": [
     [
@@ -178,1023 +1194,7 @@
      1
     ]
    ],
-   "note": "family 3: 2 of its 164 layouts shown; usable empty tiles 5, usable underground lanes 92 (tile and direction), spill 0",
-   "same": [
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #1, same space 1",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "O1..B2I1B1B1S1O1B2I1",
-      "O1I1B1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 6
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #1, same space 2",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "O1..B2I1B1I1S1O1B2I1",
-      "O1I1B1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 6
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #1, same space 3",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "O1..B2I1B1B1S1O1B2I1",
-      "O1I1B1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 6
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #1, same space 4",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "O1..B2I1B1I1S1O1B2I1",
-      "O1I1B1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 12
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #1, same space 5",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "O1..B2I1B1B1S1O1B2I1",
-      "O1I1B1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 12
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #1, same space 6",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "O1..B2I1B1I1S1O1B2I1",
-      "O1I1B1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 12
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #1, same space 7",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "O1..B2I1B1I1S1O1B2I1",
-      "O1I1B1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 18
-    }
-   ]
-  },
-  {
-   "name": "3:3 10x4, side-by-side ports, family 3 #2",
-   "grid": [
-    "....B2O1B2B1B1B1B1I1",
-    "O1I1S2B3B2I1B1B1S1B1",
-    "O1B2B1I1B1B1S1O1B2I1",
-    "B1B1O1....I1B1B1B1.."
-   ],
-   "ins": [
-    [
-     9,
-     0,
-     1
-    ],
-    [
-     9,
-     1,
-     1
-    ],
-    [
-     9,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ]
-   ],
-   "note": "family 3: 2 of its 164 layouts shown; usable empty tiles 5, usable underground lanes 92 (tile and direction), spill 0",
-   "same": [
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 1",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "O1B2B1I1B1B1S1O1B2I1",
-      "B1B1O1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 6
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 2",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "B1O1B2I1B1B1S1O1B2I1",
-      "O1I1B1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 6
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 3",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "O1B2B1I1B1I1S1O1B2I1",
-      "B1B1O1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 6
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 4",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "O1B2B1I1B1B1S1O1B2I1",
-      "B1B1O1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 6
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 5",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "B1O1B2I1B1B1S1O1B2I1",
-      "O1I1B1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 12
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 6",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "O1B2B1I1B1I1S1O1B2I1",
-      "B1B1O1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 12
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 7",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "B1O1B2I1B1I1S1O1B2I1",
-      "O1I1B1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 12
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 8",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "O1B2B1I1B1B1S1O1B2I1",
-      "B1B1O1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 12
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 9",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "B1O1B2I1B1B1S1O1B2I1",
-      "O1I1B1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 12
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 10",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "O1B2B1I1B1I1S1O1B2I1",
-      "B1B1O1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 12
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 11",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "B1O1B2I1B1B1S1O1B2I1",
-      "O1I1B1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 18
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 12",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "B1O1B2I1B1I1S1O1B2I1",
-      "O1I1B1....I1B1B1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 18
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 13",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "O1B2B1I1B1I1S1O1B2I1",
-      "B1B1O1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 18
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 14",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1B1S1B1",
-      "B1O1B2I1B1I1S1O1B2I1",
-      "O1I1B1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 18
-    },
-    {
-     "name": "3:3 10x4, side-by-side ports, family 3 #2, same space 15",
-     "grid": [
-      "....B2O1B2B1B1B1B1I1",
-      "O1I1S2B3B2I1B1I1S1B1",
-      "B1O1B2I1B1I1S1O1B2I1",
-      "O1I1B1....I1B1I1B1.."
-     ],
-     "ins": [
-      [
-       9,
-       0,
-       1
-      ],
-      [
-       9,
-       1,
-       1
-      ],
-      [
-       9,
-       2,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       1,
-       1
-      ],
-      [
-       0,
-       2,
-       1
-      ],
-      [
-       0,
-       3,
-       1
-      ]
-     ],
-     "extra_gold": 24
-    }
-   ]
+   "note": "family 3: 1 of its 22 layouts shown; usable empty tiles 6, usable underground lanes 84 (tile and direction), spill 0"
   }
  ],
  "beaten_file": "33_10x4_beaten.json"

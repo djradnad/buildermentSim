@@ -6,9 +6,9 @@
    "name": "4:4 4x13, side-by-side ports, family 1 #1 (3 storage)",
    "grid": [
     "B2B1B1B1",
-    "I2S0B2S0",
-    "..B0I2B0",
-    "O2B0T1B1",
+    "S2B3B2B0",
+    "B2S0I2B0",
+    "B2B0T1B1",
     "S2B2S1T1",
     "B2I2B2S1",
     "B2B2B1I2",
@@ -63,15 +63,15 @@
      1
     ]
    ],
-   "note": "family 1: 1 of its 16 layouts shown; usable empty tiles 3, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "note": "family 1: 1 of its 8 layouts shown; usable empty tiles 2, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
    "same": [
     {
      "name": "4:4 4x13, side-by-side ports, family 1 #1, same space 1 (3 storage)",
      "grid": [
       "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2S1B1I2",
@@ -133,9 +133,9 @@
      "name": "4:4 4x13, side-by-side ports, family 1 #1, same space 2 (3 storage)",
      "grid": [
       "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1I2",
@@ -197,9 +197,9 @@
      "name": "4:4 4x13, side-by-side ports, family 1 #1, same space 3 (3 storage)",
      "grid": [
       "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2S1B1I2",
@@ -262,19 +262,19 @@
   {
    "name": "4:4 4x13, side-by-side ports, family 2 #1 (3 storage)",
    "grid": [
-    "B2B1S1B1",
-    "I2S0B2B0",
-    "..B0I2B0",
-    "O2B0T1B1",
+    "B2S1B1B1",
+    "B2B3B2B0",
+    "B2S0I2B0",
+    "B2B0T1B1",
     "S2B2S1T1",
     "B2I2B2S1",
-    "B2B2B1I2",
-    "B1S2O2..",
+    "B2S1B1I2",
+    "B1B2O2..",
     "B1B1S2B2",
     "B1B1S0I2",
     "B1O2B0..",
-    "T0S2B0O2",
-    "B0B1S1B1"
+    "B0S2B0O2",
+    "B0T1S1B1"
    ],
    "ins": [
     [
@@ -320,79 +320,15 @@
      1
     ]
    ],
-   "note": "family 2: 1 of its 16 layouts shown; usable empty tiles 3, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "note": "family 2: 1 of its 8 layouts shown; usable empty tiles 2, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
    "same": [
     {
      "name": "4:4 4x13, side-by-side ports, family 2 #1, same space 1 (3 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2S1B1I2",
-      "B1B2O2..",
-      "B1B1S2B2",
-      "B1B1S0I2",
-      "B1O2B0..",
-      "T0S2B0O2",
-      "B0B1S1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 2 #1, same space 2 (3 storage)",
-     "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1I2",
@@ -451,12 +387,12 @@
      "extra_gold": 0
     },
     {
-     "name": "4:4 4x13, side-by-side ports, family 2 #1, same space 3 (3 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 2 #1, same space 2 (3 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2S1B1I2",
@@ -464,8 +400,72 @@
       "B1B1S2B2",
       "B1B1S0I2",
       "B1O2B0..",
-      "B0S2B0O2",
-      "B0T1S1B1"
+      "T0S2B0O2",
+      "B0B1S1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 2 #1, same space 3 (3 storage)",
+     "grid": [
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1I2",
+      "B1S2O2..",
+      "B1B1S2B2",
+      "B1B1S0I2",
+      "B1O2B0..",
+      "T0S2B0O2",
+      "B0B1S1B1"
      ],
      "ins": [
       [
@@ -520,9 +520,9 @@
    "name": "4:4 4x13, side-by-side ports, family 3 #1 (3 storage)",
    "grid": [
     "B2B1B1B1",
-    "I2S0B2S0",
-    "..B0I2B0",
-    "O2B0T1B1",
+    "S2B3B2B0",
+    "B2S0I2B0",
+    "B2B0T1B1",
     "S2B2S1T1",
     "B2I2B2S1",
     "B2S1B1I2",
@@ -577,15 +577,15 @@
      1
     ]
    ],
-   "note": "family 3: 1 of its 6 layouts shown; usable empty tiles 2, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "note": "family 3: 1 of its 3 layouts shown; usable empty tiles 1, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
    "same": [
     {
      "name": "4:4 4x13, side-by-side ports, family 3 #1, same space 1 (3 storage)",
      "grid": [
       "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1I2",
@@ -647,13 +647,13 @@
      "name": "4:4 4x13, side-by-side ports, family 3 #1, same space 2 (3 storage)",
      "grid": [
       "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2B2B1I2",
-      "B1S2O2..",
+      "B2S1B1I2",
+      "B1B2O2..",
       "B1B1S2B2",
       "B1B1S0I2",
       "B1O2B0O2",
@@ -711,13 +711,13 @@
      "name": "4:4 4x13, side-by-side ports, family 3 #1, same space 3 (3 storage)",
      "grid": [
       "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2S1B1I2",
-      "B1B2O2..",
+      "B2B2B1I2",
+      "B1S2O2..",
       "B1B1S2B2",
       "B1B1S0I2",
       "B1O2B0O2",
@@ -776,10 +776,267 @@
   {
    "name": "4:4 4x13, side-by-side ports, family 4 #1 (3 storage)",
    "grid": [
-    "B2B1B1B1",
-    "S2B3B2B0",
+    "B2S1B1B1",
+    "B2B3B2B0",
     "B2S0I2B0",
     "B2B0T1B1",
+    "S2B2S1T1",
+    "B2I2B2S1",
+    "B2S1B1I2",
+    "B1B2O2..",
+    "B1B1S2B2",
+    "B1B1S0I2",
+    "B1O2B0O2",
+    "B0S2B0S2",
+    "B0T1B1B1"
+   ],
+   "ins": [
+    [
+     3,
+     2,
+     1
+    ],
+    [
+     3,
+     3,
+     1
+    ],
+    [
+     3,
+     4,
+     1
+    ],
+    [
+     3,
+     5,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     7,
+     1
+    ],
+    [
+     0,
+     8,
+     1
+    ],
+    [
+     0,
+     9,
+     1
+    ],
+    [
+     0,
+     10,
+     1
+    ]
+   ],
+   "note": "family 4: 1 of its 3 layouts shown; usable empty tiles 1, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "same": [
+    {
+     "name": "4:4 4x13, side-by-side ports, family 4 #1, same space 1 (3 storage)",
+     "grid": [
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1I2",
+      "B1S2O2..",
+      "B1B1S2B2",
+      "B1B1S0I2",
+      "B1O2B0O2",
+      "B0S2B0S2",
+      "B0T1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 4 #1, same space 2 (3 storage)",
+     "grid": [
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2S1B1I2",
+      "B1B2O2..",
+      "B1B1S2B2",
+      "B1B1S0I2",
+      "B1O2B0O2",
+      "T0S2B0S2",
+      "B0B1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 4 #1, same space 3 (3 storage)",
+     "grid": [
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1I2",
+      "B1S2O2..",
+      "B1B1S2B2",
+      "B1B1S0I2",
+      "B1O2B0O2",
+      "T0S2B0S2",
+      "B0B1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    }
+   ]
+  },
+  {
+   "name": "4:4 4x13, side-by-side ports, family 5 #1 (3 storage)",
+   "grid": [
+    "B2B1B1B1",
+    "I2S0B2S0",
+    "..B0I2B0",
+    "O2B0T1B1",
     "S2B2S1T1",
     "B2I2B2S1",
     "B2B2B1I2",
@@ -834,15 +1091,15 @@
      1
     ]
    ],
-   "note": "family 4: 1 of its 8 layouts shown; usable empty tiles 2, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "note": "family 5: 1 of its 16 layouts shown; usable empty tiles 3, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
    "same": [
     {
-     "name": "4:4 4x13, side-by-side ports, family 4 #1, same space 1 (3 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 5 #1, same space 1 (3 storage)",
      "grid": [
       "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2S1B1I2",
@@ -901,12 +1158,12 @@
      "extra_gold": 0
     },
     {
-     "name": "4:4 4x13, side-by-side ports, family 4 #1, same space 2 (3 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 5 #1, same space 2 (3 storage)",
      "grid": [
       "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1I2",
@@ -965,12 +1222,12 @@
      "extra_gold": 0
     },
     {
-     "name": "4:4 4x13, side-by-side ports, family 4 #1, same space 3 (3 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 5 #1, same space 3 (3 storage)",
      "grid": [
       "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2S1B1I2",
@@ -1031,10 +1288,267 @@
    ]
   },
   {
-   "name": "4:4 4x13, side-by-side ports, family 5 #1 (3 storage)",
+   "name": "4:4 4x13, side-by-side ports, family 6 #1 (3 storage)",
    "grid": [
     "B2B1S1B1",
     "I2S0B2B0",
+    "..B0I2B0",
+    "O2B0T1B1",
+    "S2B2S1T1",
+    "B2I2B2S1",
+    "B2B2B1I2",
+    "B1S2O2..",
+    "B1B1S2B2",
+    "B1B1S0I2",
+    "B1O2B0..",
+    "T0S2B0O2",
+    "B0B1S1B1"
+   ],
+   "ins": [
+    [
+     3,
+     2,
+     1
+    ],
+    [
+     3,
+     3,
+     1
+    ],
+    [
+     3,
+     4,
+     1
+    ],
+    [
+     3,
+     5,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     7,
+     1
+    ],
+    [
+     0,
+     8,
+     1
+    ],
+    [
+     0,
+     9,
+     1
+    ],
+    [
+     0,
+     10,
+     1
+    ]
+   ],
+   "note": "family 6: 1 of its 16 layouts shown; usable empty tiles 3, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "same": [
+    {
+     "name": "4:4 4x13, side-by-side ports, family 6 #1, same space 1 (3 storage)",
+     "grid": [
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2S1B1I2",
+      "B1B2O2..",
+      "B1B1S2B2",
+      "B1B1S0I2",
+      "B1O2B0..",
+      "T0S2B0O2",
+      "B0B1S1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 6 #1, same space 2 (3 storage)",
+     "grid": [
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1I2",
+      "B1S2O2..",
+      "B1B1S2B2",
+      "B1B1S0I2",
+      "B1O2B0..",
+      "B0S2B0O2",
+      "B0T1S1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 6 #1, same space 3 (3 storage)",
+     "grid": [
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2S1B1I2",
+      "B1B2O2..",
+      "B1B1S2B2",
+      "B1B1S0I2",
+      "B1O2B0..",
+      "B0S2B0O2",
+      "B0T1S1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    }
+   ]
+  },
+  {
+   "name": "4:4 4x13, side-by-side ports, family 7 #1 (3 storage)",
+   "grid": [
+    "B2B1B1B1",
+    "I2S0B2S0",
     "..B0I2B0",
     "O2B0T1B1",
     "S2B2S1T1",
@@ -1091,13 +1605,13 @@
      1
     ]
    ],
-   "note": "family 5: 1 of its 6 layouts shown; usable empty tiles 2, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "note": "family 7: 1 of its 6 layouts shown; usable empty tiles 2, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
    "same": [
     {
-     "name": "4:4 4x13, side-by-side ports, family 5 #1, same space 1 (3 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 1 (3 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
+      "B2B1B1B1",
+      "I2S0B2S0",
       "..B0I2B0",
       "O2B0T1B1",
       "S2B2S1T1",
@@ -1158,10 +1672,10 @@
      "extra_gold": 0
     },
     {
-     "name": "4:4 4x13, side-by-side ports, family 5 #1, same space 2 (3 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 2 (3 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
+      "B2B1B1B1",
+      "I2S0B2S0",
       "..B0I2B0",
       "O2B0T1B1",
       "S2B2S1T1",
@@ -1222,10 +1736,10 @@
      "extra_gold": 0
     },
     {
-     "name": "4:4 4x13, side-by-side ports, family 5 #1, same space 3 (3 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 3 (3 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
+      "B2B1B1B1",
+      "I2S0B2S0",
       "..B0I2B0",
       "O2B0T1B1",
       "S2B2S1T1",
@@ -1236,776 +1750,6 @@
       "B1B1S0I2",
       "B1O2B0O2",
       "T0S2B0S2",
-      "B0B1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    }
-   ]
-  },
-  {
-   "name": "4:4 4x13, side-by-side ports, family 6 #1 (3 storage)",
-   "grid": [
-    "B2S1B1B1",
-    "B2B3B2B0",
-    "B2S0I2B0",
-    "B2B0T1B1",
-    "S2B2S1T1",
-    "B2I2B2S1",
-    "B2S1B1I2",
-    "B1B2O2..",
-    "B1B1S2B2",
-    "B1B1S0I2",
-    "B1O2B0..",
-    "B0S2B0O2",
-    "B0T1S1B1"
-   ],
-   "ins": [
-    [
-     3,
-     2,
-     1
-    ],
-    [
-     3,
-     3,
-     1
-    ],
-    [
-     3,
-     4,
-     1
-    ],
-    [
-     3,
-     5,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     7,
-     1
-    ],
-    [
-     0,
-     8,
-     1
-    ],
-    [
-     0,
-     9,
-     1
-    ],
-    [
-     0,
-     10,
-     1
-    ]
-   ],
-   "note": "family 6: 1 of its 8 layouts shown; usable empty tiles 2, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
-   "same": [
-    {
-     "name": "4:4 4x13, side-by-side ports, family 6 #1, same space 1 (3 storage)",
-     "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1I2",
-      "B1S2O2..",
-      "B1B1S2B2",
-      "B1B1S0I2",
-      "B1O2B0..",
-      "B0S2B0O2",
-      "B0T1S1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 6 #1, same space 2 (3 storage)",
-     "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2S1B1I2",
-      "B1B2O2..",
-      "B1B1S2B2",
-      "B1B1S0I2",
-      "B1O2B0..",
-      "T0S2B0O2",
-      "B0B1S1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 6 #1, same space 3 (3 storage)",
-     "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1I2",
-      "B1S2O2..",
-      "B1B1S2B2",
-      "B1B1S0I2",
-      "B1O2B0..",
-      "T0S2B0O2",
-      "B0B1S1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    }
-   ]
-  },
-  {
-   "name": "4:4 4x13, side-by-side ports, family 7 #1 (4 storage)",
-   "grid": [
-    "B2B1B1B1",
-    "I2S0B2S0",
-    "..B0I2B0",
-    "O2B0T1B1",
-    "S2B2S1T1",
-    "B2I2B2S1",
-    "B2S1B1B2",
-    "B1B2O2B2",
-    "B1B1S2B2",
-    "B1B1S0T2",
-    "B1O2B0S2",
-    "B0B3S3B2",
-    "B0B1T1B1"
-   ],
-   "ins": [
-    [
-     3,
-     2,
-     1
-    ],
-    [
-     3,
-     3,
-     1
-    ],
-    [
-     3,
-     4,
-     1
-    ],
-    [
-     3,
-     5,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     7,
-     1
-    ],
-    [
-     0,
-     8,
-     1
-    ],
-    [
-     0,
-     9,
-     1
-    ],
-    [
-     0,
-     10,
-     1
-    ]
-   ],
-   "note": "family 7: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
-   "same": [
-    {
-     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 1 (4 storage)",
-     "grid": [
-      "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "B0B3S3B2",
-      "B0B1T1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 2 (4 storage)",
-     "grid": [
-      "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "B0B3S3T2",
-      "B0B1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 3 (4 storage)",
-     "grid": [
-      "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2S1B1B2",
-      "B1B2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "B0B3S3T2",
-      "B0B1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 4 (4 storage)",
-     "grid": [
-      "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2S1B1B2",
-      "B1B2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "T0S2B0B2",
-      "B0B1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 5 (4 storage)",
-     "grid": [
-      "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2S1B1B2",
-      "B1B2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "B0S2B0B2",
-      "B0T1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 6 (4 storage)",
-     "grid": [
-      "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "B0S2B0B2",
-      "B0T1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 7 #1, same space 7 (4 storage)",
-     "grid": [
-      "B2B1B1B1",
-      "I2S0B2S0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "T0S2B0B2",
       "B0B1B1B1"
      ],
      "ins": [
@@ -2060,10 +1804,10 @@
   {
    "name": "4:4 4x13, side-by-side ports, family 8 #1 (3 storage)",
    "grid": [
-    "B2B1B1B1",
-    "S2B3B2B0",
-    "B2S0I2B0",
-    "B2B0T1B1",
+    "B2B1S1B1",
+    "I2S0B2B0",
+    "..B0I2B0",
+    "O2B0T1B1",
     "S2B2S1T1",
     "B2I2B2S1",
     "B2S1B1I2",
@@ -2118,15 +1862,15 @@
      1
     ]
    ],
-   "note": "family 8: 1 of its 3 layouts shown; usable empty tiles 1, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "note": "family 8: 1 of its 6 layouts shown; usable empty tiles 2, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
    "same": [
     {
      "name": "4:4 4x13, side-by-side ports, family 8 #1, same space 1 (3 storage)",
      "grid": [
-      "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1I2",
@@ -2187,14 +1931,14 @@
     {
      "name": "4:4 4x13, side-by-side ports, family 8 #1, same space 2 (3 storage)",
      "grid": [
-      "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2S1B1I2",
-      "B1B2O2..",
+      "B2B2B1I2",
+      "B1S2O2..",
       "B1B1S2B2",
       "B1B1S0I2",
       "B1O2B0O2",
@@ -2251,14 +1995,14 @@
     {
      "name": "4:4 4x13, side-by-side ports, family 8 #1, same space 3 (3 storage)",
      "grid": [
-      "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2B2B1I2",
-      "B1S2O2..",
+      "B2S1B1I2",
+      "B1B2O2..",
       "B1B1S2B2",
       "B1B1S0I2",
       "B1O2B0O2",
@@ -2317,10 +2061,10 @@
   {
    "name": "4:4 4x13, side-by-side ports, family 9 #1 (4 storage)",
    "grid": [
-    "B2B1S1B1",
-    "I2S0B2B0",
-    "..B0I2B0",
-    "O2B0T1B1",
+    "B2B1B1B1",
+    "S2B3B2B0",
+    "B2S0I2B0",
+    "B2B0T1B1",
     "S2B2S1T1",
     "B2I2B2S1",
     "B2S1B1B2",
@@ -2375,15 +2119,15 @@
      1
     ]
    ],
-   "note": "family 9: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "note": "family 9: 1 of its 1 layouts shown; usable empty tiles 0, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
    "same": [
     {
      "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 1 (4 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "B2B1B1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1B2",
@@ -2444,14 +2188,14 @@
     {
      "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 2 (4 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "B2B1B1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
+      "B2S1B1B2",
+      "B1B2O2B2",
       "B1B1S2B2",
       "B1B1S0T2",
       "B1O2B0S2",
@@ -2508,10 +2252,651 @@
     {
      "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 3 (4 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "B2B1B1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1B2",
+      "B1S2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "B0B3S3T2",
+      "B0B1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 4 (4 storage)",
+     "grid": [
+      "B2B1B1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1B2",
+      "B1S2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "T0S2B0B2",
+      "B0B1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 5 (4 storage)",
+     "grid": [
+      "B2B1B1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1B2",
+      "B1S2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "B0S2B0B2",
+      "B0T1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 6 (4 storage)",
+     "grid": [
+      "B2B1B1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2S1B1B2",
+      "B1B2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "B0S2B0B2",
+      "B0T1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 7 (4 storage)",
+     "grid": [
+      "B2B1B1B1",
+      "S2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2S1B1B2",
+      "B1B2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "T0S2B0B2",
+      "B0B1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    }
+   ]
+  },
+  {
+   "name": "4:4 4x13, side-by-side ports, family 10 #1 (4 storage)",
+   "grid": [
+    "B2S1B1B1",
+    "B2B3B2B0",
+    "B2S0I2B0",
+    "B2B0T1B1",
+    "S2B2S1T1",
+    "B2I2B2S1",
+    "B2B2B1B2",
+    "B1S2O2B2",
+    "B1B1S2B2",
+    "B1B1S0T2",
+    "B1O2B0S2",
+    "T0S2B0B2",
+    "B0B1B1B1"
+   ],
+   "ins": [
+    [
+     3,
+     2,
+     1
+    ],
+    [
+     3,
+     3,
+     1
+    ],
+    [
+     3,
+     4,
+     1
+    ],
+    [
+     3,
+     5,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     7,
+     1
+    ],
+    [
+     0,
+     8,
+     1
+    ],
+    [
+     0,
+     9,
+     1
+    ],
+    [
+     0,
+     10,
+     1
+    ]
+   ],
+   "note": "family 10: 1 of its 1 layouts shown; usable empty tiles 0, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "same": [
+    {
+     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 1 (4 storage)",
+     "grid": [
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1B2",
+      "B1S2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "B0B3S3B2",
+      "B0B1T1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 2 (4 storage)",
+     "grid": [
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1B2",
+      "B1S2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "B0S2B0B2",
+      "B0T1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 3 (4 storage)",
+     "grid": [
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1B2",
+      "B1S2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "B0B3S3T2",
+      "B0B1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 4 (4 storage)",
+     "grid": [
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2S1B1B2",
+      "B1B2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "T0S2B0B2",
+      "B0B1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 5 (4 storage)",
+     "grid": [
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2S1B1B2",
@@ -2570,76 +2955,12 @@
      "extra_gold": 0
     },
     {
-     "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 4 (4 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 6 (4 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2S1B1B2",
-      "B1B2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "T0S2B0B2",
-      "B0B1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 5 (4 storage)",
-     "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2S1B1B2",
@@ -2698,342 +3019,21 @@
      "extra_gold": 0
     },
     {
-     "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 6 (4 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 7 (4 storage)",
      "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
+      "B2S1B1B1",
+      "B2B3B2B0",
+      "B2S0I2B0",
+      "B2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
+      "B2S1B1B2",
+      "B1B2O2B2",
       "B1B1S2B2",
       "B1B1S0T2",
       "B1O2B0S2",
-      "T0S2B0B2",
-      "B0B1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 9 #1, same space 7 (4 storage)",
-     "grid": [
-      "B2B1S1B1",
-      "I2S0B2B0",
-      "..B0I2B0",
-      "O2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "B0S2B0B2",
-      "B0T1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    }
-   ]
-  },
-  {
-   "name": "4:4 4x13, side-by-side ports, family 10 #1 (3 storage)",
-   "grid": [
-    "B2S1B1B1",
-    "B2B3B2B0",
-    "B2S0I2B0",
-    "B2B0T1B1",
-    "S2B2S1T1",
-    "B2I2B2S1",
-    "B2S1B1I2",
-    "B1B2O2..",
-    "B1B1S2B2",
-    "B1B1S0I2",
-    "B1O2B0O2",
-    "B0S2B0S2",
-    "B0T1B1B1"
-   ],
-   "ins": [
-    [
-     3,
-     2,
-     1
-    ],
-    [
-     3,
-     3,
-     1
-    ],
-    [
-     3,
-     4,
-     1
-    ],
-    [
-     3,
-     5,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     7,
-     1
-    ],
-    [
-     0,
-     8,
-     1
-    ],
-    [
-     0,
-     9,
-     1
-    ],
-    [
-     0,
-     10,
-     1
-    ]
-   ],
-   "note": "family 10: 1 of its 3 layouts shown; usable empty tiles 1, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
-   "same": [
-    {
-     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 1 (3 storage)",
-     "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1I2",
-      "B1S2O2..",
-      "B1B1S2B2",
-      "B1B1S0I2",
-      "B1O2B0O2",
-      "B0S2B0S2",
-      "B0T1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 2 (3 storage)",
-     "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2S1B1I2",
-      "B1B2O2..",
-      "B1B1S2B2",
-      "B1B1S0I2",
-      "B1O2B0O2",
-      "T0S2B0S2",
-      "B0B1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 10 #1, same space 3 (3 storage)",
-     "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1I2",
-      "B1S2O2..",
-      "B1B1S2B2",
-      "B1B1S0I2",
-      "B1O2B0O2",
-      "T0S2B0S2",
-      "B0B1B1B1"
+      "B0B3S3B2",
+      "B0B1T1B1"
      ],
      "ins": [
       [
@@ -3088,9 +3088,9 @@
    "name": "4:4 4x13, side-by-side ports, family 11 #1 (4 storage)",
    "grid": [
     "B2B1B1B1",
-    "S2B3B2B0",
-    "B2S0I2B0",
-    "B2B0T1B1",
+    "I2S0B2S0",
+    "..B0I2B0",
+    "O2B0T1B1",
     "S2B2S1T1",
     "B2I2B2S1",
     "B2S1B1B2",
@@ -3145,15 +3145,15 @@
      1
     ]
    ],
-   "note": "family 11: 1 of its 1 layouts shown; usable empty tiles 0, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "note": "family 11: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
    "same": [
     {
      "name": "4:4 4x13, side-by-side ports, family 11 #1, same space 1 (4 storage)",
      "grid": [
       "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1B2",
@@ -3215,13 +3215,13 @@
      "name": "4:4 4x13, side-by-side ports, family 11 #1, same space 2 (4 storage)",
      "grid": [
       "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2S1B1B2",
-      "B1B2O2B2",
+      "B2B2B1B2",
+      "B1S2O2B2",
       "B1B1S2B2",
       "B1B1S0T2",
       "B1O2B0S2",
@@ -3279,13 +3279,13 @@
      "name": "4:4 4x13, side-by-side ports, family 11 #1, same space 3 (4 storage)",
      "grid": [
       "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
+      "B2S1B1B2",
+      "B1B2O2B2",
       "B1B1S2B2",
       "B1B1S0T2",
       "B1O2B0S2",
@@ -3343,13 +3343,13 @@
      "name": "4:4 4x13, side-by-side ports, family 11 #1, same space 4 (4 storage)",
      "grid": [
       "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
+      "B2S1B1B2",
+      "B1B2O2B2",
       "B1B1S2B2",
       "B1B1S0T2",
       "B1O2B0S2",
@@ -3407,9 +3407,73 @@
      "name": "4:4 4x13, side-by-side ports, family 11 #1, same space 5 (4 storage)",
      "grid": [
       "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2S1B1B2",
+      "B1B2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "B0S2B0B2",
+      "B0T1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 11 #1, same space 6 (4 storage)",
+     "grid": [
+      "B2B1B1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1B2",
@@ -3468,80 +3532,16 @@
      "extra_gold": 0
     },
     {
-     "name": "4:4 4x13, side-by-side ports, family 11 #1, same space 6 (4 storage)",
-     "grid": [
-      "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2S1B1B2",
-      "B1B2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "B0S2B0B2",
-      "B0T1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
      "name": "4:4 4x13, side-by-side ports, family 11 #1, same space 7 (4 storage)",
      "grid": [
       "B2B1B1B1",
-      "S2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "I2S0B2S0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2S1B1B2",
-      "B1B2O2B2",
+      "B2B2B1B2",
+      "B1S2O2B2",
       "B1B1S2B2",
       "B1B1S0T2",
       "B1O2B0S2",
@@ -3600,19 +3600,19 @@
   {
    "name": "4:4 4x13, side-by-side ports, family 12 #1 (4 storage)",
    "grid": [
-    "B2S1B1B1",
-    "B2B3B2B0",
-    "B2S0I2B0",
-    "B2B0T1B1",
+    "B2B1S1B1",
+    "I2S0B2B0",
+    "..B0I2B0",
+    "O2B0T1B1",
     "S2B2S1T1",
     "B2I2B2S1",
-    "B2B2B1B2",
-    "B1S2O2B2",
+    "B2S1B1B2",
+    "B1B2O2B2",
     "B1B1S2B2",
     "B1B1S0T2",
     "B1O2B0S2",
-    "T0S2B0B2",
-    "B0B1B1B1"
+    "B0B3S3B2",
+    "B0B1T1B1"
    ],
    "ins": [
     [
@@ -3658,15 +3658,15 @@
      1
     ]
    ],
-   "note": "family 12: 1 of its 1 layouts shown; usable empty tiles 0, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
+   "note": "family 12: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 104 (tile and direction), spill 3; open edge faces out",
    "same": [
     {
      "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 1 (4 storage)",
      "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1B2",
@@ -3727,74 +3727,10 @@
     {
      "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 2 (4 storage)",
      "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2B2B1B2",
-      "B1S2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "B0S2B0B2",
-      "B0T1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 3 (4 storage)",
-     "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2B2B1B2",
@@ -3853,12 +3789,76 @@
      "extra_gold": 0
     },
     {
+     "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 3 (4 storage)",
+     "grid": [
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2S1B1B2",
+      "B1B2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "B0B3S3T2",
+      "B0B1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
      "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 4 (4 storage)",
      "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2S1B1B2",
@@ -3919,74 +3919,10 @@
     {
      "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 5 (4 storage)",
      "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
-      "S2B2S1T1",
-      "B2I2B2S1",
-      "B2S1B1B2",
-      "B1B2O2B2",
-      "B1B1S2B2",
-      "B1B1S0T2",
-      "B1O2B0S2",
-      "B0B3S3T2",
-      "B0B1B1B1"
-     ],
-     "ins": [
-      [
-       3,
-       2,
-       1
-      ],
-      [
-       3,
-       3,
-       1
-      ],
-      [
-       3,
-       4,
-       1
-      ],
-      [
-       3,
-       5,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       7,
-       1
-      ],
-      [
-       0,
-       8,
-       1
-      ],
-      [
-       0,
-       9,
-       1
-      ],
-      [
-       0,
-       10,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    },
-    {
-     "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 6 (4 storage)",
-     "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
       "B2S1B1B2",
@@ -4045,21 +3981,85 @@
      "extra_gold": 0
     },
     {
-     "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 7 (4 storage)",
+     "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 6 (4 storage)",
      "grid": [
-      "B2S1B1B1",
-      "B2B3B2B0",
-      "B2S0I2B0",
-      "B2B0T1B1",
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
       "S2B2S1T1",
       "B2I2B2S1",
-      "B2S1B1B2",
-      "B1B2O2B2",
+      "B2B2B1B2",
+      "B1S2O2B2",
       "B1B1S2B2",
       "B1B1S0T2",
       "B1O2B0S2",
-      "B0B3S3B2",
-      "B0B1T1B1"
+      "T0S2B0B2",
+      "B0B1B1B1"
+     ],
+     "ins": [
+      [
+       3,
+       2,
+       1
+      ],
+      [
+       3,
+       3,
+       1
+      ],
+      [
+       3,
+       4,
+       1
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       7,
+       1
+      ],
+      [
+       0,
+       8,
+       1
+      ],
+      [
+       0,
+       9,
+       1
+      ],
+      [
+       0,
+       10,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    },
+    {
+     "name": "4:4 4x13, side-by-side ports, family 12 #1, same space 7 (4 storage)",
+     "grid": [
+      "B2B1S1B1",
+      "I2S0B2B0",
+      "..B0I2B0",
+      "O2B0T1B1",
+      "S2B2S1T1",
+      "B2I2B2S1",
+      "B2B2B1B2",
+      "B1S2O2B2",
+      "B1B1S2B2",
+      "B1B1S0T2",
+      "B1O2B0S2",
+      "B0S2B0B2",
+      "B0T1B1B1"
      ],
      "ins": [
       [

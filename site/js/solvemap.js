@@ -331,7 +331,9 @@ export class MapView {
       const px = Math.max(10, Math.min(18, s * 0.6)), x = (b.x - 0.5 - this.ox) * s, y = (b.y + b.box[1] - 0.62 - this.oy) * s;
       ctx.font = `700 ${px}px system-ui, sans-serif`; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
       ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(12,28,18,0.75)'; ctx.fillStyle = '#fff';
-      const t = `${b.no}. ${b.W}x${b.H}` + (b.chip ? '  ' + b.chip : '');
+      // a label wider than its box plus the gap would run into the next one: then just "N  +11" (the card keeps the words)
+      let t = `${b.no}. ${b.W}x${b.H}` + (b.chip ? '  ' + b.chip : '');
+      if (ctx.measureText(t).width > (b.box[2] - b.box[0] + 1 + GAP) * s) t = `${b.no}` + (b.chip ? '  ' + b.chip.split(' ')[0] : '');
       ctx.strokeText(t, x, y); ctx.fillText(t, x, y);
     }
   }

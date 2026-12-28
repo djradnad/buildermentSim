@@ -90,3 +90,22 @@ if __name__ == '__main__':
         if k.startswith('test_'):
             f()
     print('ok')
+
+
+def test_shown_order_is_total_and_cheapest_first():
+    # the Map shows cheapest first (gold, pieces, outputs nearest the inputs, then the grid rows): 18x3 opens with
+    # john's 318-gold layout. The key is total before the index is reached (the grids differ), so the order of the
+    # shown layouts does not depend on the order of the list (which one of a tie stands in front still does, as in v5)
+    import json
+    for name in ('33_18x3', '33_10x4', '44_5x10'):
+        es = site_list(name)
+        sc = score.Score(es)
+        r = [sc.rank(i)[:4] for i in range(len(es))]
+        assert len(set(r)) == len(r)                                  # total without the index
+        shown = [tuple(es[q[0]]['grid']) for q in sorted(sc.like_groups(), key=lambda q: sc.rank(q[0]))]
+        site = [tuple(s['grid']) for s in json.load(open(os.path.join(
+            os.path.dirname(__file__), '..', 'site', 'solves', name + '.json')))['solves']]
+        assert site == shown
+        gs = [score.gold(es[q[0]]) for q in sorted(sc.like_groups(), key=lambda q: sc.rank(q[0]))]
+        assert gs == sorted(gs)
+    assert score.gold(site_list('33_18x3')[0]) == 318

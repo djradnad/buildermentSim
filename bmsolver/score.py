@@ -213,6 +213,9 @@ class Score:
                 else:
                     sh.append([i])
             G += sh
+        # the shown order, total and independent of the list order: gold, pieces (tiles used), off (how far the mean
+        # output row is from the mean input row), then the grid rows as text, then the index (equal grids only)
+        self.rank = lambda i: (g[i], len(cells(S[i])), off(S[i]), tuple(S[i]['grid']), i)
         self.G = sorted(G, key=lambda q: key(q[0]))
         self.kept = sorted(i for q in self.G for i in q)
 
