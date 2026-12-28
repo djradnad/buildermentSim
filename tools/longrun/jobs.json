@@ -1,40 +1,114 @@
-{
- "park": true,
- "jobs": [
-  {
-   "name": "all44_7x7_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all44_7x7_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all44_7x7_0_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_0_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all44_7x7_1_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_1_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  },
-  {
-   "name": "all44_7x7_1_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x7_1_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
-  }
- ]
-}
+[
+ {
+  "name": "abnec_g44_8x6_0_2_plain",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_8x6_0_2.json",
+  "timeout": 20000,
+  "args": ""
+ },
+ {
+  "name": "abnec_g44_8x6_0_2_nec3",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_8x6_0_2.json",
+  "timeout": 20000,
+  "args": "--necessity3"
+ },
+ {
+  "name": "abnec_g44_8x6_0_2_st",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_8x6_0_2.json",
+  "timeout": 20000,
+  "args": "--storage"
+ },
+ {
+  "name": "abnec_g44_8x6_0_2_st_nec3",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_8x6_0_2.json",
+  "timeout": 20000,
+  "args": "--storage --necessity3"
+ },
+ {
+  "name": "abnec_g44_8x6_1_1_plain",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_8x6_1_1.json",
+  "timeout": 20000,
+  "args": ""
+ },
+ {
+  "name": "abnec_g44_8x6_1_1_nec3",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_8x6_1_1.json",
+  "timeout": 20000,
+  "args": "--necessity3"
+ },
+ {
+  "name": "abnec_g44_8x6_1_1_st",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_8x6_1_1.json",
+  "timeout": 20000,
+  "args": "--storage"
+ },
+ {
+  "name": "abnec_g44_8x6_1_1_st_nec3",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_8x6_1_1.json",
+  "timeout": 20000,
+  "args": "--storage --necessity3"
+ },
+ {
+  "name": "abnec_g44_10x5_0_1_plain",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_10x5_0_1.json",
+  "timeout": 20000,
+  "args": ""
+ },
+ {
+  "name": "abnec_g44_10x5_0_1_nec3",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_10x5_0_1.json",
+  "timeout": 20000,
+  "args": "--necessity3"
+ },
+ {
+  "name": "abnec_g44_10x5_0_1_st",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_10x5_0_1.json",
+  "timeout": 20000,
+  "args": "--storage"
+ },
+ {
+  "name": "abnec_g44_10x5_0_1_st_nec3",
+  "solver": "own",
+  "spec": "tools/longrun/specs/g_4_4_10x5_0_1.json",
+  "timeout": 20000,
+  "args": "--storage --necessity3"
+ },
+ {
+  "name": "abnec_b33_15x3_plain",
+  "solver": "own",
+  "spec": "tools/longrun/specs/b33_15x3.json",
+  "timeout": 20000,
+  "args": ""
+ },
+ {
+  "name": "abnec_b33_15x3_nec3",
+  "solver": "own",
+  "spec": "tools/longrun/specs/b33_15x3.json",
+  "timeout": 20000,
+  "args": "--necessity3"
+ },
+ {
+  "name": "abnec_b33_15x3_st",
+  "solver": "own",
+  "spec": "tools/longrun/specs/b33_15x3.json",
+  "timeout": 20000,
+  "args": "--storage"
+ },
+ {
+  "name": "abnec_b33_15x3_st_nec3",
+  "solver": "own",
+  "spec": "tools/longrun/specs/b33_15x3.json",
+  "timeout": 20000,
+  "args": "--storage --necessity3"
+ }
+]

@@ -4,27 +4,28 @@
    hull of its pieces) gets smaller, e.g. a 7x7 that only covers 48 tiles;
 2. pieces: fewest pieces;
 3. edge splitters: no splitter facing out of the layout's edge where there is no output (in game it pushes nothing
-   there, but it looks like one more output);
-4. gold: the lowest build cost (belt 4, splitter 10, each underground end 10), which also prefers belts over
-   splitters and undergrounds that do nothing.
+   there, but it looks like one more output).
+Gold (the build cost) is only reported, not scored (design rule).
 
 Each step re-solves small windows exactly (every flow crossing a window's edges is kept, see improve.cut_window),
-with the tiles outside the footprint kept empty, and keeps a change only when the whole layout still checks out.
+with the tiles outside the footprint kept empty. A window's objective is the space score (score.py), most important
+first: tiles with a piece, trivial (one-output) splitters, underground tiles, spilling splitter sides; belts and
+storage cheapest among equals. A change is kept only when the whole layout still checks out and the new layout beats
+or equals the old one on the space score (a change that is only incomparable is not kept).
 
     python -m bmsolver.cleanup layout.txt          # a text grid, inputs east, outputs west
 """
 import sys
 import time
 
-from . import model
+from . import model, score as space
 from .check import prune
 from .design import Design
 from .improve import Layout, cut_window, _splice
 from .pieces import step, push_dirs
 from .search import Reporter
 
-GOLD = {'B': 4, 'S': 10, 'I': 10, 'O': 10}          # game data: gold to build each piece
-WEIGHTS = {k: 100 + v for k, v in GOLD.items()}      # solver objective: fewest pieces, then least gold
+GOLD = {'B': 4, 'S': 10, 'I': 10, 'O': 10, 'T': 500}   # game data: gold to build each piece (T: storage)
 
 
 def hull(cells):
@@ -64,14 +65,26 @@ def edge_splitters(layout):
 
 
 def gold(design):
-    """gold of the belt pieces; a storage's cost is not known yet, so storages count 0 (the catalogue names say
-    "plus the storages")"""
-    return sum(GOLD.get(c[0], 0) for c in design.tiles.values())
+    """the build cost (listed, never scored)"""
+    return sum(GOLD[c[0]] for c in design.tiles.values())
 
 
 def score(layout):
-    """Same box assumed: footprint, then pieces, then edge splitters, then gold (smaller is better)."""
-    return (footprint(layout.design), len(layout.design), edge_splitters(layout), gold(layout.design))
+    """Same box assumed: footprint, then pieces, then edge splitters (smaller is better)."""
+    return (footprint(layout.design), len(layout.design), edge_splitters(layout))
+
+
+def space_res(lay):
+    W, H = lay.design.size
+    t = lay.design.tiles
+    return space.resources(dict(grid=[''.join(t.get((x, y), '..') for x in range(W)) for y in range(H)],
+                                ins=[[p[0], p[1], d] for p, d in lay.inputs], outs=[[p[0], p[1], d] for p, d in lay.outputs]))
+
+
+def no_worse(new, old):
+    """new beats or equals old on the space score"""
+    a, b = space_res(new), space_res(old)
+    return a[:2] == b[:2] and a[2] <= b[2] or space.beats(a, b)
 
 
 def _window(lay, x0, x1, y0, y1, extra_blocked=(), closed=True):
@@ -108,7 +121,7 @@ def _try(lay, box, extra_blocked, timeout, workers, closed, objective=True):
         win, sub = _window(lay, x0, x1, y0, y1, extra_blocked, closed)
     except RuntimeError:
         return None
-    r = model.solve(win, timeout=timeout, workers=workers, objective=objective, weights=WEIGHTS)
+    r = model.solve(win, timeout=timeout, workers=workers, objective=objective, space=True)
     if 'grid' not in r:
         return None
     new = _splice(lay, win, r, x0, x1, y0, y1)
@@ -130,7 +143,7 @@ def cleanup(layout, size=5, timeout=10, workers=4, reporter=None, time_limit=600
     lay = layout.normalized()
     lay.design = prune(lay.design, lay.inputs, lay.outputs, lay.rates, lay.mix)
     W, H = lay.design.size
-    rep.message('start %dx%d: footprint %d, %d pieces, %d edge splitters, %d gold' % ((W, H) + score(lay)))
+    rep.message('start %dx%d: footprint %d, %d pieces, %d edge splitters, %d gold' % ((W, H) + score(lay) + (gold(lay.design),)))
     port_tiles = {p for p, d in lay.inputs} | {p for p, d in lay.outputs}
 
     # 1. footprint: try to empty each outer tile of the hull, corners first
@@ -152,7 +165,7 @@ def cleanup(layout, size=5, timeout=10, workers=4, reporter=None, time_limit=600
                     continue
                 tried.add(b)
                 new = _try(lay, b, [p], timeout * (k - size + 1), workers, closed=False, objective=False)
-                if new and new.design.size == (W, H) and footprint(new.design) < footprint(lay.design):
+                if new and new.design.size == (W, H) and footprint(new.design) < footprint(lay.design) and no_worse(new, lay):
                     lay = new
                     rep.solution(lay.design, W, H, 'footprint %d' % footprint(lay.design))
                     better = True
@@ -173,11 +186,12 @@ def cleanup(layout, size=5, timeout=10, workers=4, reporter=None, time_limit=600
                     break
                 cells = (b[1] - b[0] + 1) * (b[3] - b[2] + 1)
                 new = _try(lay, b, (), timeout * max(1, cells // (size * size)), workers, closed)
-                if new and new.design.size == (W, H) and score(new) < score(lay):
+                if new and new.design.size == (W, H) and no_worse(new, lay) and (
+                        score(new) < score(lay) or space.beats(space_res(new), space_res(lay))):
                     lay = new
-                    rep.solution(lay.design, W, H, 'pieces %d, edge splitters %d, gold %d' % score(lay)[1:])
+                    rep.solution(lay.design, W, H, 'pieces %d, edge splitters %d, gold %d' % (score(lay)[1:] + (gold(lay.design),)))
                     better = True
-    rep.message('done %dx%d: footprint %d, %d pieces, %d edge splitters, %d gold' % ((W, H) + score(lay)))
+    rep.message('done %dx%d: footprint %d, %d pieces, %d edge splitters, %d gold' % ((W, H) + score(lay) + (gold(lay.design),)))
     return lay
 
 

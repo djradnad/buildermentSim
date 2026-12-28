@@ -38,7 +38,8 @@ Entries (only content committed on the branch is ever started):
       (rerun-failed-jobs, counted against the cap), again on every attempt
       that loses jobs this way; the cap then under-counts when real failures of
       that attempt are re-run with the lost jobs.  While the plan job of its
-      attempt 1 has not completed, later entries wait, so parks start in
+      attempt 1 has not completed, or a re-run's matrix jobs are not all listed yet (the
+      load would not count them), later entries wait, so parks start in
       backlog order (only the plan: a run is not completed while its own feed
       runs, and that feed must not wait for itself).  The same holds while a
       re-run's plan job has not completed, so feeds that walk at once do not
@@ -188,8 +189,12 @@ def plan_entry(e, branch):
         hours = sum(job_seconds(x) for x in j['jobs']) / 3600
         txt = f"park {sha[:7]} run {run['id']} ({len(j['jobs'])} jobs, {hours:.0f} h)"
         if run['status'] != 'completed':
-            if not any(j['name'] == 'plan' and j['status'] == 'completed' for j in run_jobs(run['id'])):
+            rj = run_jobs(run['id'])
+            if not any(j['name'] == 'plan' and j['status'] == 'completed' for j in rj):
                 return 'block', hours, None, txt + f": attempt {run['run_attempt']} not planned yet"   # later parks wait
+            if run['run_attempt'] >= 2 and sum(1 for x in rj if matrix_name(x)) < len(j['jobs']):
+                # planned, but its matrix jobs are not listed yet, so the load does not count them: later parks wait
+                return 'block', hours, None, txt + f": attempt {run['run_attempt']} jobs not listed yet"
             return 'skip', 0, None, txt + ': run not completed'
         if run['run_attempt'] >= 2:
             last = run_jobs(run['id'], run['run_attempt'])

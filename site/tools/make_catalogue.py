@@ -7,6 +7,8 @@ To add designs to the current catalogue, pass it as the first source:
 
     python site/tools/make_catalogue.py site/catalogue.json site/tools/catalogue_extra.jsonl > new.json
 
+A design must meet the piece rules (ownsolver/necform.py; site/tools/tidy_catalogue.py brings one into that form),
+unless it carries a "rule_exempt" reason.
 A SOURCE is an earlier catalogue.json, a .txt grid, a blueprint .json ({"rows"} or {"grid"}), or a .jsonl file with one design per line:
 {"name", "source", "id" (blueprint id, optional), "rows" | "grid" | "text" | "b"}. "b" is [[x, y, building id,
 rotation], ...] as in wiki dumps. File names like bal44_9x6.txt or split_1_12_2x12.txt give no ratio: it is read
@@ -24,13 +26,16 @@ import json
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', '..'))
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+sys.path[:0] = [ROOT, os.path.join(ROOT, 'ownsolver'), os.path.join(ROOT, 'ownsolver', 'tests')]
 
 from bmsolver.design import Design                         # noqa: E402
 from bmsolver.check import check, find_ports                # noqa: E402
 from bmsolver.pieces import KIND_OF_ID, mirror_code         # noqa: E402
 from bmsolver import cleanup                               # noqa: E402
 from bmsolver.improve import Layout                        # noqa: E402
+from necform import nec_ok                                 # noqa: E402
+from common import window_of_design                        # noqa: E402
 
 SIDES = 'NWSE'
 
@@ -49,7 +54,8 @@ def load_any(path):
         return [dict(name=e['name'], source=e['source'], id=e.get('id'), text='\n'.join(e['grid']), n=e['n'], m=e['m'],
                      **({'proven_for': e['proven_for']} if e.get('proven_for') else {}),
                      **({'mirror_id': e['mirror_id']} if e.get('mirror_id') else {}),
-                     **({'keep': e['keep']} if e.get('keep') else {})) for e in d['designs']]
+                     **({'keep': e['keep']} if e.get('keep') else {}),
+                     **({'rule_exempt': e['rule_exempt']} if e.get('rule_exempt') else {})) for e in d['designs']]
     d.setdefault('name', os.path.basename(path)[:-5])
     return [d]
 
@@ -172,15 +178,9 @@ LOOSE = {'sym': 0, 'quasi': 1, 'asym': 2}
 
 
 class Tail(tuple):
-    """The clean-up scores of one box: footprint, then pieces; then splitter faces out of the edge and gold, where a
-    layout must be at least as good on BOTH to beat another (john 2026-11-09: edge splitters matter more to him, but
-    when the two trade off, keep both); then a clean edge."""
-    def __le__(self, o):
-        if self[:2] != o[:2]:
-            return self[:2] < o[:2]
-        if self[2:4] != o[2:4]:
-            return self[2] <= o[2] and self[3] <= o[3]
-        return self[4:] <= o[4:]
+    """The clean-up scores of one box, in order: footprint, pieces, splitters facing out of the edge, then a clean
+    output side (no stray_out) (design rule: gold is the listed price, never a score)."""
+    __le__ = tuple.__le__
 
 
 def scores(e):
@@ -188,7 +188,7 @@ def scores(e):
     best layout of every width and every height smaller than the most square one stays), the symmetry rule it meets,
     full mixing, and the clean-up scores in john's order (see Tail)."""
     return (e['W'], e['H'], LOOSE[e['mode']], 0 if e['mixed'] else 1,
-            Tail((e['footprint'], e['pieces'], e['edge_splitters'], e['gold'], 1 if e['stray_out'] else 0)))
+            Tail((e['footprint'], e['pieces'], e['edge_splitters'], 1 if e['stray_out'] else 0)))
 
 
 def mirror_grid(grid):
@@ -264,6 +264,12 @@ def main(paths):
                 # belt logistics only (john 2026-11-09): splitters and balancers; belts that fit in one can be joined
                 print('merger left out:', e.get('name'), file=sys.stderr)
                 continue
+            # the piece rules (necform N1-N4): no stray piece, no splitter or storage that only stands in for a belt,
+            # no unnecessary hop; a design that breaks one stays out unless it carries a "rule_exempt" reason
+            bad = nec_ok(r.tiles, window_of_design(r, lay.inputs, lay.outputs, rep['mixed'])[0])
+            if bad and not e.get('rule_exempt'):
+                print('breaks the piece rules (%s):' % ', '.join(sorted({b[0] for b in bad})), e.get('name'), file=sys.stderr)
+                continue
             W, H = r.size
             kind = 'split' if n == 1 else 'merge' if m == 1 else 'balance'
             key = r.to_text(compact=False)
@@ -271,14 +277,16 @@ def main(paths):
                        name=e.get('name'), source=e.get('source', 'ours'), id=e.get('id'),
                        trimmed=len(rep['idle']), stray_out=rep.get('stray_out', False), splitters=r.count('S'), ug=r.count('I') + r.count('O'), grid=key.split('\n'))
             LOOSE = {'sym': 0, 'quasi': 1, 'asym': 2}
-            # scores for layouts of the same box (john's order): footprint, pieces, edge splitters, gold
+            # scores for layouts of the same box (john's order): footprint, pieces, edge splitters; gold is listed only
             ent['outs'] = [[q[0], q[1], dd] for q, dd in lay.outputs]     # the real outputs (tile, direction)
             ent['ins'] = [[q[0], q[1], dd] for q, dd in lay.inputs]       # the real inputs (tile, direction items move)
             ent.update(footprint=cleanup.footprint(r), edge_splitters=cleanup.edge_splitters(lay), gold=cleanup.gold(r))
             if r.count('T'):
-                ent['storage'] = r.count('T')            # gold leaves these out (cost not known yet)
+                ent['storage'] = r.count('T')
             if e.get('keep'):
                 ent['keep'] = e['keep']                  # why drop_obsolete keeps it in its box
+            if bad:
+                ent['rule_exempt'] = e['rule_exempt']    # why it keeps a piece the rules would change
             if e.get('proven_for'):
                 ent['proven_for'] = e['proven_for']      # smallest area under this rule (and every stricter one)
             if e.get('mirror_id') and ent['mode'] != 'sym':
