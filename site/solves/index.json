@@ -6,5 +6,7 @@
 {"name": "2:2 4x3, inputs rows 1 and 3, outputs rows 1-2", "file": "22_4x3_in13_out12.json"},
 {"name": "2:2 3x5, side-by-side ports", "file": "22_3x5.json"},
 {"name": "2:2 2x7, side-by-side ports", "file": "22_2x7.json"},
-{"name": "3:3 18x3, known layouts", "file": "33_18x3_known.json"}
+{"name": "3:3 18x3, known layouts", "file": "33_18x3_known.json"},
+{"name": "3:3 10x4 families, side-by-side ports", "file": "33_10x4_families.json"},
+{"name": "3:3 8x5 families, side-by-side ports", "file": "33_8x5_families.json"}
 ]
