@@ -1,6 +1,6 @@
 {
  "name": "2:2 4x3, inputs rows 1-2, outputs rows 1 and 3",
- "note": "Complete list: every 2:2 layout in a 4x3 box with inputs on rows 1-2 and outputs on rows 1 and 3, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
+ "note": "Complete list: every 2:2 layout in a 4x3 box with inputs on rows 1-2 and outputs on rows 1 and 3, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on space (a subset of its tiles, underground tiles and spill tiles, or the same with fewer corner splitters): 1 of 1 kept.",
  "solves": [
   {
    "name": "#1",
@@ -33,7 +33,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 1, underground 3, spill 2; open edge faces out"
   }
  ]
 }

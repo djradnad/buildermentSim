@@ -1,6 +1,6 @@
 {
  "name": "3:3 18x3, known layouts",
- "note": "Not a complete list: the trimmed forms of the 6 known 3:3 18x3 layouts (one family). Same piece rules: built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
+ "note": "Not a complete list: the trimmed forms of the 6 known 3:3 18x3 layouts (one family). Same piece rules: built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on space (a subset of its tiles, underground tiles and spill tiles, or the same with fewer corner splitters): 3 of 3 kept.",
  "solves": [
   {
    "name": "#1",
@@ -43,7 +43,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 1, underground 30, spill 3; open edge faces out"
   },
   {
    "name": "#2",
@@ -86,7 +86,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 30, spill 2; open edge faces out"
   },
   {
    "name": "#3, 1 storage",
@@ -129,7 +129,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 30, spill 2; open edge faces out"
   }
  ]
 }

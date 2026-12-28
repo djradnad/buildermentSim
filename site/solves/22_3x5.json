@@ -1,6 +1,6 @@
 {
  "name": "2:2 3x5, side-by-side ports",
- "note": "Every solve found by one program (side-by-side ports only): 2:2 layouts in a 3x5 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
+ "note": "Every solve found by one program (side-by-side ports only): 2:2 layouts in a 3x5 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on space (a subset of its tiles, underground tiles and spill tiles, or the same with fewer corner splitters): 4 of 4 kept.",
  "solves": [
   {
    "name": "#1, inputs rows 1-2, outputs rows 3-4",
@@ -35,7 +35,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 3, spill 2; open edge faces out"
   },
   {
    "name": "#2, inputs rows 1-2, outputs rows 4-5",
@@ -70,7 +70,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 3, spill 2; open edge faces out"
   },
   {
    "name": "#3, inputs rows 2-3, outputs rows 3-4",
@@ -105,7 +105,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 3, spill 1; open edge faces out"
   },
   {
    "name": "#4, inputs rows 2-3, outputs rows 4-5",
@@ -140,7 +140,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 3, spill 1; open edge faces out"
   }
  ]
 }
