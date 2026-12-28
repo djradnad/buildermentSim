@@ -1,12 +1,25 @@
-"""The space score inside one box (design rule, john): a layout's used space in three planes that are never traded
-against each other,
+"""The space score inside one box (design rule, john): a layout's space in three planes that are never traded
+against each other. The real planes:
   surface  tiles with a piece
   under    (tile, axis) covered by an underground line, ends included
   spill    tiles outside the box, or empty tiles, that an open splitter side pushes into
-A beats B (same box and ports, also up to the top/bottom mirror) when each plane of A is a subset of B's, and either
-one is a proper subset, or all are equal and A has fewer corner (one-output) splitters.
+What counts is the space a neighbour outside the box could really use (john 12-28):
+  usable tiles   an empty tile joined to the outside through empty tiles, or in a pocket that a hop of new pieces
+                 from outside can both land in and leave from (a lone enclosed tile never is)
+  usable lanes   (tile, axis) that some hop of new pieces can run through: entrance and exit on usable tiles, a usable
+                 tile behind the entrance and after the exit, 1..REACH tiles apart, no lane tile covered
+  clean tiles    usable tiles no open splitter side pushes into
+  The tiles just outside the box at the inputs and outputs hold this layout's own belts.
+The used planes are the complements in the box (tiles, lanes, tiles that are not clean). A beats B (same ports, up to
+the top/bottom mirror) when each used plane of A is a subset of B's and one is proper; with equal used planes, the
+real planes decide the same way.
+Like-solves: kept layouts with the same used planes (up to the mirror), whatever their pieces and port rows; when
+the usable space is truly the same, cost decides. One is shown (lowest gold, then fewest pieces, then outputs nearest to the
+input rows); the others stand behind it.
 A solve is a dict with grid (rows of 2-char cells), ins and outs ([x, y, direction the items move])."""
 DX = [(0, -1), (-1, 0), (0, 1), (1, 0)]
+GOLD = {'B': 4, 'S': 10, 'I': 10, 'O': 10, 'T': 500}   # game data: gold to build each piece (T: storage)
+REACH = 7                                              # tiles an underground hop can pass under
 
 
 def cells(s):
@@ -19,7 +32,7 @@ def accepts(c, d):
 
 
 def resources(s, flip=False):
-    """(ports, (surface, under, spill), corners); flip: of the top/bottom mirror image"""
+    """(ports, (surface, under, spill)), the real planes; flip: of the top/bottom mirror image"""
     g = cells(s)
     H, W = len(s['grid']), len(s['grid'][0]) // 2
     ins, outs = [tuple(p) for p in s['ins']], {tuple(p) for p in s['outs']}
@@ -27,7 +40,7 @@ def resources(s, flip=False):
         f = lambda d: {0: 2, 2: 0}.get(d, d)
         g = {(x, H - 1 - y): c[0] + str(f(int(c[1]))) for (x, y), c in g.items()}
         ins, outs = [(x, H - 1 - y, f(d)) for x, y, d in ins], {(x, H - 1 - y, f(d)) for x, y, d in outs}
-    under, spill, corners = set(), set(), 0
+    under, spill = set(), set()
     for (x, y), c in g.items():
         d = int(c[1])
         if c[0] == 'I':
@@ -41,34 +54,153 @@ def resources(s, flip=False):
                 if not (0 <= q[0] < W and 0 <= q[1] < H):
                     break
         if c[0] == 'S':
-            n = 0
             for e in range(4):
                 if e == (d + 2) % 4:
                     continue
                 q = (x + DX[e][0], y + DX[e][1])
-                if (x, y, e) in outs or q in g and accepts(g[q], e):
-                    n += 1
-                elif q not in g:
+                if not ((x, y, e) in outs or q in g and accepts(g[q], e)) and q not in g:
                     spill.add(q)
-            corners += n == 1
-    return (tuple(sorted(ins)), tuple(sorted(outs))), (frozenset(g), frozenset(under), frozenset(spill)), corners
+    return (tuple(sorted(ins)), tuple(sorted(outs))), (frozenset(g), frozenset(under), frozenset(spill))
+
+
+def real(s, flip=False):
+    """(ports, (surface, under, surface | spill)): the real planes as compared"""
+    p, (a, u, z) = resources(s, flip)
+    return p, (a, u, a | z)
+
+
+def used(s, flip=False):
+    """(ports, (tiles not usable, lanes not usable, tiles not clean)) inside the box"""
+    p, (surf, under, spill) = resources(s, flip)
+    H, W = len(s['grid']), len(s['grid'][0]) // 2
+    M = REACH + 2
+    inside = lambda q: 0 <= q[0] < W and 0 <= q[1] < H
+    port = {(x - DX[d][0], y - DX[d][1]) for x, y, d in p[0]} | {(x + DX[d][0], y + DX[d][1]) for x, y, d in p[1]}
+    use = {(x, y) for x in range(-M, W + M) for y in range(-M, H + M) if not inside((x, y))} - port
+    left = {(x, y) for x in range(W) for y in range(H)} - surf
+    comps = []
+    while left:                                    # empty regions: joined to the outside, or enclosed pockets
+        st = [left.pop()]
+        c, out = set(st), False
+        while st:
+            q = st.pop()
+            for dx, dy in DX:
+                r = (q[0] + dx, q[1] + dy)
+                if r in left:
+                    left.discard(r); c.add(r); st.append(r)
+                elif r in use and not inside(r):
+                    out = True
+        if out:
+            use |= c
+        else:
+            comps.append(c)
+
+    def hops(A, B):
+        """lanes of every hop from A to B (entrance fed from A, exit pushing into B)"""
+        for e in A:
+            for d, (dx, dy) in enumerate(DX):
+                if (e[0] - dx, e[1] - dy) not in A or (e, d % 2) in under:
+                    continue
+                t, q = [(e, d % 2)], e
+                for _ in range(REACH):
+                    q = (q[0] + dx, q[1] + dy)
+                    if (q, d % 2) in under:
+                        break
+                    t.append((q, d % 2))
+                    if q in B and (q[0] + dx, q[1] + dy) in B:
+                        yield t
+
+    changed = True
+    while changed and comps:                       # a pocket a hop can land in and leave from is usable
+        changed = False
+        for c in list(comps):
+            if len(c) > 1 and next(hops(use, c), None) and next(hops(c, use), None):
+                use |= c; comps.remove(c); changed = True
+    lanes = set()
+    near = {q for q in use if -M < q[0] < W + M - 1 and -M < q[1] < H + M - 1}
+    for t in hops(near, near):
+        lanes.update(z for z in t if inside(z[0]))
+    box = {(x, y) for x in range(W) for y in range(H)}
+    return p, (frozenset(box - use), frozenset({(q, a) for q in box for a in (0, 1)} - lanes), frozenset(box - use) | spill)
 
 
 def beats(a, b):
-    return a[0] == b[0] and all(p <= q for p, q in zip(a[1], b[1])) and (a[1] != b[1] or a[2] < b[2])
+    """a, b: (ports, planes); a's planes are subsets of b's, one proper"""
+    return a[0] == b[0] and all(p <= q for p, q in zip(a[1], b[1])) and a[1] != b[1]
 
 
-def kept(solves):
-    """indices of the solves that no other solve (or its mirror image) beats"""
-    R = [resources(s) for s in solves]
-    by = {}                                            # only layouts with the same ports can beat each other
-    for j, s in enumerate(solves):
-        for r in (R[j], resources(s, True)):
-            by.setdefault(r[0], []).append((j, r))
-    return [i for i in range(len(solves)) if not any(j != i and beats(r, R[i]) for j, r in by[R[i][0]])]
+def gold(s):
+    return sum(GOLD[c[0]] for c in cells(s).values())
+
+
+def _front(V):
+    """the plane triples no other triple of V is a proper subset of"""
+    f = []
+    for a in sorted(V, key=lambda a: sum(map(len, a))):
+        if not any(b[0] <= a[0] and b[1] <= a[1] and b[2] <= a[2] for b in f):
+            f.append(a)
+    return set(f)
+
+
+class Score:
+    """the space score of a list of solves: kept (indices no other solve beats), like-groups, why one is beaten"""
+
+    def __init__(self, solves):
+        self.S = solves
+        # the real planes first: usable space only grows when real space is freed, so this drops nothing the used
+        # planes would keep
+        self.Q = [real(s) for s in solves]
+        by = {}
+        for s, q in zip(solves, self.Q):
+            for r in (q, real(s, True)):
+                by.setdefault(r[0], set()).add(r[1])
+        F = {k: _front(v) for k, v in by.items()}
+        cand = [i for i in range(len(solves)) if self.Q[i][1] in F[self.Q[i][0]]]
+        self.memo = {}
+        self.R = {i: self.used(i, False) for i in cand}
+        self.Mi = {i: self.used(i, True) for i in cand}
+        E = {}
+        for i in cand:
+            for r in (self.R[i], self.Mi[i]):
+                E.setdefault(r[0], set()).add(r[1])
+        E = {k: _front(v) for k, v in E.items()}
+        self.kept = [i for i in cand if self.R[i][1] in E[self.R[i][0]]]
+
+    def used(self, i, flip):
+        k = real(self.S[i], flip)
+        if k not in self.memo:
+            self.memo[k] = used(self.S[i], flip)
+        return self.memo[k]
+
+    def like_groups(self):
+        """the kept solves grouped by used planes (up to the mirror), any ports; each group in
+        show order (lowest gold, fewest pieces, outputs nearest to the input rows), groups by their first member"""
+        def off(s):
+            return abs(sum(p[1] for p in s['ins']) / len(s['ins']) - sum(p[1] for p in s['outs']) / len(s['outs']))
+        norm = lambda A: min(tuple(tuple(sorted(p)) for p in a) for a in A)
+        G = {}
+        for i in self.kept:
+            G.setdefault(norm((self.R[i][1], self.Mi[i][1])), []).append(i)
+        key = lambda i: (gold(self.S[i]), len(cells(self.S[i])), off(self.S[i]), i)
+        return sorted((sorted(g, key=key) for g in G.values()), key=lambda g: g[0])
+
+    def beaten_by(self, i):
+        """(j, why): a kept solve that beats solve i, and the first plane where it is better"""
+        why = ('less usable space', 'fewer usable underground lanes', 'spills')
+        mine = (self.used(i, False), self.Q[i])
+        for j in self.kept:
+            for f in (False, True):
+                theirs = (self.used(j, f), real(self.S[j], f))
+                for a, b in zip(theirs, mine):
+                    if a[0] != b[0] or not all(p <= q for p, q in zip(a[1], b[1])):
+                        break
+                    if a[1] != b[1]:
+                        return j, why[next(k for k in range(3) if a[1][k] != b[1][k])]
+        raise ValueError('no kept solve beats solve %d' % i)
 
 
 def planes(s):
-    """(empty, underground, spill) tile counts of one solve"""
-    _, (surf, under, spill), _ = resources(s)
-    return len(s['grid']) * len(s['grid'][0]) // 2 - len(surf), len(under), len(spill)
+    """(usable empty tiles, usable underground lanes, spill tiles) of one solve"""
+    _, (nt, nl, _) = used(s)
+    H, W = len(s['grid']), len(s['grid'][0]) // 2
+    return W * H - len(nt), 2 * W * H - len(nl), len(resources(s)[1][2])

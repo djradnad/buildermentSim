@@ -1,9 +1,9 @@
 {
  "name": "3:3 6x7, side-by-side ports",
- "note": "Not a complete list: the solves found by one program (side-by-side ports only; the search of inputs on rows 1-3 with outputs on rows 5-7 timed out): 3:3 layouts in a 6x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on space (a subset of its tiles, underground tiles and spill tiles, or the same with fewer corner splitters): 119 of 642 kept, 67 families with a kept layout, 187 without.",
+ "note": "Not a complete list: the solves found by one program (side-by-side ports only; the search of inputs on rows 1-3 with outputs on rows 5-7 timed out): 3:3 layouts in a 6x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space (empty tiles a neighbour outside could use, underground lanes a hop from outside could use, tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one: 40 shown, 8 more with the same space, 594 beaten, of 642; 31 families with a shown layout, 223 without.",
  "solves": [
   {
-   "name": "3:3 6x7, side-by-side ports, family 1 #1",
+   "name": "3:3 6x7, side-by-side ports, family 1 #1, inputs rows 2-4, outputs rows 4-6",
    "grid": [
     "..B3B3B2B1..",
     "B2S1O1I2B0I1",
@@ -47,57 +47,10 @@
      1
     ]
    ],
-   "note": "family 1: 3 of its 23 layouts kept; empty 6, underground 12, spill 0"
+   "note": "family 1: 2 of its 23 layouts shown; usable empty tiles 6, usable underground lanes 32, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 1 #2",
-   "grid": [
-    "..B3B3B2B1..",
-    "B2S1O1I2B0I1",
-    "B2B3B2B1S1B1",
-    "B1O1B2I1B1B2",
-    "B1B1B1B1S1B1",
-    "B1B1..O2B2..",
-    "..B0B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 1: 3 of its 23 layouts kept; empty 6, underground 12, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 1 #3",
+   "name": "3:3 6x7, side-by-side ports, family 1 #2, inputs rows 2-4, outputs rows 4-6",
    "grid": [
     "..B3B3B2B1..",
     "B2S1O1I2B0I1",
@@ -141,10 +94,10 @@
      1
     ]
    ],
-   "note": "family 1: 3 of its 23 layouts kept; empty 6, underground 12, spill 0"
+   "note": "family 1: 2 of its 23 layouts shown; usable empty tiles 6, usable underground lanes 39, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 2 #1",
+   "name": "3:3 6x7, side-by-side ports, family 2 #1, inputs rows 2-4, outputs rows 5-7",
    "grid": [
     "..B3B3B2B1..",
     "B2S1O1I2B0I1",
@@ -188,57 +141,59 @@
      1
     ]
    ],
-   "note": "family 2: 4 of its 21 layouts kept; empty 6, underground 15, spill 0"
+   "note": "family 2: 2 of its 21 layouts shown; usable empty tiles 5, usable underground lanes 33, spill 0",
+   "same": [
+    {
+     "name": "3:3 6x7, side-by-side ports, family 2 #1, same space 1, inputs rows 2-4, outputs rows 5-7",
+     "grid": [
+      "..B3B3B2B1..",
+      "B2S1O1I2B0I1",
+      "B2B3B2B1S1B1",
+      "B2O1B2I1B1B2",
+      "B1B2B1B1S1B1",
+      "B1B1..O2B2..",
+      "O1..I1B1B1.."
+     ],
+     "ins": [
+      [
+       5,
+       1,
+       1
+      ],
+      [
+       5,
+       2,
+       1
+      ],
+      [
+       5,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       0,
+       6,
+       1
+      ]
+     ],
+     "extra_gold": 0
+    }
+   ]
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 2 #2",
-   "grid": [
-    "..B3B3B2B1..",
-    "B2S1O1I2B0I1",
-    "B2B3B2B1S1B1",
-    "B2O1B2I1B1B2",
-    "B1B2B1B1S1B1",
-    "B1B1..O2B2..",
-    "O1..I1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 2: 4 of its 21 layouts kept; empty 6, underground 15, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 2 #3",
+   "name": "3:3 6x7, side-by-side ports, family 2 #2, inputs rows 2-4, outputs rows 5-7",
    "grid": [
     "..B3B3B2B1..",
     "B2S1O1I2B0I1",
@@ -282,57 +237,59 @@
      1
     ]
    ],
-   "note": "family 2: 4 of its 21 layouts kept; empty 5, underground 12, spill 0"
+   "note": "family 2: 2 of its 21 layouts shown; usable empty tiles 4, usable underground lanes 32, spill 0",
+   "same": [
+    {
+     "name": "3:3 6x7, side-by-side ports, family 2 #2, same space 1, inputs rows 2-4, outputs rows 5-7",
+     "grid": [
+      "..B3B3B2B1..",
+      "B2S1O1I2B0I1",
+      "B2B3B2B1S1B1",
+      "B2O1B2I1B1B2",
+      "B1B2B1B1S1B1",
+      "B1B1..O2B2..",
+      "B1B1B1B1B1.."
+     ],
+     "ins": [
+      [
+       5,
+       1,
+       1
+      ],
+      [
+       5,
+       2,
+       1
+      ],
+      [
+       5,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       0,
+       6,
+       1
+      ]
+     ],
+     "extra_gold": 0
+    }
+   ]
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 2 #4",
-   "grid": [
-    "..B3B3B2B1..",
-    "B2S1O1I2B0I1",
-    "B2B3B2B1S1B1",
-    "B2O1B2I1B1B2",
-    "B1B2B1B1S1B1",
-    "B1B1..O2B2..",
-    "B1B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 2: 4 of its 21 layouts kept; empty 5, underground 12, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 3 #1",
+   "name": "3:3 6x7, side-by-side ports, family 3 #1, inputs rows 2-4, outputs rows 4-6",
    "grid": [
     "B2B1B1B1B1..",
     "B2B2O1B0O0I1",
@@ -376,433 +333,10 @@
      1
     ]
    ],
-   "note": "family 3: 7 of its 12 layouts kept; empty 6, underground 14, spill 0"
+   "note": "family 3: 1 of its 12 layouts shown; usable empty tiles 6, usable underground lanes 33, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 3 #2",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B1B2I2B2I0B2",
-    "B1B1B1B1S1B1",
-    "B1..O2..B2..",
-    "B0B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 3: 7 of its 12 layouts kept; empty 5, underground 10, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 3 #3",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B1B2I2B2I0B2",
-    "B1B1B1B1S1B1",
-    "B1..O2B2B1..",
-    "B0B1B1B1...."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 3: 7 of its 12 layouts kept; empty 5, underground 10, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 3 #4",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B1B2I2B2I0B2",
-    "B1B1B1B1S1B1",
-    "B1B1O2..B2..",
-    "..B0B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 3: 7 of its 12 layouts kept; empty 5, underground 10, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 3 #5",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B1B2I2B2I0B2",
-    "B1B1B1B1S1B1",
-    "B1B1O2B2B1..",
-    "..B0B1B1...."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 3: 7 of its 12 layouts kept; empty 5, underground 10, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 3 #6",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B1B2I2B2I0B2",
-    "B1B1B1B1S1B1",
-    "B1O1O2I1B1..",
-    "....B3B3B0.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 3: 7 of its 12 layouts kept; empty 5, underground 13, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 3 #7",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B1B2I2B2I0B2",
-    "B1B1B1B1S1B1",
-    "B1O1O2I1B1..",
-    "B0B1B1......"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 3: 7 of its 12 layouts kept; empty 5, underground 13, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 4 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B1S2B2S1B1B1",
-    "B1B1I2B2I0B2",
-    "B1B0B1B1S1B1",
-    "B0..O2..B2..",
-    "B0B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 4: 6 of its 10 layouts kept; empty 5, underground 10, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 4 #2",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B1S2B2S1B1B1",
-    "B1B1I2B2I0B2",
-    "B1B0B1B1S1B1",
-    "B0..O2B2B1..",
-    "B0B1B1B1...."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 4: 6 of its 10 layouts kept; empty 5, underground 10, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 4 #3",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B1S2B2S1B1B1",
-    "B1B1I2B2I0B2",
-    "B1B0B1B1S1B1",
-    "B0B1O2..B2..",
-    "..B0B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 4: 6 of its 10 layouts kept; empty 5, underground 10, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 4 #4",
+   "name": "3:3 6x7, side-by-side ports, family 4 #1, inputs rows 2-4, outputs rows 3-5",
    "grid": [
     "B2B1B1B1B1..",
     "B2B2O1B0O0I1",
@@ -846,10 +380,59 @@
      1
     ]
    ],
-   "note": "family 4: 6 of its 10 layouts kept; empty 5, underground 10, spill 0"
+   "note": "family 4: 3 of its 10 layouts shown; usable empty tiles 5, usable underground lanes 32, spill 0",
+   "same": [
+    {
+     "name": "3:3 6x7, side-by-side ports, family 4 #1, same space 1, inputs rows 2-4, outputs rows 4-6",
+     "grid": [
+      "B2B1B1B1B1..",
+      "B2B2O1B0O0I1",
+      "B2S2B2S1B1B1",
+      "B1B2I2B2I0B2",
+      "B1B1B1B1S1B1",
+      "B1B1O2B2B1..",
+      "..B0B1B1...."
+     ],
+     "ins": [
+      [
+       5,
+       1,
+       1
+      ],
+      [
+       5,
+       2,
+       1
+      ],
+      [
+       5,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       3,
+       1
+      ],
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ]
+     ],
+     "extra_gold": 0
+    }
+   ]
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 4 #5",
+   "name": "3:3 6x7, side-by-side ports, family 4 #2, inputs rows 2-4, outputs rows 3-5",
    "grid": [
     "B2B1B1B1B1..",
     "B2B2O1B0O0I1",
@@ -893,10 +476,10 @@
      1
     ]
    ],
-   "note": "family 4: 6 of its 10 layouts kept; empty 5, underground 13, spill 0"
+   "note": "family 4: 3 of its 10 layouts shown; usable empty tiles 5, usable underground lanes 33, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 4 #6",
+   "name": "3:3 6x7, side-by-side ports, family 4 #3, inputs rows 2-4, outputs rows 3-5",
    "grid": [
     "B2B1B1B1B1..",
     "B2B2O1B0O0I1",
@@ -940,10 +523,59 @@
      1
     ]
    ],
-   "note": "family 4: 6 of its 10 layouts kept; empty 5, underground 13, spill 0"
+   "note": "family 4: 3 of its 10 layouts shown; usable empty tiles 5, usable underground lanes 26, spill 0",
+   "same": [
+    {
+     "name": "3:3 6x7, side-by-side ports, family 4 #3, same space 1, inputs rows 2-4, outputs rows 4-6",
+     "grid": [
+      "B2B1B1B1B1..",
+      "B2B2O1B0O0I1",
+      "B2S2B2S1B1B1",
+      "B1B2I2B2I0B2",
+      "B1B1B1B1S1B1",
+      "B1O1O2I1B1..",
+      "B0B1B1......"
+     ],
+     "ins": [
+      [
+       5,
+       1,
+       1
+      ],
+      [
+       5,
+       2,
+       1
+      ],
+      [
+       5,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       3,
+       1
+      ],
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ]
+     ],
+     "extra_gold": 0
+    }
+   ]
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 5 #1",
+   "name": "3:3 6x7, side-by-side ports, family 5 #1, inputs rows 2-4, outputs rows 5-7",
    "grid": [
     "B2O1..I1B1..",
     "B2B3B3B2S1B1",
@@ -987,57 +619,10 @@
      1
     ]
    ],
-   "note": "family 5: 4 of its 14 layouts kept; empty 5, underground 17, spill 0"
+   "note": "family 5: 2 of its 14 layouts shown; usable empty tiles 5, usable underground lanes 27, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 5 #2",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B3B3B2S1B1",
-    "B2S1O1I2B2I1",
-    "B2B3B2B1B1B2",
-    "B1O1B2I1S1B1",
-    "B1B1B1O2B2..",
-    "O1..I1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 5: 4 of its 14 layouts kept; empty 4, underground 14, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 5 #3",
+   "name": "3:3 6x7, side-by-side ports, family 5 #2, inputs rows 2-4, outputs rows 5-7",
    "grid": [
     "B2O1..I1B1..",
     "B2B3B3B2S1B1",
@@ -1081,57 +666,10 @@
      1
     ]
    ],
-   "note": "family 5: 4 of its 14 layouts kept; empty 4, underground 14, spill 0"
+   "note": "family 5: 2 of its 14 layouts shown; usable empty tiles 4, usable underground lanes 26, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 5 #4",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B3B3B2S1B1",
-    "B2S1O1I2B2I1",
-    "B2B3B2B1B1B2",
-    "B1O1B2I1S1B1",
-    "B1B1B1O2B2..",
-    "B1B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 5: 4 of its 14 layouts kept; empty 3, underground 11, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 6 #1",
+   "name": "3:3 6x7, side-by-side ports, family 6 #1, inputs rows 1-3, outputs rows 5-7",
    "grid": [
     "........B2B1",
     "B2B1S1O1I2I1",
@@ -1175,339 +713,10 @@
      1
     ]
    ],
-   "note": "family 6: 1 of its 2 layouts kept; empty 4, underground 23, spill 4; open edge faces out"
+   "note": "family 6: 1 of its 2 layouts shown; usable empty tiles 4, usable underground lanes 33, spill 4; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 7 #1",
-   "grid": [
-    "..B3B3B2B1..",
-    "B2S1O1I2B0I1",
-    "B2B3B2B1S1B1",
-    "B1O1B2I1B1B2",
-    "B1B1B1O2B0B2",
-    "O1B0I1B1S1B1",
-    "..B0B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 7: 1 of its 1 layouts kept; empty 4, underground 14, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 8 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B1S2B2S1B1B1",
-    "B1B1I2B2..B2",
-    "B1B0B1B1I0B2",
-    "B0..O2B0S1B1",
-    "B0B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 8: 2 of its 4 layouts kept; empty 4, underground 11, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 8 #2",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B1S2B2S1B1B1",
-    "B1B1I2B2..B2",
-    "B1B0B1B1I0B2",
-    "B0B1O2B0S1B1",
-    "..B0B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 8: 2 of its 4 layouts kept; empty 4, underground 11, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 9 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B1B2I2B2..B2",
-    "B1B1B1B1I0B2",
-    "B1..O2B0S1B1",
-    "B0B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 9: 2 of its 4 layouts kept; empty 4, underground 11, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 9 #2",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B1B2I2B2..B2",
-    "B1B1B1B1I0B2",
-    "B1B1O2B0S1B1",
-    "..B0B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 9: 2 of its 4 layouts kept; empty 4, underground 11, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 10 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B1I2B2I2I0B2",
-    "B1B1B1B1S1B1",
-    "B1O2..O2B2..",
-    "B0B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 10: 1 of its 4 layouts kept; empty 4, underground 13, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 11 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B2B2I2B2I0B2",
-    "B1B2B1B1S1B1",
-    "B1B1O2..B2..",
-    "B1B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 11: 4 of its 8 layouts kept; empty 4, underground 10, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 11 #2",
+   "name": "3:3 6x7, side-by-side ports, family 7 #1, inputs rows 2-4, outputs rows 5-7",
    "grid": [
     "B2B1B1B1B1..",
     "B2B2O1B0O0I1",
@@ -1551,10 +760,10 @@
      1
     ]
    ],
-   "note": "family 11: 4 of its 8 layouts kept; empty 4, underground 10, spill 0"
+   "note": "family 7: 2 of its 8 layouts shown; usable empty tiles 4, usable underground lanes 25, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 11 #3",
+   "name": "3:3 6x7, side-by-side ports, family 7 #2, inputs rows 2-4, outputs rows 5-7",
    "grid": [
     "B2B1B1B1B1..",
     "B2B2O1B0O0I1",
@@ -1598,151 +807,10 @@
      1
     ]
    ],
-   "note": "family 11: 4 of its 8 layouts kept; empty 3, underground 15, spill 0"
+   "note": "family 7: 2 of its 8 layouts shown; usable empty tiles 3, usable underground lanes 20, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 11 #4",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B2B2I2B2I0B2",
-    "B1B2B1B1S1B1",
-    "B1B1O2B3B3B2",
-    "O1..B3B0I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 11: 4 of its 8 layouts kept; empty 2, underground 15, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 12 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1O0B0I1",
-    "B2S2B2B1S1B1",
-    "B1I2B2I0I2B2",
-    "B1B1B1S1B1B1",
-    "B1O2..B2O2..",
-    "B0B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 12: 2 of its 4 layouts kept; empty 4, underground 13, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 12 #2",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1O0B0I1",
-    "B2S2B2B1S1B1",
-    "B1I2B2I0I2B2",
-    "B1B1B1S1B1B1",
-    "O1O2I1B1O2..",
-    "..B3B3B0B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 12: 2 of its 4 layouts kept; empty 4, underground 16, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 13 #1 (1 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 8 #1, inputs rows 1-3, outputs rows 5-7 (1 storage)",
    "grid": [
     "....B2O1..I1",
     "B2O1B2I1S1T1",
@@ -1786,10 +854,10 @@
      1
     ]
    ],
-   "note": "family 13: 2 of its 2 layouts kept; empty 3, underground 13, spill 3; open edge faces out"
+   "note": "family 8: 2 of its 2 layouts shown; usable empty tiles 3, usable underground lanes 21, spill 3; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 13 #2 (2 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 8 #2, inputs rows 1-3, outputs rows 5-7 (2 storage)",
    "grid": [
     "....B2B1T1B1",
     "B2O1B2I1S1T1",
@@ -1833,104 +901,10 @@
      1
     ]
    ],
-   "note": "family 13: 2 of its 2 layouts kept; empty 2, underground 10, spill 2; open edge faces out"
+   "note": "family 8: 2 of its 2 layouts shown; usable empty tiles 2, usable underground lanes 19, spill 2; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 14 #1",
-   "grid": [
-    "..B3B3B2B1..",
-    "B2S1O1I2B0I1",
-    "B2B2B1B1S1B1",
-    "B2I2B2B1B1B2",
-    "B1B1B1O2B0B2",
-    "O1O2I1B1S1B1",
-    "B1B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 14: 2 of its 2 layouts kept; empty 3, underground 14, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 14 #2",
-   "grid": [
-    "..B3B3B2B1..",
-    "B2S1O1I2B0I1",
-    "B2B3B2B1S1B1",
-    "B2O1B2I1B1B2",
-    "B1B2B1O2B0B2",
-    "O1B2I1B1S1B1",
-    "B1B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 14: 2 of its 2 layouts kept; empty 3, underground 14, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 15 #1",
+   "name": "3:3 6x7, side-by-side ports, family 9 #1, inputs rows 2-4, outputs rows 1-3",
    "grid": [
     "B1B1B1B1B1..",
     "B1B1S1O1O0I1",
@@ -1974,10 +948,10 @@
      1
     ]
    ],
-   "note": "family 15: 2 of its 4 layouts kept; empty 3, underground 12, spill 0"
+   "note": "family 9: 2 of its 4 layouts shown; usable empty tiles 3, usable underground lanes 32, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 15 #2",
+   "name": "3:3 6x7, side-by-side ports, family 9 #2, inputs rows 2-4, outputs rows 1-3",
    "grid": [
     "B1B1B1B1B1..",
     "B1B1S1O1O0I1",
@@ -2021,245 +995,10 @@
      1
     ]
    ],
-   "note": "family 15: 2 of its 4 layouts kept; empty 2, underground 9, spill 0"
+   "note": "family 9: 2 of its 4 layouts shown; usable empty tiles 2, usable underground lanes 31, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 16 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1B0O0I1",
-    "B2S2B2S1B1B1",
-    "B2B2I2B2..B2",
-    "B1B2B1B1I0B2",
-    "B1B1O2B0S1B1",
-    "B1B1B1B1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 16: 1 of its 4 layouts kept; empty 3, underground 11, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 17 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1O0B0I1",
-    "B1S2B2B1S1B1",
-    "B1B1I2B2B1B2",
-    "B1B0B1B1S1S2",
-    "B0..O2I0B2B1",
-    "B0B1B1S1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 17: 2 of its 6 layouts kept; empty 3, underground 12, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 17 #2",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1O0B0I1",
-    "B1S2B2B1S1B1",
-    "B1B1I2B2B1B2",
-    "B1B0B1B1S1S2",
-    "B0B1O2I0B2B1",
-    "..B0B1S1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 17: 2 of its 6 layouts kept; empty 3, underground 12, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 18 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1O0B0I1",
-    "B2S2B2B1S1B1",
-    "B1B2I2B2B1B2",
-    "B1B1B1B1S1S2",
-    "B1..O2I0B2B1",
-    "B0B1B1S1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 18: 2 of its 6 layouts kept; empty 3, underground 12, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 18 #2",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1O0B0I1",
-    "B2S2B2B1S1B1",
-    "B1B2I2B2B1B2",
-    "B1B1B1B1S1S2",
-    "B1B1O2I0B2B1",
-    "..B0B1S1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 18: 2 of its 6 layouts kept; empty 3, underground 12, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 19 #1 (1 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 10 #1, inputs rows 1-3, outputs rows 5-7 (1 storage)",
    "grid": [
     "B2O1B3B2B1I1",
     "S2B3S3I2S1T1",
@@ -2303,527 +1042,60 @@
      1
     ]
    ],
-   "note": "family 19: 4 of its 15 layouts kept; empty 3, underground 21, spill 3; open edge faces out"
+   "note": "family 10: 1 of its 15 layouts shown; usable empty tiles 2, usable underground lanes 7, spill 3; open edge faces out",
+   "same": [
+    {
+     "name": "3:3 6x7, side-by-side ports, family 10 #1, same space 1, inputs rows 1-3, outputs rows 5-7 (1 storage)",
+     "grid": [
+      "B2O1B3B2B1I1",
+      "S2B3S3I2S1T1",
+      "B2S1B1S1B1S1",
+      "S2I3B2B1O3B2",
+      "B1B1B1O2..B2",
+      "O1..I1S2I1S2",
+      "O1..I1B1B1B1"
+     ],
+     "ins": [
+      [
+       5,
+       0,
+       1
+      ],
+      [
+       5,
+       1,
+       1
+      ],
+      [
+       5,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       0,
+       6,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    }
+   ]
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 19 #2 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1B2B1S1",
-    "S2I3S1B1O3B2",
-    "B1B1B1O2..B2",
-    "B1O1I1S2I1S2",
-    "O1..I1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 19: 4 of its 15 layouts kept; empty 2, underground 20, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 19 #3 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1B2B1S1",
-    "S2I3S1B1O3B2",
-    "B1B1B1O2..B2",
-    "O1..I1S2I1S2",
-    "B1B1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 19: 4 of its 15 layouts kept; empty 2, underground 18, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 19 #4 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1B2B1S1",
-    "S2I3S1B1O3B2",
-    "B1B1B1O2..B2",
-    "B1O1I1S2I1S2",
-    "B1B1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 19: 4 of its 15 layouts kept; empty 1, underground 17, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 20 #1 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1S1B1S1",
-    "S2I3B2B1O3B2",
-    "B1B1B1O2..B2",
-    "O1..I1S2I1S2",
-    "O1..I1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 20: 4 of its 15 layouts kept; empty 3, underground 21, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 20 #2 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1S1B1S1",
-    "S2I3B2B1O3B2",
-    "B1B1B1O2..B2",
-    "B1O1I1S2I1S2",
-    "O1..I1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 20: 4 of its 15 layouts kept; empty 2, underground 20, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 20 #3 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1S1B1S1",
-    "S2I3B2B1O3B2",
-    "B1B1B1O2..B2",
-    "O1..I1S2I1S2",
-    "B1B1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 20: 4 of its 15 layouts kept; empty 2, underground 18, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 20 #4 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1S1B1S1",
-    "S2I3B2B1O3B2",
-    "B1B1B1O2..B2",
-    "B1O1I1S2I1S2",
-    "B1B1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 20: 4 of its 15 layouts kept; empty 1, underground 17, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 21 #1",
-   "grid": [
-    "..B2B1..B2B1",
-    "B2S2S1O1I2I1",
-    "B2O1B3B2I1S1",
-    "S2B3S3I2O2B2",
-    "B1S1B1B1S2B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 21: 2 of its 2 layouts kept; empty 2, underground 23, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 21 #2",
-   "grid": [
-    "B2B1B1..B2B1",
-    "B2..S1O1I2I1",
-    "B2O1B3B2I1S1",
-    "S2B3S3I2O2B2",
-    "B1S1B1B1S2B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 21: 2 of its 2 layouts kept; empty 2, underground 23, spill 4; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 22 #1 (2 storage)",
-   "grid": [
-    "..B2B1B1B1..",
-    "B2S2S1O1B0I1",
-    "B2I2B2B1S1T1",
-    "B1O1B2I1S0S1",
-    "O1I1S2I1S0T2",
-    "B1O2B3S3B0B2",
-    "B0B1S1B1S1B1"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 22: 1 of its 1 layouts kept; empty 2, underground 14, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 23 #1 (2 storage)",
-   "grid": [
-    "..B2B1B1B1..",
-    "B2S2S1O1B0I1",
-    "B2I2B2B1S1T1",
-    "B1O1B2I1S0S1",
-    "O1I1S2I1S0T2",
-    "B1O2B3S3B0S2",
-    "B0B1S1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 23: 1 of its 1 layouts kept; empty 2, underground 14, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 24 #1",
+   "name": "3:3 6x7, side-by-side ports, family 11 #1, inputs rows 1-3, outputs rows 4-6",
    "grid": [
     "..B2B1B1S1B1",
     "B2S2S1O1B2I1",
@@ -2867,57 +1139,10 @@
      1
     ]
    ],
-   "note": "family 24: 2 of its 2 layouts kept; empty 2, underground 17, spill 4; open edge faces out"
+   "note": "family 11: 1 of its 2 layouts shown; usable empty tiles 2, usable underground lanes 19, spill 4; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 24 #2 (1 storage)",
-   "grid": [
-    "..B2B1B1S1B1",
-    "B2S2S1O1B2I1",
-    "B2I2B2B1B1B2",
-    "B1O1B2I1B1B2",
-    "O1I1S2I1S0T2",
-    "B1O2B3S3B0B2",
-    "B0B1S1B1S1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 24: 2 of its 2 layouts kept; empty 1, underground 14, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 25 #1",
+   "name": "3:3 6x7, side-by-side ports, family 12 #1, inputs rows 3-5, outputs rows 1-3",
    "grid": [
     "B1B1B1B1B1B1",
     "O1B0I1B1B0O0",
@@ -2961,10 +1186,10 @@
      1
     ]
    ],
-   "note": "family 25: 1 of its 1 layouts kept; empty 2, underground 18, spill 0"
+   "note": "family 12: 1 of its 1 layouts shown; usable empty tiles 2, usable underground lanes 20, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 26 #1",
+   "name": "3:3 6x7, side-by-side ports, family 13 #1, inputs rows 3-5, outputs rows 1-3",
    "grid": [
     "B1B1B1S0B3B2",
     "O1I1S0O0I1B1",
@@ -3008,104 +1233,10 @@
      1
     ]
    ],
-   "note": "family 26: 2 of its 2 layouts kept; empty 2, underground 18, spill 2; open edge faces out"
+   "note": "family 13: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 18, spill 2; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 26 #2 (2 storage)",
-   "grid": [
-    "B1B1B1S0B3B2",
-    "O1I1S0O0I1B1",
-    "B1B3B0B1S1B1",
-    "T0S1O1I0I2I1",
-    "B0B2S0B0B1S1",
-    "T0S2B0..O2B2",
-    "B0B1S1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ],
-    [
-     5,
-     4,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "family 26: 2 of its 2 layouts kept; empty 1, underground 15, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 27 #1",
-   "grid": [
-    "B2B1B1B1B1..",
-    "B2B2O1O0B0I1",
-    "B2S2B2B1S1B1",
-    "B2B2I2B2B1B2",
-    "B1B2B1B1S1S2",
-    "B1B1O2I0B2B1",
-    "B1B1B1S1B1.."
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 27: 1 of its 3 layouts kept; empty 2, underground 12, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 28 #1",
+   "name": "3:3 6x7, side-by-side ports, family 14 #1, inputs rows 1-3, outputs rows 5-7",
    "grid": [
     "B2O1..I1S1B1",
     "B2..B2O1B2I1",
@@ -3149,57 +1280,10 @@
      1
     ]
    ],
-   "note": "family 28: 2 of its 3 layouts kept; empty 2, underground 13, spill 3; open edge faces out"
+   "note": "family 14: 1 of its 3 layouts shown; usable empty tiles 1, usable underground lanes 13, spill 3; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 28 #2",
-   "grid": [
-    "B2B1B1B1S1B1",
-    "B2..B2O1B2I1",
-    "S2B2S2B2B2S1",
-    "B2I2B2B2S2B2",
-    "B1B1B1B3B2B2",
-    "O1O2B0I1B1B2",
-    "B1B1S1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 28: 2 of its 3 layouts kept; empty 1, underground 10, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 29 #1 (1 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 15 #1, inputs rows 1-3, outputs rows 5-7 (1 storage)",
    "grid": [
     "B2O1B3B2B1I1",
     "S2B3S3I2S1T1",
@@ -3243,151 +1327,60 @@
      1
     ]
    ],
-   "note": "family 29: 1 of its 2 layouts kept; empty 2, underground 24, spill 4; open edge faces out"
+   "note": "family 15: 1 of its 2 layouts shown; usable empty tiles 2, usable underground lanes 6, spill 4; open edge faces out",
+   "same": [
+    {
+     "name": "3:3 6x7, side-by-side ports, family 15 #1, same space 1, inputs rows 1-3, outputs rows 5-7 (1 storage)",
+     "grid": [
+      "B2O1B3B2B1I1",
+      "S2B3S3I2S1T1",
+      "B2S1B1S1B1S1",
+      "S2I3B2B1O3B2",
+      "B1B1B1....B2",
+      "O1I1B1O2I1S2",
+      "O1I1S1B1I1B1"
+     ],
+     "ins": [
+      [
+       5,
+       0,
+       1
+      ],
+      [
+       5,
+       1,
+       1
+      ],
+      [
+       5,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       0,
+       6,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    }
+   ]
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 30 #1 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1B2B1S1",
-    "S2I3S1B1O3B2",
-    "B1B1S2O2..B2",
-    "O1I1S1B1I1S2",
-    "O1I1B1..I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 30: 1 of its 3 layouts kept; empty 2, underground 23, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 31 #1 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1S1B1S1",
-    "S2I3..B2O3B2",
-    "B1B1B1B1..B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 31: 2 of its 4 layouts kept; empty 2, underground 24, spill 4; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 31 #2 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1S1B1S1",
-    "S2I3B2B1O3B2",
-    "B1B1B1....B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 31: 2 of its 4 layouts kept; empty 2, underground 24, spill 4; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 32 #1 (1 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 16 #1, inputs rows 1-3, outputs rows 5-7 (1 storage)",
    "grid": [
     "B2O1B3B2B1I1",
     "S2B3S3I2S1T1",
@@ -3431,198 +1424,60 @@
      1
     ]
    ],
-   "note": "family 32: 1 of its 3 layouts kept; empty 2, underground 23, spill 3; open edge faces out"
+   "note": "family 16: 1 of its 3 layouts shown; usable empty tiles 1, usable underground lanes 0, spill 3; open edge faces out",
+   "same": [
+    {
+     "name": "3:3 6x7, side-by-side ports, family 16 #1, same space 1, inputs rows 1-3, outputs rows 5-7 (1 storage)",
+     "grid": [
+      "B2O1B3B2B1I1",
+      "S2B3S3I2S1T1",
+      "B2S1B1B2B1S1",
+      "S2I3S1B1O3B2",
+      "B1B1S2O2..B2",
+      "O1I1S1B1I1S2",
+      "O1I1B1..I1B1"
+     ],
+     "ins": [
+      [
+       5,
+       0,
+       1
+      ],
+      [
+       5,
+       1,
+       1
+      ],
+      [
+       5,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       0,
+       6,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 0
+    }
+   ]
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 33 #1 (2 storage)",
-   "grid": [
-    "B2S1B1B1B1..",
-    "B2I2S1O1B0I1",
-    "B2..B2B1S1T1",
-    "B1O1B2I1S0S1",
-    "O1I1S2I1S0T2",
-    "B1O2B3S3B0B2",
-    "B0B1S1B1S1B1"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 33: 1 of its 2 layouts kept; empty 2, underground 15, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 34 #1 (2 storage)",
-   "grid": [
-    "B2S1B1B1B1..",
-    "B2I2S1O1B0I1",
-    "B2..B2B1S1T1",
-    "B1O1B2I1S0S1",
-    "O1I1S2I1S0T2",
-    "B1O2B3S3B0S2",
-    "B0B1S1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 34: 1 of its 2 layouts kept; empty 2, underground 15, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 35 #1",
-   "grid": [
-    "B2S1B1B1S1B1",
-    "B2I2S1O1B2I1",
-    "B2..B2B1B1B2",
-    "B1O1B2I1B1I2",
-    "O1I1S2I1S0..",
-    "B1O2B3S3B0O2",
-    "B0B1S1B1S1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 35: 2 of its 4 layouts kept; empty 2, underground 18, spill 5; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 35 #2 (1 storage)",
-   "grid": [
-    "B2S1B1B1S1B1",
-    "B2I2S1O1B2I1",
-    "B2..B2B1B1B2",
-    "B1O1B2I1B1B2",
-    "O1I1S2I1S0T2",
-    "B1O2B3S3B0B2",
-    "B0B1S1B1S1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 35: 2 of its 4 layouts kept; empty 1, underground 15, spill 4; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 36 #1",
+   "name": "3:3 6x7, side-by-side ports, family 17 #1, inputs rows 1-3, outputs rows 5-7",
    "grid": [
     "B3B3B2..B2B1",
     "S1O1B2..I2I1",
@@ -3666,198 +1521,10 @@
      1
     ]
    ],
-   "note": "family 36: 5 of its 15 layouts kept; empty 2, underground 25, spill 4; open edge faces out"
+   "note": "family 17: 1 of its 15 layouts shown; usable empty tiles 2, usable underground lanes 7, spill 4; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 36 #2",
-   "grid": [
-    "B3B3B2..B2B1",
-    "S1O1B3B2I2I1",
-    "B2O1B0I2I1S1",
-    "S2B3S3..O2B2",
-    "B1S1B1B1S2B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 36: 5 of its 15 layouts kept; empty 2, underground 26, spill 5; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 36 #3",
-   "grid": [
-    "B3B3B3B2B2B1",
-    "S1O1B0I2I2I1",
-    "B2O1B0..I1S1",
-    "S2B3S3..O2B2",
-    "B1S1B1B1S2B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 36: 5 of its 15 layouts kept; empty 2, underground 27, spill 5; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 36 #4",
-   "grid": [
-    "B3B3B3B2B2B1",
-    "S1O1..B2I2I1",
-    "B2O1B3B2I1S1",
-    "S2B3S3I2O2B2",
-    "B1S1B1B1S2B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 36: 5 of its 15 layouts kept; empty 1, underground 25, spill 4; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 36 #5",
-   "grid": [
-    "B3B3B3B2B2B1",
-    "S1O1B0I2I2I1",
-    "B2O1B0I1B1S1",
-    "S2B3S3..O2B2",
-    "B1S1B1B1S2B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 36: 5 of its 15 layouts kept; empty 1, underground 26, spill 5; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 37 #1",
+   "name": "3:3 6x7, side-by-side ports, family 18 #1, inputs rows 2-4, outputs rows 5-7",
    "grid": [
     "B3B3B3B2B1..",
     "B0S1O1I2B0I1",
@@ -3901,57 +1568,60 @@
      1
     ]
    ],
-   "note": "family 37: 1 of its 1 layouts kept; empty 2, underground 17, spill 1; open edge faces out"
+   "note": "family 18: 1 of its 1 layouts shown; usable empty tiles 2, usable underground lanes 19, spill 1; open edge faces out",
+   "same": [
+    {
+     "name": "3:3 6x7, side-by-side ports, family 18 #1, same space 1, inputs rows 2-4, outputs rows 5-7 (1 storage)",
+     "grid": [
+      "B3B3B3B2B1..",
+      "B0S1O1I2B0I1",
+      "B2B1T1B1S1B1",
+      "B2S1S1O1B2I1",
+      "B1B3B2B1B1..",
+      "O1I1S2O2I1B1",
+      "B1B1B1S2B3B0"
+     ],
+     "ins": [
+      [
+       5,
+       1,
+       1
+      ],
+      [
+       5,
+       2,
+       1
+      ],
+      [
+       5,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       4,
+       1
+      ],
+      [
+       0,
+       5,
+       1
+      ],
+      [
+       0,
+       6,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 502
+    }
+   ]
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 38 #1 (1 storage)",
-   "grid": [
-    "B3B3B3B2B1..",
-    "B0S1O1I2B0I1",
-    "B2B1T1B1S1B1",
-    "B2S1S1O1B2I1",
-    "B1B3B2B1B1..",
-    "O1I1S2O2I1B1",
-    "B1B1B1S2B3B0"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 38: 1 of its 1 layouts kept; empty 2, underground 17, spill 1; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 39 #1 (1 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 19 #1, inputs rows 1-3, outputs rows 4-6 (1 storage)",
    "grid": [
     "..B2B1B1S1B1",
     "B2S2S1O1B2I1",
@@ -3995,10 +1665,10 @@
      1
     ]
    ],
-   "note": "family 39: 1 of its 1 layouts kept; empty 1, underground 14, spill 3; open edge faces out"
+   "note": "family 19: 1 of its 1 layouts shown; usable empty tiles 1, usable underground lanes 19, spill 3; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 40 #1 (1 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 20 #1, inputs rows 1-3, outputs rows 5-7 (1 storage)",
    "grid": [
     "..B2T1B1S1B1",
     "B2S2S1O1B2I1",
@@ -4042,10 +1712,10 @@
      1
     ]
    ],
-   "note": "family 40: 1 of its 1 layouts kept; empty 1, underground 10, spill 2; open edge faces out"
+   "note": "family 20: 1 of its 1 layouts shown; usable empty tiles 1, usable underground lanes 19, spill 2; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 41 #1 (1 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 21 #1, inputs rows 3-5, outputs rows 1-3 (1 storage)",
    "grid": [
     "B1B1B1B1B2B1",
     "B1B1S0O0I2B0",
@@ -4089,10 +1759,10 @@
      1
     ]
    ],
-   "note": "family 41: 2 of its 2 layouts kept; empty 1, underground 15, spill 2; open edge faces out"
+   "note": "family 21: 2 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 13, spill 2; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 41 #2 (2 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 21 #2, inputs rows 3-5, outputs rows 1-3 (2 storage)",
    "grid": [
     "B1B1B1B1B2B1",
     "B1B1S0O0I2B0",
@@ -4136,10 +1806,10 @@
      1
     ]
    ],
-   "note": "family 41: 2 of its 2 layouts kept; empty 0, underground 12, spill 1; open edge faces out"
+   "note": "family 21: 2 of its 2 layouts shown; usable empty tiles 0, usable underground lanes 12, spill 1; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 42 #1 (1 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 22 #1, inputs rows 3-5, outputs rows 1-3 (1 storage)",
    "grid": [
     "B1B1B1B1B2B1",
     "B1B1S0O0I2B0",
@@ -4183,57 +1853,10 @@
      1
     ]
    ],
-   "note": "family 42: 2 of its 2 layouts kept; empty 1, underground 15, spill 2; open edge faces out"
+   "note": "family 22: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 18, spill 2; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 42 #2 (2 storage)",
-   "grid": [
-    "B1B1B1B1B2B1",
-    "B1B1S0O0I2B0",
-    "B1S0S1B1B1S1",
-    "B0B0S1O1B0I1",
-    "T0S0B2I0B0S1",
-    "B0B0S2B0O2B2",
-    "B0S1T1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ],
-    [
-     5,
-     4,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "family 42: 2 of its 2 layouts kept; empty 0, underground 12, spill 1; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 43 #1",
+   "name": "3:3 6x7, side-by-side ports, family 23 #1, inputs rows 3-5, outputs rows 1-3",
    "grid": [
     "B1B1B1S0B3B2",
     "O1I1S0O0I1B1",
@@ -4277,57 +1900,10 @@
      1
     ]
    ],
-   "note": "family 43: 1 of its 2 layouts kept; empty 1, underground 18, spill 2; open edge faces out"
+   "note": "family 23: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 18, spill 2; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 44 #1 (2 storage)",
-   "grid": [
-    "B1B1B1S0B3B2",
-    "O1I1S0O0I1B1",
-    "B1B3B0B1S1B1",
-    "T0S1O1I0I2I1",
-    "B0B2S0B0B1S1",
-    "B0S2B0..O2B2",
-    "B0T1S1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ],
-    [
-     5,
-     4,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "family 44: 1 of its 1 layouts kept; empty 1, underground 15, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 45 #1 (1 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 24 #1, inputs rows 3-5, outputs rows 1-3 (1 storage)",
    "grid": [
     "B1B1B1S0B3B2",
     "O1I1S0O0I1B1",
@@ -4371,151 +1947,10 @@
      1
     ]
    ],
-   "note": "family 45: 1 of its 3 layouts kept; empty 1, underground 15, spill 1; open edge faces out"
+   "note": "family 24: 1 of its 3 layouts shown; usable empty tiles 1, usable underground lanes 19, spill 1; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 46 #1 (1 storage)",
-   "grid": [
-    "B1T1B1S1B1B1",
-    "B1S0S0B2O0B0",
-    "B1O0B0S2B2S1",
-    "B0I0S1O1B2I1",
-    "B0S1B1S1B1B2",
-    "B0I0..B2I0B2",
-    "B0S1B1B1S1B1"
-   ],
-   "ins": [
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ],
-    [
-     5,
-     4,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "family 46: 1 of its 3 layouts kept; empty 1, underground 12, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 47 #1",
-   "grid": [
-    "B2B1B1B1B2B1",
-    "B1S1B1O0I2B0",
-    "B1B1S1B1B1S1",
-    "B1S1O1..B0I1",
-    "B0B3B2I0B0S1",
-    "B0S0B3B0O2B2",
-    "B0S1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ],
-    [
-     5,
-     4,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ]
-   ],
-   "note": "family 47: 2 of its 7 layouts kept; empty 1, underground 13, spill 1; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 47 #2 (1 storage)",
-   "grid": [
-    "B2B1B1B1B2B1",
-    "B1S1B1O0I2B0",
-    "B1B1S1B1B1S1",
-    "B1S1T1O1B0I1",
-    "B0B3B2I0B0S1",
-    "B0S0B3B0O2B2",
-    "B0S1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ],
-    [
-     5,
-     4,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ]
-   ],
-   "note": "family 47: 2 of its 7 layouts kept; empty 0, underground 12, spill 1; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 48 #1",
+   "name": "3:3 6x7, side-by-side ports, family 25 #1, inputs rows 3-5, outputs rows 2-4",
    "grid": [
     "B2B1B1B1B2B1",
     "B1S1B1O0I2B0",
@@ -4559,57 +1994,10 @@
      1
     ]
    ],
-   "note": "family 48: 1 of its 3 layouts kept; empty 1, underground 12, spill 0"
+   "note": "family 25: 1 of its 3 layouts shown; usable empty tiles 1, usable underground lanes 25, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 49 #1",
-   "grid": [
-    "B2B1B1B1B2B1",
-    "B1S1B1O0I2B0",
-    "B1B1S1B1B1S1",
-    "B1S1O1I0B0I1",
-    "B0B3B3B0B0S1",
-    "B0S1B1..O2B2",
-    "B0B1B0B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ],
-    [
-     5,
-     4,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ]
-   ],
-   "note": "family 49: 2 of its 2 layouts kept; empty 1, underground 12, spill 0"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 49 #2",
+   "name": "3:3 6x7, side-by-side ports, family 26 #1, inputs rows 3-5, outputs rows 2-4",
    "grid": [
     "B2B1B1B1B2B1",
     "B1S1B1O0I2B0",
@@ -4653,57 +2041,10 @@
      1
     ]
    ],
-   "note": "family 49: 2 of its 2 layouts kept; empty 1, underground 12, spill 0"
+   "note": "family 26: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 25, spill 0"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 50 #1 (1 storage)",
-   "grid": [
-    "B2B1B1S0B2..",
-    "B2B2O1B0I2I1",
-    "B2S2B2B0S1T1",
-    "B2I2B2S1B1S1",
-    "B1O1B3B2I1S2",
-    "O1O2I1B1O2B2",
-    "B1B1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 50: 1 of its 1 layouts kept; empty 1, underground 19, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 51 #1 (2 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 27 #1, inputs rows 1-3, outputs rows 3-5 (2 storage)",
    "grid": [
     "B2B1B2S1T1B1",
     "B2O0I2B2S1T1",
@@ -4747,57 +2088,10 @@
      1
     ]
    ],
-   "note": "family 51: 2 of its 2 layouts kept; empty 1, underground 15, spill 2; open edge faces out"
+   "note": "family 27: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 18, spill 2; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 51 #2 (4 storage)",
-   "grid": [
-    "B2B1B2S1T1B1",
-    "B2O0I2B2S1T1",
-    "B1S1B1B1B2S1",
-    "O1B2I1B1S2T2",
-    "B1B1O2S0B2B2",
-    "B0I0B3B0S2T2",
-    "B0S1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 51: 2 of its 2 layouts kept; empty 0, underground 12, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 52 #1 (3 storage)",
+   "name": "3:3 6x7, side-by-side ports, family 28 #1, inputs rows 1-3, outputs rows 3-5 (3 storage)",
    "grid": [
     "B2B1B2S1T1B1",
     "B2O0I2B2S1T1",
@@ -4841,57 +2135,10 @@
      1
     ]
    ],
-   "note": "family 52: 2 of its 2 layouts kept; empty 1, underground 15, spill 2; open edge faces out"
+   "note": "family 28: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 13, spill 2; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 52 #2 (4 storage)",
-   "grid": [
-    "B2B1B2S1T1B1",
-    "B2O0I2B2S1T1",
-    "B1S1B1B1B2S1",
-    "O1B2I1B1S2T2",
-    "B1B1O2S0B2B2",
-    "B0I0B3B0S2B2",
-    "B0S1B1B1T1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 52: 2 of its 2 layouts kept; empty 0, underground 12, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 53 #1",
+   "name": "3:3 6x7, side-by-side ports, family 29 #1, inputs rows 1-3, outputs rows 5-7",
    "grid": [
     "B2O1..I1S1B1",
     "S2B2B2O1B2I1",
@@ -4935,104 +2182,10 @@
      1
     ]
    ],
-   "note": "family 53: 1 of its 2 layouts kept; empty 1, underground 13, spill 3; open edge faces out"
+   "note": "family 29: 1 of its 2 layouts shown; usable empty tiles 1, usable underground lanes 13, spill 3; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 54 #1 (1 storage)",
-   "grid": [
-    "B2O1B3B2B1I1",
-    "S2B3S3I2S1T1",
-    "B2S1B1S1B1S1",
-    "B3S3I3B2O3B2",
-    "B1B1B1B1..B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 54: 1 of its 1 layouts kept; empty 1, underground 23, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 55 #1 (1 storage)",
-   "grid": [
-    "B2S1B1B1S1B1",
-    "B2I2S1O1B2I1",
-    "B2..B2B1B1B2",
-    "B1O1B2I1B1B2",
-    "O1I1S2I1S0T2",
-    "B1O2B3S3B0S2",
-    "B0B1S1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "family 55: 1 of its 2 layouts kept; empty 1, underground 15, spill 4; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 56 #1",
+   "name": "3:3 6x7, side-by-side ports, family 30 #1, inputs rows 1-3, outputs rows 5-7",
    "grid": [
     "B2S1B1B1S1B1",
     "I2B2B2O1B2I1",
@@ -5076,198 +2229,10 @@
      1
     ]
    ],
-   "note": "family 56: 1 of its 4 layouts kept; empty 1, underground 13, spill 3; open edge faces out"
+   "note": "family 30: 1 of its 4 layouts shown; usable empty tiles 1, usable underground lanes 12, spill 3; open edge faces out"
   },
   {
-   "name": "3:3 6x7, side-by-side ports, family 57 #1",
-   "grid": [
-    "B3B3B3B2B1..",
-    "B0S1O1I2B0I1",
-    "B2B1B1B1S1B1",
-    "B2B2S1O1B2I1",
-    "B1B3B3B3B3B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 57: 1 of its 1 layouts kept; empty 1, underground 22, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 58 #1 (1 storage)",
-   "grid": [
-    "B3B3B3B2B1..",
-    "B0S1O1I2B0I1",
-    "B2B1T1B1S1B1",
-    "B2S1S1O1B2I1",
-    "B1B3B3B3B3B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 58: 1 of its 1 layouts kept; empty 1, underground 22, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 59 #1 (1 storage)",
-   "grid": [
-    "B3B3B3B2B2B1",
-    "S1O1B0I2I2I1",
-    "B2O1B0..I1S1",
-    "S2B3S3B2O2B2",
-    "B1S1T1B1S2B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 59: 1 of its 5 layouts kept; empty 1, underground 27, spill 4; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 60 #1",
-   "grid": [
-    "B3B3B3B2B2B1",
-    "S1O1B0I2I2I1",
-    "B2S0B0B2B1S1",
-    "S2B0..B2O2B2",
-    "B1S1B1B1S2B2",
-    "O1I1B1O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 60: 1 of its 3 layouts kept; empty 1, underground 23, spill 4; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 61 #1",
+   "name": "3:3 6x7, side-by-side ports, family 31 #1, inputs rows 1-3, outputs rows 5-7",
    "grid": [
     "B3B3B3B2B2B1",
     "S1O1B0I2I2I1",
@@ -5311,289 +2276,8 @@
      1
     ]
    ],
-   "note": "family 61: 1 of its 1 layouts kept; empty 1, underground 23, spill 4; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 62 #1",
-   "grid": [
-    "B2B1B1B1B3B2",
-    "B1S1B1O0B0I2",
-    "B1B1S1B1S1B1",
-    "B1S1O1B0S0I1",
-    "B0B3B2I0S1B1",
-    "B0S0B3B0B2O2",
-    "B0S1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ],
-    [
-     5,
-     4,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ]
-   ],
-   "note": "family 62: 1 of its 1 layouts kept; empty 0, underground 13, spill 1; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 63 #1",
-   "grid": [
-    "B2B1B1B1B3B2",
-    "B1S1B1O0B0I2",
-    "B1B1S1S0S1B1",
-    "B1S1O1B0B1I1",
-    "B0B3B2I0S1B1",
-    "B0S0B3B0B2O2",
-    "B0S1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     2,
-     1
-    ],
-    [
-     5,
-     3,
-     1
-    ],
-    [
-     5,
-     4,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ]
-   ],
-   "note": "family 63: 1 of its 1 layouts kept; empty 0, underground 13, spill 1; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 64 #1 (2 storage)",
-   "grid": [
-    "B2B1B2S1T1B1",
-    "B2O0I2B2S1T1",
-    "B1S1B1B1B2S1",
-    "O1B2I1B1S2B2",
-    "B1B1O2B0B1B2",
-    "B0I0B3S3B0B2",
-    "B0S1B1B1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 64: 1 of its 1 layouts kept; empty 0, underground 12, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 65 #1 (3 storage)",
-   "grid": [
-    "B2B1B2S1T1B1",
-    "B2O0I2B2S1T1",
-    "B1S1B1B1B2S1",
-    "O1B2I1B1S2B2",
-    "B1B1O2B0B1B2",
-    "B0I0B3S3S3B2",
-    "B0S1B1T1B1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ],
-    [
-     0,
-     4,
-     1
-    ]
-   ],
-   "note": "family 65: 1 of its 1 layouts kept; empty 0, underground 12, spill 2; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 66 #1 (1 storage)",
-   "grid": [
-    "B3B3B3B2B2B1",
-    "S1O1B0I2I2I1",
-    "B2T1S0S1B1S1",
-    "B3S3B0B2O2B2",
-    "B1B1S1B1S2B2",
-    "O1I1S0O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 66: 1 of its 1 layouts kept; empty 0, underground 23, spill 3; open edge faces out"
-  },
-  {
-   "name": "3:3 6x7, side-by-side ports, family 67 #1 (1 storage)",
-   "grid": [
-    "B3B3B3B2B2B1",
-    "S1O1B0I2I2I1",
-    "B3B2S0S1B1S1",
-    "B2S2B0B2O2B2",
-    "B1T1S1B1S2B2",
-    "O1I1S0O2I1S2",
-    "O1I1S1B1I1B1"
-   ],
-   "ins": [
-    [
-     5,
-     0,
-     1
-    ],
-    [
-     5,
-     1,
-     1
-    ],
-    [
-     5,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ],
-    [
-     0,
-     6,
-     1
-    ]
-   ],
-   "note": "family 67: 1 of its 1 layouts kept; empty 0, underground 23, spill 3; open edge faces out"
+   "note": "family 31: 1 of its 1 layouts shown; usable empty tiles 1, usable underground lanes 6, spill 4; open edge faces out"
   }
- ]
+ ],
+ "beaten_file": "33_6x7_beaten.json"
 }

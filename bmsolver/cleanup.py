@@ -25,7 +25,7 @@ from .improve import Layout, cut_window, _splice
 from .pieces import step, push_dirs
 from .search import Reporter
 
-GOLD = {'B': 4, 'S': 10, 'I': 10, 'O': 10, 'T': 500}   # game data: gold to build each piece (T: storage)
+GOLD = space.GOLD                                     # game data: gold to build each piece (T: storage)
 
 
 def hull(cells):
@@ -84,7 +84,7 @@ def space_res(lay):
 def no_worse(new, old):
     """new beats or equals old on the space score"""
     a, b = space_res(new), space_res(old)
-    return a[:2] == b[:2] and a[2] <= b[2] or space.beats(a, b)
+    return a == b or space.beats(a, b)
 
 
 def _window(lay, x0, x1, y0, y1, extra_blocked=(), closed=True):

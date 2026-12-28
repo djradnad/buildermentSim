@@ -1,7 +1,9 @@
 // Map tab: sets of solved layouts standing on one grass field, drawn like the game's map, running in the game-exact
 // sim. For comparing structures side by side (about ten at a time) without making blueprint codes.
 // A set is solves/<file>.json: {"name", "note", "solves": [{"name", "grid": ["B1S1..", ...], "ins": [[x, y, d]], "outs":
-// [[x, y, d]], "id"?}]}; solves/index.json lists them. Every balancer ratio of the catalogue is a set too (its
+// [[x, y, d]], "id"?, "same"?: [solves with "extra_gold"]}], "beaten_file"?}; solves/index.json lists them. A solve's
+// "same" list holds the layouts with the same space (score.py like-solves) at a higher or equal price; beaten_file
+// (loaded only when asked for) holds the layouts the space score removes, each with "beaten_by". Every balancer ratio of the catalogue is a set too (its
 // smallest boxes only).
 
 import { Factory, World, DV } from './gamesim.js';
@@ -329,7 +331,7 @@ export class MapView {
       const px = Math.max(10, Math.min(18, s * 0.6)), x = (b.x - 0.5 - this.ox) * s, y = (b.y + b.box[1] - 0.62 - this.oy) * s;
       ctx.font = `700 ${px}px system-ui, sans-serif`; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
       ctx.lineWidth = 3; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(12,28,18,0.75)'; ctx.fillStyle = '#fff';
-      const t = `${b.no}. ${b.W}x${b.H}`;
+      const t = `${b.no}. ${b.W}x${b.H}` + (b.chip ? '  ' + b.chip : '');
       ctx.strokeText(t, x, y); ctx.fillText(t, x, y);
     }
   }
@@ -394,6 +396,9 @@ function crate(ctx, b) {
 // ------------------------------------------------------------------ the tab
 export function initSolveMap({ openInSim }) {
   let view = null, sets = [], cur = null, page = 0, items = 'same', running = true, speed = 1, last = 0, due = 0, raf = 0;
+  // list: the layouts on the map now; mode: best, same, beaten or group (one layout and its same-space ones);
+  // back: where the Back button returns to
+  let list = [], mode = 'best', back = null;
   const active = () => $('tab-map').classList.contains('active');
   const esc = document.createElement('span');
   const html = t => { esc.textContent = t == null ? '' : String(t); return esc.innerHTML; };
@@ -435,15 +440,39 @@ export function initSolveMap({ openInSim }) {
       if (!s.solves) Object.assign(s, { ...(await (await fetch('solves/' + s.file)).json()), name: s.name });
     } catch (e) { $('mapNote').textContent = `Could not load ${s.name}: ${e.message}`; return; }
     cur = s; page = 0; $('mapSet').value = i; $('mapNote').classList.remove('open');
+    $('mapView').hidden = !(cur.solves.some(x => x.same) || cur.beaten_file); $('mapView').value = 'best';
+    await view_('best');
+  }
+
+  // the layouts of the current set for one filter; the beaten ones are fetched the first time they are asked for
+  async function view_(m) {
+    back = null; $('mapBack').hidden = true; mode = m; page = 0;
+    if (m === 'best') list = cur.solves.map(x => ({ ...x, chip: x.same ? `+${x.same.length} same space` : '' }));
+    else if (m === 'same') list = cur.solves.flatMap(x => (x.same || []).map(t => ({ ...t, chip: `+${t.extra_gold} gold`, note: `same space as ${x.name}` + (t.note ? '; ' + t.note : '') })));
+    else {
+      if (!cur.beaten) {
+        try { cur.beaten = cur.beaten_file ? (await (await fetch('solves/' + cur.beaten_file)).json()).solves : []; }
+        catch (e) { $('mapNote').textContent = `Could not load the beaten layouts: ${e.message}`; return; }
+      }
+      list = cur.beaten.map(t => ({ ...t, chip: '', note: `beaten by ${t.beaten_by}` + (t.why ? ` (${t.why})` : '') + (t.note ? '; ' + t.note : '') }));
+    }
+    show();
+  }
+
+  // one shown layout and the layouts with the same space, by price, on the same map; Back returns
+  function group(s) {
+    back = { list, mode, page };
+    list = [{ ...s, chip: '+0 gold' }, ...s.same.map(t => ({ ...t, chip: `+${t.extra_gold} gold` }))];
+    mode = 'group'; page = 0; $('mapBack').hidden = false;
     show();
   }
 
   function show() {
-    const n = cur.solves.length, from = page * PAGE;
+    const n = list.length, from = page * PAGE;
     const bad = [];
     const builds = [];
-    cur.solves.slice(from, from + PAGE).forEach((s, i) => {
-      try { const b = new Build(s, items); b.no = from + i + 1; builds.push(b); } catch (e) { bad.push(from + i + 1); console.error(e); }
+    list.slice(from, from + PAGE).forEach((s, i) => {
+      try { const b = new Build(s, items); b.no = from + i + 1; b.chip = s.chip || ''; builds.push(b); } catch (e) { bad.push(from + i + 1); console.error(e); }
     });
     view.builds = builds; view.sel = null; $('mapCard').hidden = true;
     if (builds.length) {
@@ -452,7 +481,10 @@ export function initSolveMap({ openInSim }) {
     }
     $('mapPage').textContent = n ? `${from + 1}-${Math.min(n, from + PAGE)} of ${n}` : '0 of 0';
     $('mapPrev').disabled = page === 0; $('mapNext').disabled = from + PAGE >= n;
-    $('mapNote').textContent = (cur.note || '') + (bad.length ? ` Could not read solve ${bad.join(', ')}.` : '');
+    const head = { best: '', same: 'Same space: the layouts that use the same space as a shown one, at a higher or equal price. ',
+      beaten: 'Beaten: the layouts the space score removes, each with the one that beats it and why (tap one). ',
+      group: `${list[0] ? list[0].name : ''} and the layouts with the same space, by price. ` }[mode];
+    $('mapNote').textContent = head + (mode === 'best' ? cur.note || '' : '') + (n ? '' : 'None.') + (bad.length ? ` Could not read solve ${bad.join(', ')}.` : '');
     const pages = Math.ceil(n / PAGE);
     $('mapJump').hidden = pages < 4; $('mapJump').max = Math.max(0, pages - 1); $('mapJump').value = page;
     view.fit(); view.draw(); go();
@@ -470,6 +502,7 @@ export function initSolveMap({ openInSim }) {
       `<span class="mk" style="--c:${MARK.trivial}"></span>${c.trivial + c.idle} not needed${s.note ? '<br>' + html(s.note) : ''}`;
     const a = $('mapActions'); a.innerHTML = '';
     const btn = (t, f) => { const x = document.createElement('button'); x.textContent = t; x.addEventListener('click', f); a.append(x); };
+    if (s.same && mode === 'best') btn(`+${s.same.length} same space`, () => group(s));
     btn('Zoom to it', () => { view.fit(b); view.draw(); });
     btn('Open in simulator', () => openInSim(b.rows, { name: s.name || cur.name, inputs: s.ins, outputs: s.outs }, s.id || null));
     a.append(s.id ? bpLinkBits(s.id) : makeBlueprintButton(b.rows, s.name || cur.name, () => {}));
@@ -494,6 +527,8 @@ export function initSolveMap({ openInSim }) {
   tab.addEventListener('click', () => setTimeout(async () => { await start(); go(); }, 0));
 
   $('mapSet').addEventListener('change', e => load(+e.target.value));
+  $('mapView').addEventListener('change', e => view_(e.target.value));
+  $('mapBack').addEventListener('click', () => { if (!back) return; ({ list, mode, page } = back); back = null; $('mapBack').hidden = true; show(); });
   $('mapNote').addEventListener('click', () => { $('mapNote').classList.toggle('open'); view.fit(); view.draw(); });
   $('mapJump').addEventListener('input', e => { page = +e.target.value; show(); });
   $('mapPrev').addEventListener('click', () => { page--; show(); });

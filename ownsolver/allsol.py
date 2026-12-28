@@ -6,7 +6,8 @@
   python3 ownsolver/allsol.py N M W H --only I,O --ingest OUT.txt     read that option's saved bmown --all output
   python3 ownsolver/allsol.py export FILE.jsonl OUT.json NAME [NOTE]    a Map-page solve set (site/README.md)
   python3 ownsolver/allsol.py families FILE.jsonl OUT.json NAME [NOTE]  the same, one solve per family
-  python3 ownsolver/allsol.py pareto FILE.jsonl OUT.json NAME [NOTE]    only the layouts the space score keeps
+  python3 ownsolver/allsol.py pareto FILE.jsonl OUT.json NAME [NOTE]    the layouts the space score shows, each with
+                                                     its same-space layouts; the beaten ones in OUT_beaten.json
   python3 ownsolver/allsol.py pareto_families FILE.jsonl OUT.json NAME [NOTE]   the same, grouped by family
   python3 ownsolver/allsol.py n4 FILE.jsonl OUT.jsonl     drop the layouts with an unnecessary hop (necform N4)
 
@@ -198,31 +199,76 @@ def keep(rows, win, kept, seen, out):
 
 
 def pareto(src, dst, name, note='', by_family=False):
-    """every layout that no other layout of the list beats on the space score (bmsolver/score.py), in list order,
-    or grouped by family (families with the fewest pieces first)"""
+    """the space score (bmsolver/score.py): of the layouts that no other layout of the list beats, one per like-group
+    is shown (the others of its group, the same space at a higher price, ride along under "same"), in list order or
+    grouped by family (families with the fewest pieces first). The beaten layouts go to DST's _beaten.json, each
+    naming a shown or same-space layout that beats it."""
     es = [json.loads(line) for line in open(src)]
-    keep = score.kept(es)
+    sc = score.Score(es)
+    keep = sc.kept
+    like = sc.like_groups()
+    behind = {g[0]: g[1:] for g in like}
+    heads = [g[0] for g in like]
     if by_family:
         fam = {}
         for i, e in enumerate(es):
             k = min(family_key(*window_of(e)), family_key(*window_of(e, mirror(e['grid']))))
             fam.setdefault(k, []).append(i)
-        groups = [(sorted((es[i] for i in v if i in keep), key=lambda e: (e['pieces'], e['grid'])), len(v)) for v in fam.values()]
-        groups = sorted((g for g in groups if g[0]), key=lambda g: (g[0][0]['pieces'], g[0][0]['grid']))
+        hs = set(heads)
+        groups = [(sorted((i for i in v if i in hs), key=lambda i: (es[i]['pieces'], es[i]['grid'])), len(v)) for v in fam.values()]
+        groups = sorted((g for g in groups if g[0]), key=lambda g: (es[g[0][0]]['pieces'], es[g[0][0]]['grid']))
     else:
-        groups = [([es[i] for i in keep], len(es))]
-    sols = []
+        groups = [(heads, len(es))]
+    rows = lambda ps: ' and '.join(str(y + 1) for y in sorted(p[1] for p in ps)) if len(ps) == 2 and abs(ps[0][1] - ps[1][1]) > 1 \
+        else '%d-%d' % (min(p[1] for p in ps) + 1, max(p[1] for p in ps) + 1)
+    ports = len({(tuple(map(tuple, e['ins'])), tuple(map(tuple, e['outs']))) for e in es}) > 1
+    where = lambda e: ', inputs rows %s, outputs rows %s' % (rows(e['ins']), rows(e['outs'])) if ports else ''
+    sols, label = [], {}
     for f, (ks, n) in enumerate(groups):
-        for j, e in enumerate(ks):
-            s = solve_entry(e, '%s, family %d #%d' % (name, f + 1, j + 1) if by_family else '#%d' % (j + 1))
-            fn = 'family %d: %d of its %d layouts kept; ' % (f + 1, len(ks), n) if by_family else ''
-            s['note'] = fn + 'empty %d, underground %d, spill %d' % score.planes(e) + ('; ' + s['note'] if 'note' in s else '')
+        for j, i in enumerate(ks):
+            base = '%s, family %d #%d' % (name, f + 1, j + 1) if by_family else '#%d' % (j + 1)
+            s = solve_entry(es[i], base + where(es[i]))
+            fn = 'family %d: %d of its %d layouts shown; ' % (f + 1, len(ks), n) if by_family else ''
+            s['note'] = fn + 'usable empty tiles %d, usable underground lanes %d, spill %d' % score.planes(es[i]) + (
+                '; ' + s['note'] if 'note' in s else '')
+            label[i] = s['name']
+            g0 = score.gold(es[i])
+            same = []
+            for k, o in enumerate(behind[i]):
+                t = solve_entry(es[o], '%s, same space %d%s' % (base, k + 1, where(es[o])))
+                t['extra_gold'] = score.gold(es[o]) - g0
+                label[o] = t['name']
+                same.append(t)
+            if same:
+                s['same'] = same
             sols.append(s)
-    stats = 'Shown: the layouts that no other layout here beats on space (a subset of its tiles, underground tiles and spill ' \
-            'tiles, or the same with fewer corner splitters): %d of %d kept' % (len(keep), len(es))
+    beaten = []
+    for i in range(len(es)):
+        if i in label:
+            continue
+        j, why = sc.beaten_by(i)
+        t = solve_entry(es[i], 'beaten %d%s' % (len(beaten) + 1, where(es[i])))
+        t['beaten_by'] = label[j]
+        t['why'] = why
+        t['note'] = 'usable empty tiles %d, usable underground lanes %d, spill %d' % score.planes(es[i]) + (
+            '; ' + t['note'] if 'note' in t else '')
+        beaten.append(t)
+    nsame = sum(len(v) for v in behind.values())
+    stats = 'Shown: the layouts that no other layout here beats on usable space (empty tiles a neighbour outside ' \
+            'could use, underground lanes a hop from outside could use, tiles free of spill; then the space really ' \
+            'occupied); layouts with the same space stand behind the cheapest one' \
+            ': %d shown, %d more with the same space, %d beaten, of %d' % (
+                len(heads), nsame, len(beaten), len(es))
     if by_family:
-        stats += ', %d families with a kept layout, %d without' % (len(groups), len(fam) - len(groups))
-    json.dump(dict(name=name, note=(note + ' ' if note else '') + stats + '.', solves=sols), open(dst, 'w'), indent=1)
+        stats += '; %d %s with a shown layout, %d without' % (
+            len(groups), 'family' if len(groups) == 1 else 'families', len(fam) - len(groups))
+    bf = os.path.basename(dst)[:-5] + '_beaten.json'
+    out = dict(name=name, note=(note + ' ' if note else '') + stats + '.', solves=sols)
+    if beaten:
+        out['beaten_file'] = bf
+        json.dump(dict(name=name + ', beaten', solves=beaten), open(os.path.join(os.path.dirname(dst), bf), 'w'),
+                  separators=(',', ':'))   # loaded only when asked for: compact
+    json.dump(out, open(dst, 'w'), indent=1)
     print('%s: %s' % (dst, stats))
 
 

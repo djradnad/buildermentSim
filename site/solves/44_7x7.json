@@ -1,0 +1,121 @@
+{
+ "name": "4:4 7x7, side-by-side ports",
+ "note": "Not a complete list: the solves found by one program (side-by-side ports only; the search of inputs on rows 1-4 with outputs on rows 4-7 timed out, and every other port option has none): 4:4 layouts in a 7x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space (empty tiles a neighbour outside could use, underground lanes a hop from outside could use, tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one: 2 shown, 0 more with the same space, 18 beaten, of 20; 2 families with a shown layout, 6 without.",
+ "solves": [
+  {
+   "name": "4:4 7x7, side-by-side ports, family 1 #1 (1 storage)",
+   "grid": [
+    "..B2B1B1B1S1B1",
+    "B2S2S1O1B2B1I1",
+    "B2I2I2..I2S1T1",
+    "B1S1O1..I1B1S1",
+    "O1I2I1B1O2I1S2",
+    "O1O2O2B0S2I1B1",
+    "B1B1B3S3B3B3B0"
+   ],
+   "ins": [
+    [
+     6,
+     0,
+     1
+    ],
+    [
+     6,
+     1,
+     1
+    ],
+    [
+     6,
+     2,
+     1
+    ],
+    [
+     6,
+     3,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     3,
+     1
+    ],
+    [
+     0,
+     4,
+     1
+    ],
+    [
+     0,
+     5,
+     1
+    ],
+    [
+     0,
+     6,
+     1
+    ]
+   ],
+   "note": "family 1: 1 of its 2 layouts shown; usable empty tiles 3, usable underground lanes 14, spill 3; open edge faces out"
+  },
+  {
+   "name": "4:4 7x7, side-by-side ports, family 2 #1 (1 storage)",
+   "grid": [
+    "..B2B1B1S1B1B1",
+    "B2S2S1O1B2B1I1",
+    "B2I2I2..I2S1T1",
+    "B1S1O1..I1B1S1",
+    "O1I2I1B1O2I1S2",
+    "O1O2O2B0S2I1B1",
+    "B1B1B3S3B3B3B0"
+   ],
+   "ins": [
+    [
+     6,
+     0,
+     1
+    ],
+    [
+     6,
+     1,
+     1
+    ],
+    [
+     6,
+     2,
+     1
+    ],
+    [
+     6,
+     3,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     3,
+     1
+    ],
+    [
+     0,
+     4,
+     1
+    ],
+    [
+     0,
+     5,
+     1
+    ],
+    [
+     0,
+     6,
+     1
+    ]
+   ],
+   "note": "family 2: 1 of its 2 layouts shown; usable empty tiles 3, usable underground lanes 14, spill 3; open edge faces out"
+  }
+ ],
+ "beaten_file": "44_7x7_beaten.json"
+}
