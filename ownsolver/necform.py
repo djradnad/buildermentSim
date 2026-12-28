@@ -1,4 +1,4 @@
-"""18.AH: necessity-only normal form (john 12-27 model) and its checker.
+"""18.AH: necessity-only normal form (design rule) and its checker.
 
 Pieces and rules: bmsolver/pieces.py (B accepts from 3 sides; S, I, T accept only from behind; B, O, T push ahead;
 S pushes ahead and to both sides). A link p -> q exists iff p pushes in direction d and the tile q = step(p, d)

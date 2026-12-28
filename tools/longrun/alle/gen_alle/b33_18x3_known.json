@@ -1,0 +1,138 @@
+{
+ "name": "3:3 18x3 known",
+ "note": "normal forms of the 6 known layouts (one known family); NOT the full set",
+ "solves": [
+  {
+   "name": "3:3 18x3 known F1.1",
+   "grid": [
+    "B1B1B1S1O1B2B1B1B1B1B1I1B1B1B1S1B1B1",
+    "O1B0I1B1S1B1B2S1O1B0S1B1..B0I1B1B2B1",
+    "O1B0B1B1B1I1B1B1B1B1B1B0O1B0B1S1B1I1"
+   ],
+   "ins": [
+    [
+     17,
+     0,
+     1
+    ],
+    [
+     17,
+     1,
+     1
+    ],
+    [
+     17,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ]
+   ],
+   "family": 1,
+   "note": "family 1 of 3, 1 variants"
+  },
+  {
+   "name": "3:3 18x3 known F2.1",
+   "grid": [
+    "B1B1B1S1O1B2B1B1B1B1B1I1B1B1B1S1B1B1",
+    "O1B0I1B1S1B1B2S1O1B0S1B1I1S0I1B1B2B1",
+    "O1B0B1B1B1I1B1B1B1B1B1B0O1B0B1B1B1I1"
+   ],
+   "ins": [
+    [
+     17,
+     0,
+     1
+    ],
+    [
+     17,
+     1,
+     1
+    ],
+    [
+     17,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ]
+   ],
+   "family": 2,
+   "note": "family 2 of 3, 1 variants"
+  },
+  {
+   "name": "3:3 18x3 known F3.1 (1 storage)",
+   "grid": [
+    "B1B1B1S1O1B2B1T1B1B1B1I1B1B1B1S1B1B1",
+    "O1B0I1B1S1B1S1S1O1B0S1B1I1S0I1B1B2B1",
+    "O1B0B1B1B1I1B1B1B1B1B1B0O1B0B1B1B1I1"
+   ],
+   "ins": [
+    [
+     17,
+     0,
+     1
+    ],
+    [
+     17,
+     1,
+     1
+    ],
+    [
+     17,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ]
+   ],
+   "family": 3,
+   "note": "family 3 of 3, 1 variants"
+  }
+ ]
+}

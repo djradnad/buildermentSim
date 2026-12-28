@@ -113,6 +113,8 @@ jobs:
             nproc; free -m; sha256sum tools/longrun/woabj/*
             IFS=';' read -ra parts <<< "${{ matrix.job.args }}"
             for p in "${parts[@]}"; do tools/longrun/woabj/part.sh ${{ matrix.job.timeout }} $p; done
+            if [ -n "${{ matrix.job.expect }}" ]; then python3 tools/longrun/woabj/expect.py raw.txt $(awk '{print $3}' <<< "${{ matrix.job.args }}") ${{ matrix.job.expect }}; fi
+            if [ -n "${{ matrix.job.compare }}" ]; then python3 tools/longrun/woabj/compare.py raw.txt $(awk '{print $3}' <<< "${{ matrix.job.args }}") ${{ matrix.job.compare }}; fi
           } > out.txt 2>&1 || true
       # CONTROL of unsigned code: woabk (18.AE rowprune revision, not signed), same part.sh, own binary.
       - if: matrix.job.solver == 'woabk'
@@ -132,6 +134,20 @@ jobs:
             nproc; free -m; sha256sum tools/longrun/aurepc/* aurepc
             EXPECT_GRID="${{ matrix.job.spec }}" tools/longrun/aurepc/run.sh ${{ matrix.job.timeout }} ${{ matrix.job.args }}
           } > out.txt 2>&1 || true
+      # alle: research 18.AH probe (every necessity-only solve at 3:3 W18). Build from the frozen sources (gen_alle/build.sh
+      # regenerates and compares), run woabk_T_A with the job's env and args, then the job's post check (in-job summary).
+      - if: matrix.job.solver == 'alle'
+        run: |
+          { nproc; free -m; sha256sum tools/longrun/alle/gen_alle/* tools/longrun/alle/*.py tools/longrun/alle/*.cpp
+            bash tools/longrun/alle/gen_alle/build.sh alle_build; } > out.txt 2>&1 || echo "BUILD failed" >> out.txt
+          s=$SECONDS; rc=0
+          env ${{ matrix.job.env }} python3 -c 'import resource, subprocess, sys
+          rc = subprocess.call(sys.argv[1:], stdout=open("out.txt", "a"))
+          print("MAXRSS_MB %d" % (resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss // 1024), file=sys.stderr)
+          sys.exit(rc)' timeout ${{ matrix.job.timeout }} alle_build/woabk_T_A ${{ matrix.job.args }} 2> err.txt || rc=$?
+          { cat err.txt; echo "EXIT $rc (124: timeout)"; echo "WALL $((SECONDS - s))"; } >> out.txt
+          (cd tools/longrun/alle && ln -sf "$GITHUB_WORKSPACE/out.txt" out.txt && BMROOT=$GITHUB_WORKSPACE timeout 2400 ${{ matrix.job.post }}) > post.txt 2>&1 || echo "POST_EXIT $?" >> post.txt
+          cat post.txt >> out.txt
       - if: matrix.job.solver == 'bpget'
         run: python tools/longrun/bpget.py ${{ matrix.job.spec }} > out.txt 2>&1 || true
       # The whole output up to 2 MB (a tail cut the start of long per-class lists), then its summary lines.
@@ -139,7 +155,7 @@ jobs:
         run: |
           head -c 2000000 out.txt
           [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
-          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT|FSHARD|SHARDRESULT|CHECK|LAYER|ABORT)' out.txt | tail -n 400 || true
+          echo "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT|FSHARD|SHARDRESULT|CHECK|LAYER|ABORT|ALLECHECK|NORMAL|ALLE|ROWPRUNE|FLAYER|COMPARE)' out.txt | tail -n 400 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

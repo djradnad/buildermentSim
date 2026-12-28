@@ -1,0 +1,6 @@
+layer 1 col 17 states 6 pinned index 1 flip 1
+layer 2 col 16 states 62 pinned index 10 flip 1
+layer 3 col 15 states 543 pinned index 125 flip 1
+layer 4 col 14 states 4906 pinned index 1077 flip 1
+layer 5 col 13 states 52131 pinned index 9872 flip 1
+layer 6 col 12 states 602418 pinned index 105709 flip 0
