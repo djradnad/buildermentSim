@@ -201,7 +201,8 @@ def keep(rows, win, kept, seen, out):
 def pareto(src, dst, name, note='', by_family=False):
     """the space score (bmsolver/score.py): of the layouts that no other layout of the list beats, one per like-group
     is shown (the others of its group, the same space at a higher price, ride along under "same"), in list order or
-    grouped by family (families with the fewest pieces first). The beaten layouts go to DST's _beaten.json, each
+    named by family (families numbered by their cheapest shown layout); shown cheapest first either way (gold, then
+    pieces, then outputs nearest the inputs). The beaten layouts go to DST's _beaten.json, each
     naming a shown or same-space layout that beats it."""
     es = [json.loads(line) for line in open(src)]
     sc = score.Score(es)
@@ -215,48 +216,54 @@ def pareto(src, dst, name, note='', by_family=False):
             k = min(family_key(*window_of(e)), family_key(*window_of(e, mirror(e['grid']))))
             fam.setdefault(k, []).append(i)
         hs = set(heads)
-        groups = [(sorted((i for i in v if i in hs), key=lambda i: (es[i]['pieces'], es[i]['grid'])), len(v)) for v in fam.values()]
-        groups = sorted((g for g in groups if g[0]), key=lambda g: (es[g[0][0]]['pieces'], es[g[0][0]]['grid']))
+        groups = [(sorted((i for i in v if i in hs), key=sc.rank), len(v)) for v in fam.values()]
+        groups = sorted((g for g in groups if g[0]), key=lambda g: sc.rank(g[0][0]))   # numbered by its cheapest
     else:
-        groups = [(heads, len(es))]
+        groups = [(sorted(heads, key=sc.rank), len(es))]
+    order = sorted(((f, j, i) for f, (ks, n) in enumerate(groups) for j, i in enumerate(ks)), key=lambda t: sc.rank(t[2]))
     rows = lambda ps: ' and '.join(str(y + 1) for y in sorted(p[1] for p in ps)) if len(ps) == 2 and abs(ps[0][1] - ps[1][1]) > 1 \
         else '%d-%d' % (min(p[1] for p in ps) + 1, max(p[1] for p in ps) + 1)
     ports = len({(tuple(map(tuple, e['ins'])), tuple(map(tuple, e['outs']))) for e in es}) > 1
     where = lambda e: ', inputs rows %s, outputs rows %s' % (rows(e['ins']), rows(e['outs'])) if ports else ''
     sols, label = [], {}
-    for f, (ks, n) in enumerate(groups):
-        for j, i in enumerate(ks):
-            base = '%s, family %d #%d' % (name, f + 1, j + 1) if by_family else '#%d' % (j + 1)
-            s = solve_entry(es[i], base + where(es[i]))
-            fn = 'family %d: %d of its %d layouts shown; ' % (f + 1, len(ks), n) if by_family else ''
-            s['note'] = fn + 'usable empty tiles %d, usable underground lanes %d, spill %d' % score.planes(es[i]) + (
-                '; ' + s['note'] if 'note' in s else '')
-            label[i] = s['name']
-            g0 = score.gold(es[i])
-            same = []
-            for k, o in enumerate(behind[i]):
-                t = solve_entry(es[o], '%s, same space %d%s' % (base, k + 1, where(es[o])))
-                t['extra_gold'] = score.gold(es[o]) - g0
-                label[o] = t['name']
-                same.append(t)
-            if same:
-                s['same'] = same
-            sols.append(s)
+    for f, j, i in order:                          # cheapest first (score.Score.rank), whatever the family
+        ks, n = groups[f]
+        base = '%s, family %d #%d' % (name, f + 1, j + 1) if by_family else '#%d' % (j + 1)
+        s = solve_entry(es[i], base + where(es[i]))
+        fn = 'family %d: %d of its %d layouts shown; ' % (f + 1, len(ks), n) if by_family else ''
+        s['note'] = fn + 'usable empty tiles %d, usable underground lanes %d (tile and direction), spill %d' % score.planes(es[i]) + (
+            '; ' + s['note'] if 'note' in s else '')
+        label[i] = s['name']
+        g0 = score.gold(es[i])
+        same = []
+        for k, o in enumerate(behind[i]):
+            t = solve_entry(es[o], '%s, same space %d%s' % (base, k + 1, where(es[o])))
+            t['extra_gold'] = score.gold(es[o]) - g0
+            label[o] = t['name']
+            same.append(t)
+        if same:
+            s['same'] = same
+        sols.append(s)
     beaten = []
     for i in range(len(es)):
         if i in label:
             continue
-        j, why = sc.beaten_by(i)
+        j, why, flip = sc.beaten_by(i)
         t = solve_entry(es[i], 'beaten %d%s' % (len(beaten) + 1, where(es[i])))
         t['beaten_by'] = label[j]
+        if flip:                                   # the mirror image of j beats i: say where its ports are then
+            H = len(es[j]['grid'])
+            m = {k: [[x, H - 1 - y, d] for x, y, d in es[j][k]] for k in ('ins', 'outs')}
+            t['beaten_by'] += ', as its mirror image (inputs rows %s, outputs rows %s)' % (rows(m['ins']), rows(m['outs']))
         t['why'] = why
-        t['note'] = 'usable empty tiles %d, usable underground lanes %d, spill %d' % score.planes(es[i]) + (
+        t['note'] = 'usable empty tiles %d, usable underground lanes %d (tile and direction), spill %d' % score.planes(es[i]) + (
             '; ' + t['note'] if 'note' in t else '')
         beaten.append(t)
     nsame = sum(len(v) for v in behind.values())
-    stats = 'Shown: the layouts that no other layout here beats on usable space (empty tiles a neighbour outside ' \
-            'could use, underground lanes a hop from outside could use, tiles free of spill; then the space really ' \
-            'occupied); layouts with the same space stand behind the cheapest one' \
+    stats = 'Shown: the layouts that no other layout here beats on usable space, whatever their port rows (empty ' \
+            'tiles a neighbour outside could use, underground lanes of each direction a hop from outside could use, ' \
+            'tiles free of spill); a layout with the same space stands behind a shown one that costs no more and has ' \
+            'at least as many empty tiles' \
             ': %d shown, %d more with the same space, %d beaten, of %d' % (
                 len(heads), nsame, len(beaten), len(es))
     if by_family:
@@ -344,7 +351,24 @@ def main():
     miss = [l for l in labs if not done.get(l, '').startswith('ALLDONE')]
     print('%s %d:%d %dx%d: %d layouts (one per mirror pair)%s' % ('INCOMPLETE' if miss else 'COMPLETE', a.n, a.m, a.W, a.H,
           len(kept), '; port options not done: ' + ' '.join(miss) if miss else ''), flush=True)
+    col, row = edges(kept)
+    print('EDGE %d:%d %dx%d: %d layouts with a plain-belt edge column, %d with an empty edge row' % (
+        a.n, a.m, a.W, a.H, col, row), flush=True)
     return 1 if miss else 0
+
+
+def edges(kept):
+    """(layouts with a plain-belt edge column, layouts with an empty edge row): the input-side or output-side column
+    holds only empty tiles and belts moving west (B1, the way items move here), or the top or bottom row is empty.
+    For the padding lemma (auditor): with a COMPLETE list, 0 and 0 are what make the box one column or one row
+    smaller infeasible; this only counts, it proves nothing by itself."""
+    col = row = 0
+    for e in kept:
+        g = e['grid']
+        W = len(g[0]) // 2
+        col += any(all(r[2 * x:2 * x + 2] in ('..', 'B1') for r in g) for x in (0, W - 1))
+        row += any(set(g[y]) == {'.'} for y in (0, len(g) - 1))
+    return col, row
 
 
 def ingest(path, win0):

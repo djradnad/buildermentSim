@@ -70,6 +70,24 @@ jobs:
       # spec: a case list and the timeout per case; the job's timeout bounds the whole list
       - if: matrix.job.solver == 'bmb'
         run: timeout ${{ matrix.job.timeout }} python3 tools/longrun/bmb/run.py ${{ matrix.job.spec }} ${{ matrix.job.args }} > out.txt 2>&1 || true
+      # RESEARCH 18.AH direct search for john's score v4: copies of the research files in their own layout under
+      # tools/longrun/p4v4 (BMROOT is this checkout). spec: "N W H I,O", one port option; the candidates follow the log.
+      - if: matrix.job.solver == 'p4v4'
+        env:
+          SPEC: ${{ matrix.job.spec }}
+          T: ${{ matrix.job.timeout }}
+        run: |
+          P=tools/longrun/p4v4/proofs/scripts/own_research/s18
+          {
+            sha256sum $P/*.py $P/*/*.py tools/longrun/p4v4/solver/own/*.py
+            mkdir -p /tmp/b && python3 -I $P/gen_bmp/mk_bmp.py ownsolver/bmown.cpp /tmp/b/bmp.cpp \
+              && g++ -O2 -std=c++17 -Iownsolver -o /tmp/b/bmp /tmp/b/bmp.cpp -lpthread && sha256sum /tmp/b/bmp.cpp
+            read -r N W H O <<< "$SPEC"
+            BMROOT=$GITHUB_WORKSPACE BMP_BIN=/tmp/b/bmp timeout 21000 python3 -I $P/pareto4.py $N $W $H --placements $O \
+              --timeout $T --cands cands.jsonl
+            echo "EXIT $? (124: timeout)"
+            echo "=== CANDS"; cat cands.jsonl 2>/dev/null
+          } > out.txt 2>&1 || true
       - if: matrix.job.solver == 'lns2'
         run: make -C ownsolver && timeout ${{ matrix.job.timeout }} python3 -I tools/longrun/lns2/lns2.py ${{ matrix.job.spec }} ${{ matrix.job.args }} > out.txt 2>&1 || true; cat lns2_finds.jsonl >> out.txt 2>/dev/null || true
       - if: matrix.job.solver == 'bench'
@@ -166,7 +184,7 @@ jobs:
         run: |
           head -c 2000000 out.txt
           [ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }
-          echo "== summary"; grep -E '^(STATUS|CASE |best |SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT|FSHARD|SHARDRESULT|CHECK|LAYER|ABORT|ALLECHECK|NORMAL|ALLE|ROWPRUNE|FLAYER|COMPARE|FORM)' out.txt | tail -n 400 || true
+          echo "== summary"; grep -E '^(STATUS|OPTION |PARETO4 |CASE |best |SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT|FSHARD|SHARDRESULT|CHECK|LAYER|ABORT|ALLECHECK|NORMAL|ALLE|ROWPRUNE|FLAYER|COMPARE|FORM)' out.txt | tail -n 400 || true
       - uses: actions/upload-artifact@v4
         if: always()
         with:

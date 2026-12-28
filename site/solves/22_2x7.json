@@ -1,6 +1,6 @@
 {
  "name": "2:2 2x7, side-by-side ports",
- "note": "Every solve found by one program (side-by-side ports only): 2:2 layouts in a 2x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space (empty tiles a neighbour outside could use, underground lanes a hop from outside could use, tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one: 2 shown, 1 more with the same space, 2 beaten, of 5.",
+ "note": "Every solve found by one program (side-by-side ports only): 2:2 layouts in a 2x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space, whatever their port rows (empty tiles a neighbour outside could use, underground lanes of each direction a hop from outside could use, tiles free of spill); a layout with the same space stands behind a shown one that costs no more and has at least as many empty tiles: 1 shown, 0 more with the same space, 4 beaten, of 5.",
  "solves": [
   {
    "name": "#1, inputs rows 3-4, outputs rows 4-5",
@@ -37,84 +37,7 @@
      1
     ]
    ],
-   "note": "usable empty tiles 0, usable underground lanes 14, spill 0"
-  },
-  {
-   "name": "#2, inputs rows 3-4, outputs rows 5-6 (1 storage)",
-   "grid": [
-    "B3B2",
-    "B0I2",
-    "S1T1",
-    "B2S1",
-    "B1I2",
-    "B1O2",
-    "B0B1"
-   ],
-   "ins": [
-    [
-     1,
-     2,
-     1
-    ],
-    [
-     1,
-     3,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     4,
-     1
-    ],
-    [
-     0,
-     5,
-     1
-    ]
-   ],
-   "note": "usable empty tiles 0, usable underground lanes 14, spill 1; open edge faces out",
-   "same": [
-    {
-     "name": "#2, same space 1, inputs rows 3-4, outputs rows 6-7 (1 storage)",
-     "grid": [
-      "B3B2",
-      "B0I2",
-      "S1T1",
-      "B2S1",
-      "B2I2",
-      "B1O2",
-      "B1B1"
-     ],
-     "ins": [
-      [
-       1,
-       2,
-       1
-      ],
-      [
-       1,
-       3,
-       1
-      ]
-     ],
-     "outs": [
-      [
-       0,
-       5,
-       1
-      ],
-      [
-       0,
-       6,
-       1
-      ]
-     ],
-     "note": "open edge faces out",
-     "extra_gold": 0
-    }
-   ]
+   "note": "usable empty tiles 0, usable underground lanes 28 (tile and direction), spill 0"
   }
  ],
  "beaten_file": "22_2x7_beaten.json"

@@ -1,9 +1,98 @@
 {
  "name": "3:3 18x3, side-by-side ports",
- "note": "Not a complete list: the necessity-only normal forms found by one program in one of its 512 search parts (part 237, which holds the known layouts; side-by-side ports only): 3:3 layouts in an 18x3 box, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space (empty tiles a neighbour outside could use, underground lanes a hop from outside could use, tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one: 1 shown, 1 more with the same space, 22 beaten, of 24; 1 family with a shown layout, 23 without.",
+ "note": "Not a complete list: the necessity-only normal forms found by one program in one of its 512 search parts (part 237, which holds the known layouts; side-by-side ports only): 3:3 layouts in an 18x3 box, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space, whatever their port rows (empty tiles a neighbour outside could use, underground lanes of each direction a hop from outside could use, tiles free of spill); a layout with the same space stands behind a shown one that costs no more and has at least as many empty tiles: 2 shown, 2 more with the same space, 20 beaten, of 24; 2 families with a shown layout, 22 without.",
  "solves": [
   {
-   "name": "3:3 18x3, side-by-side ports, family 1 #1 (1 storage)",
+   "name": "3:3 18x3, side-by-side ports, family 1 #1",
+   "grid": [
+    "B1B1B1S1O1B2B1B1B1B1B1I1B1B1B1S1B1B1",
+    "O1B0I1B1S1B1B2S1O1B0S1B1I1S0I1B1B2B1",
+    "O1B0B1B1B1I1B1B1B1B1B1B0O1B0B1B1B1I1"
+   ],
+   "ins": [
+    [
+     17,
+     0,
+     1
+    ],
+    [
+     17,
+     1,
+     1
+    ],
+    [
+     17,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ]
+   ],
+   "note": "family 1: 1 of its 1 layouts shown; usable empty tiles 0, usable underground lanes 108 (tile and direction), spill 2; open edge faces out",
+   "same": [
+    {
+     "name": "3:3 18x3, side-by-side ports, family 1 #1, same space 1 (1 storage)",
+     "grid": [
+      "B1B1B1S1O1B2B1T1B1B1B1I1B1B1B1S1B1B1",
+      "O1B0I1B1S1B1S1S1O1B0S1B1I1S0I1B1B2B1",
+      "O1B0B1B1B1I1B1B1B1B1B1B0O1B0B1B1B1I1"
+     ],
+     "ins": [
+      [
+       17,
+       0,
+       1
+      ],
+      [
+       17,
+       1,
+       1
+      ],
+      [
+       17,
+       2,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 502
+    }
+   ]
+  },
+  {
+   "name": "3:3 18x3, side-by-side ports, family 2 #1 (1 storage)",
    "grid": [
     "B1B1B1S1O1B2B1B1B1B1B1I1B1B1B1S1T1B1",
     "O1B0I1B1S1B1B2S1O1B0S1B1..B0I1B1S1B1",
@@ -43,10 +132,10 @@
      1
     ]
    ],
-   "note": "family 1: 1 of its 1 layouts shown; usable empty tiles 0, usable underground lanes 54, spill 2; open edge faces out",
+   "note": "family 2: 1 of its 1 layouts shown; usable empty tiles 0, usable underground lanes 108 (tile and direction), spill 2; open edge faces out",
    "same": [
     {
-     "name": "3:3 18x3, side-by-side ports, family 1 #1, same space 1 (2 storage)",
+     "name": "3:3 18x3, side-by-side ports, family 2 #1, same space 1 (2 storage)",
      "grid": [
       "B1B1B1S1O1B2B1T1B1B1B1I1B1B1B1S1T1B1",
       "O1B0I1B1S1B1S1S1O1B0S1B1..B0I1B1S1B1",

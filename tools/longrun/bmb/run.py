@@ -9,9 +9,13 @@ ownsolver/tests/race_set.txt). Per case it prints the whole bmb output between "
 summary line:
     CASE spec | options | STATUS s | CONFLICTS c | TIME t | EXACT ok/FAIL/-
 EXACT is the exact flow check (ownsolver/tests/common.exact_check) of a FOUND grid; "-" for any other status.
+bmb ignores options it does not know, so the options are checked against the generated source first: an unknown
+option, a missing value, --timeout (set here) or a --score other than chb, mix or impact stops the run with
+"BADOPT ..." and exit code 2 before any case runs.
 """
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -31,7 +35,31 @@ def build():
                    check=True)
     subprocess.run(['g++', '-O2', '-std=c++17', '-frounding-math', '-ffp-contract=off', '-I', os.path.join(R, 'ownsolver'),
                     '-o', exe, src], check=True)
-    return exe
+    return exe, src
+
+
+def check_opts(src, opts):
+    """an error text for options bmb would not read as meant, else None"""
+    known = {}                       # option -> values it takes (an option also matched elsewhere keeps the most)
+    for m in re.finditer(r'a == "(--[\w-]+)"(?: && i \+ (\d) < argc)?', open(src).read()):
+        known[m.group(1)] = max(known.get(m.group(1), 0), int(m.group(2) or 0))
+    i = 0
+    while i < len(opts):
+        a = opts[i]
+        if a == '--timeout':
+            return '--timeout is set by run.py'
+        if a not in known:
+            return 'unknown option %s' % a
+        n = known[a]
+        if i + n >= len(opts):
+            return '%s needs %d value(s)' % (a, n)
+        vals = opts[i + 1:i + 1 + n]
+        if any(v.startswith('--') for v in vals):
+            return '%s needs %d value(s)' % (a, n)
+        if a == '--score' and vals[0] not in ('chb', 'mix', 'impact'):
+            return '--score %s is not chb, mix or impact' % vals[0]
+        i += 1 + n
+    return None
 
 
 def spec_path(line):
@@ -55,7 +83,11 @@ def check(path, lines):
 
 def main(argv):
     cases, timeout, opts = argv[0], argv[1], argv[2:]
-    exe = build()
+    exe, src = build()
+    bad = check_opts(src, opts)
+    if bad:
+        print('BADOPT %s | %s' % (bad, ' '.join(opts)), flush=True)
+        sys.exit(2)
     for line in open(os.path.join(R, cases)):
         line = line.strip()
         if not line or line.startswith('#'):
