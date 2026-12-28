@@ -1,7 +1,8 @@
 // Map tab: sets of solved layouts standing on one grass field, drawn like the game's map, running in the game-exact
 // sim. For comparing structures side by side (about ten at a time) without making blueprint codes.
 // A set is solves/<file>.json: {"name", "note", "solves": [{"name", "grid": ["B1S1..", ...], "ins": [[x, y, d]], "outs":
-// [[x, y, d]], "id"?}]}; solves/index.json lists them. Every balancer ratio of the catalogue is a set too.
+// [[x, y, d]], "id"?}]}; solves/index.json lists them. Every balancer ratio of the catalogue is a set too (its
+// smallest boxes only).
 
 import { Factory, World, DV } from './gamesim.js';
 import { rowsToBuildings, gridToRows, bpLinkBits, makeBlueprintButton } from './blueprint.js';
@@ -410,10 +411,13 @@ export function initSolveMap({ openInSim }) {
       if (d.kind !== 'balance' || !d.grid || !d.ins) continue;
       const k = `${d.n}:${d.m}`;
       if (!ratios.has(k)) ratios.set(k, []);
-      ratios.get(k).push({ name: d.name, grid: d.grid, ins: d.ins, outs: d.outs, id: d.id });
+      ratios.get(k).push({ name: d.name, grid: d.grid, ins: d.ins, outs: d.outs, id: d.id, W: d.W, H: d.H });
     }
-    for (const [k, solves] of [...ratios].sort((a, b) => a[0].split(':')[0] - b[0].split(':')[0] || a[0].split(':')[1] - b[0].split(':')[1]))
-      sets.push({ name: k + ' balancers', solves: solves.sort((a, b) => a.grid[0].length * a.grid.length - b.grid[0].length * b.grid.length) });
+    // only the smallest boxes of each ratio (the corners of its size graph): a layout goes when another one is no
+    // wider, no taller and smaller in one; layouts of the same box all stay
+    const corner = (d, all) => !all.some(e => e.W <= d.W && e.H <= d.H && (e.W < d.W || e.H < d.H));
+    for (const [k, all] of [...ratios].sort((a, b) => a[0].split(':')[0] - b[0].split(':')[0] || a[0].split(':')[1] - b[0].split(':')[1]))
+      sets.push({ name: k + ' balancers', solves: all.filter(d => corner(d, all)).sort((a, b) => a.W * a.H - b.W * b.H) });
     renderSets();
     const want = new URLSearchParams(location.hash.slice(1)).get('map');
     await load(Math.max(0, sets.findIndex(s => (s.file || s.name) === want || s.name === want)));
