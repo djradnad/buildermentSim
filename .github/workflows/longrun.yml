@@ -45,8 +45,11 @@ jobs:
     permissions:
       actions: write
       contents: read
+    # At most 17 jobs at once, so 3 of the 20 runners stay free for the
+    # site deploy, blueprints and bpupload workflows.
     strategy:
       fail-fast: false
+      max-parallel: 17
       matrix:
         job: ${{ fromJSON(needs.plan.outputs.jobs) }}
     steps:

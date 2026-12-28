@@ -43,7 +43,10 @@ Entries (only content committed on the branch is ever started):
       backlog order (only the plan: a run is not completed while its own feed
       runs, and that feed must not wait for itself).  The same holds while a
       re-run's plan job has not completed, so feeds that walk at once do not
-      start the next park before the jobs of this one are queued.  A run whose workflow
+      start the next park before the jobs of this one are queued.  A re-run
+      whose matrix jobs were not all listed when this walk took its load (another
+      feed started it after that, or its plan was still running) also makes later
+      entries wait, since the load does not count all its jobs.  A run whose workflow
       cannot plan on a re-run (the plan step before the fix read changed files
       from the push payload, which has none) is skipped: its jobs need a new
       park commit.  So is a park
@@ -142,15 +145,17 @@ def has_feed(sha):
 
 def load_hours():
     """Hours of live matrix jobs, their count, the live runs other than
-    this one whose feed job has not started yet, and whether a feed job of
-    another run started after this run's own."""
-    total, n, feeders = 0.0, 0, 0
+    this one whose feed job has not started yet, whether a feed job of
+    another run started after this run's own, and for every live run (any status but completed, also one with
+    no live matrix jobs) the number of its matrix jobs listed then (run id -> count)."""
+    total, n, feeders, seen = 0.0, 0, 0, {}
     me = os.environ.get('GITHUB_RUN_ID')
     feeds = {}                                     # run id -> start of its running feed job
     for st in ('queued', 'in_progress', 'waiting', 'pending', 'requested'):
         runs = gh(f'repos/{REPO}/actions/workflows/{WF}/runs?status={st}&per_page=100')['workflow_runs']
         for run in runs:
             jobs = run_jobs(run['id'])
+            seen[run['id']] = sum(1 for j in jobs if matrix_name(j))
             live = [j for j in jobs if j['status'] != 'completed' and matrix_name(j)]
             total += job_hours(run, live)
             n += len(live)
@@ -160,7 +165,7 @@ def load_hours():
                 if j['name'] == 'feed' and j['status'] == 'in_progress':
                     feeds[str(run['id'])] = (j['started_at'] or '', int(run['id']))
     newer = me in feeds and any(v > feeds[me] for k, v in feeds.items() if k != me)
-    return total, n, feeders, newer
+    return total, n, feeders, newer, seen
 
 
 def is_signed(sha, branch):
@@ -172,8 +177,9 @@ def unstarted(j):
     return matrix_name(j) and j['conclusion'] == 'cancelled' and not j.get('runner_name')
 
 
-def plan_entry(e, branch):
-    """Return (state, hours, action path, text); state is done, skip, block or ready."""
+def plan_entry(e, branch, seen=None):
+    """Return (state, hours, action path, text); state is done, skip, block or ready.
+    seen: run id -> matrix jobs listed when the load was taken, for the runs live then (None: not checked)."""
     if 'park' in e:
         sha = e['park']
         if not is_signed(sha, branch):
@@ -195,6 +201,9 @@ def plan_entry(e, branch):
             if run['run_attempt'] >= 2 and sum(1 for x in rj if matrix_name(x)) < len(j['jobs']):
                 # planned, but its matrix jobs are not listed yet, so the load does not count them: later parks wait
                 return 'block', hours, None, txt + f": attempt {run['run_attempt']} jobs not listed yet"
+            if run['run_attempt'] >= 2 and seen is not None and seen.get(run['id'], -1) < len(j['jobs']):
+                # not live or not fully listed when the load was taken, so the load does not count its jobs: later parks wait
+                return 'block', hours, None, txt + f": attempt {run['run_attempt']} run {run['id']} not in the load snapshot"
             return 'skip', 0, None, txt + ': run not completed'
         if run['run_attempt'] >= 2:
             last = run_jobs(run['id'], run['run_attempt'])
@@ -228,12 +237,12 @@ def plan_entry(e, branch):
     return 'ready', hours, f'repos/{REPO}/actions/runs/{rid}/rerun-failed-jobs', txt + f' ({len(bad)} jobs, {hours:.0f} h)'
 
 
-def walk(entries, branch, cap, load, n, dry, force=False):
+def walk(entries, branch, cap, load, n, seen, dry, force=False):
     """Start entries in order; return (first entry that does not fit or None,
     whether anything started)."""
     started = False
     for e in entries:
-        state, hours, action, txt = plan_entry(e, branch)
+        state, hours, action, txt = plan_entry(e, branch, seen)
         if state == 'block':
             print(f'wait  {txt}')
             return e, started
@@ -268,18 +277,18 @@ def main():
     try:
         waited = 0
         while True:
-            load, n, feeders, newer = load_hours()
+            load, n, feeders, newer, seen = load_hours()
             if once:
                 n -= 1                             # this matrix job, about to end
                 print(f'once: {n} other live jobs, {LOW_JOBS} runners')
                 if n < LOW_JOBS:
-                    walk(b['entries'], branch, cap, load, n, dry)
+                    walk(b['entries'], branch, cap, load, n, seen, dry)
                 return
             if newer and not dry:
                 print('a newer feed is running: exiting'); return
             print(f'load {load:.0f} h in {n} jobs, cap {cap:.0f} h, {feeders} other live runs with a feed job')
             # A run started here has a feed job of its own, so the chain lives on.
-            blocked, started = walk(b['entries'], branch, cap, load, n, dry, force=waited >= PATIENCE)
+            blocked, started = walk(b['entries'], branch, cap, load, n, seen, dry, force=waited >= PATIENCE)
             if blocked is None or started or feeders or dry:
                 return
             print(f'no other feeder: checking again in {POLL // 60} min')
