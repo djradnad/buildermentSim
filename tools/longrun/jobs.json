@@ -2,291 +2,473 @@
  "park": true,
  "jobs": [
   {
-   "name": "all55_12x10_0_0",
+   "name": "fnd55_11x10_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_0_0.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_0_1",
+   "name": "fnd55_11x10_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_0_1.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_0_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_0_2",
+   "name": "fnd55_11x10_0_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_0_2.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_0_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_0_3",
+   "name": "fnd55_11x10_0_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_0_3.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_0_3.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_0_4",
+   "name": "fnd55_11x10_0_4",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_0_4.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_0_4.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_0_5",
+   "name": "fnd55_11x10_0_5",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_0_5.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_0_5.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_1_0",
+   "name": "fnd55_11x10_1_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_1_0.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_1_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_1_1",
+   "name": "fnd55_11x10_1_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_1_1.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_1_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_1_2",
+   "name": "fnd55_11x10_1_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_1_2.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_1_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_1_3",
+   "name": "fnd55_11x10_1_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_1_3.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_1_3.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_1_4",
+   "name": "fnd55_11x10_1_4",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_1_4.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_1_4.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_1_5",
+   "name": "fnd55_11x10_1_5",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_1_5.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_1_5.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_2_0",
+   "name": "fnd55_11x10_2_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_2_0.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_2_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_2_1",
+   "name": "fnd55_11x10_2_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_2_1.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_2_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_2_2",
+   "name": "fnd55_11x10_2_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_2_2.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_2_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_2_3",
+   "name": "fnd55_11x10_2_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_2_3.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_2_3.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_2_4",
+   "name": "fnd55_11x10_2_4",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_2_4.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_2_4.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_12x10_2_5",
+   "name": "fnd55_11x10_2_5",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_12x10_2_5.json",
+   "spec": "tools/longrun/specs/fnd55_11x10_2_5.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all55_26x5_0_0",
+   "name": "fnd55_12x9_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all55_26x5_0_0.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_0_0",
+   "name": "fnd55_12x9_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_0_0.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_0_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_0_1",
+   "name": "fnd55_12x9_0_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_0_1.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_0_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_0_2",
+   "name": "fnd55_12x9_0_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_0_2.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_0_3.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_0_3",
+   "name": "fnd55_12x9_0_4",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_0_3.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_0_4.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_0_4",
+   "name": "fnd55_12x9_1_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_0_4.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_1_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_1_0",
+   "name": "fnd55_12x9_1_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_1_0.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_1_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_1_1",
+   "name": "fnd55_12x9_1_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_1_1.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_1_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_1_2",
+   "name": "fnd55_12x9_1_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_1_2.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_1_3.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_1_3",
+   "name": "fnd55_12x9_1_4",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_1_3.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_1_4.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_1_4",
+   "name": "fnd55_12x9_2_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_1_4.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_2_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_2_0",
+   "name": "fnd55_12x9_2_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_2_0.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_2_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_2_1",
+   "name": "fnd55_12x9_2_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_2_1.json",
+   "spec": "tools/longrun/specs/fnd55_12x9_2_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_12x10_2_2",
+   "name": "fnd55_25x5_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_12x10_2_2.json",
+   "spec": "tools/longrun/specs/fnd55_25x5_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_17x9_0_0",
+   "name": "fnd66_11x10_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_17x9_0_0.json",
+   "spec": "tools/longrun/specs/fnd66_11x10_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_17x9_0_1",
+   "name": "fnd66_11x10_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_17x9_0_1.json",
+   "spec": "tools/longrun/specs/fnd66_11x10_0_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_17x9_0_2",
+   "name": "fnd66_11x10_0_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_17x9_0_2.json",
+   "spec": "tools/longrun/specs/fnd66_11x10_0_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_17x9_0_3",
+   "name": "fnd66_11x10_0_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_17x9_0_3.json",
+   "spec": "tools/longrun/specs/fnd66_11x10_0_3.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_17x9_1_0",
+   "name": "fnd66_11x10_0_4",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_17x9_1_0.json",
+   "spec": "tools/longrun/specs/fnd66_11x10_0_4.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_17x9_1_1",
+   "name": "fnd66_11x10_1_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_17x9_1_1.json",
+   "spec": "tools/longrun/specs/fnd66_11x10_1_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_17x9_1_2",
+   "name": "fnd66_11x10_1_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_17x9_1_2.json",
+   "spec": "tools/longrun/specs/fnd66_11x10_1_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_17x9_1_3",
+   "name": "fnd66_11x10_1_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_17x9_1_3.json",
+   "spec": "tools/longrun/specs/fnd66_11x10_1_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
   },
   {
-   "name": "all66_27x6_0_0",
+   "name": "fnd66_11x10_1_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/all66_27x6_0_0.json",
+   "spec": "tools/longrun/specs/fnd66_11x10_1_3.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_11x10_1_4",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_11x10_1_4.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_11x10_2_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_11x10_2_0.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_11x10_2_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_11x10_2_1.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_11x10_2_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_11x10_2_2.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_12x9_0_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_12x9_0_0.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_12x9_0_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_12x9_0_1.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_12x9_0_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_12x9_0_2.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_12x9_0_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_12x9_0_3.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_12x9_1_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_12x9_1_0.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_12x9_1_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_12x9_1_1.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_12x9_1_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_12x9_1_2.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_12x9_1_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_12x9_1_3.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_16x9_0_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_16x9_0_0.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_16x9_0_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_16x9_0_1.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_16x9_0_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_16x9_0_2.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_16x9_0_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_16x9_0_3.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_16x9_1_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_16x9_1_0.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_16x9_1_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_16x9_1_1.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_16x9_1_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_16x9_1_2.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_16x9_1_3",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_16x9_1_3.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_17x8_0_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_17x8_0_0.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_17x8_0_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_17x8_0_1.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_17x8_0_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_17x8_0_2.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_17x8_1_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_17x8_1_0.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_17x8_1_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_17x8_1_1.json",
+   "timeout": 20000,
+   "args": "--storage"
+  },
+  {
+   "name": "fnd66_26x6_0_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/fnd66_26x6_0_0.json",
+   "timeout": 20000,
+   "args": "--storage"
   }
  ]
 }
