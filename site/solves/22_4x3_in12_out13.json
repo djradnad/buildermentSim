@@ -1,6 +1,6 @@
 {
  "name": "2:2 4x3, inputs rows 1-2, outputs rows 1 and 3",
- "note": "Complete list: every 2:2 layout in a 4x3 box with inputs on rows 1-2 and outputs on rows 1 and 3, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, and no splitter stands in for a plain belt. Mirror images are shown once.",
+ "note": "Complete list: every 2:2 layout in a 4x3 box with inputs on rows 1-2 and outputs on rows 1 and 3, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
  "solves": [
   {
    "name": "#1",

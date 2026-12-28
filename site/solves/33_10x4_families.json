@@ -1,6 +1,6 @@
 {
  "name": "3:3 10x4 families, side-by-side ports",
- "note": "Every solve found by one program (side-by-side ports only): 3:3 layouts in a 10x4 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, and no splitter stands in for a plain belt. Mirror images are shown once. One layout per family (the same real splitters and the same links with flows), the one with the fewest pieces; families with the fewest pieces come first. 625 layouts in 11 families; fewest pieces 34; layouts per piece count: 34: 15, 35: 79, 36: 231, 37: 265, 38: 21, 39: 14; 0 use a storage.",
+ "note": "Every solve found by one program (side-by-side ports only): 3:3 layouts in a 10x4 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. One layout per family (the same real splitters and the same links with flows), the one with the fewest pieces; families with the fewest pieces come first. 388 layouts in 11 families; fewest pieces 34; layouts per piece count: 34: 15, 35: 63, 36: 153, 37: 142, 38: 10, 39: 5; 0 use a storage.",
  "solves": [
   {
    "name": "3:3 10x4 families, side-by-side ports, family 1",
@@ -44,7 +44,7 @@
      1
     ]
    ],
-   "note": "family 1, 272 variants"
+   "note": "family 1, 164 variants"
   },
   {
    "name": "3:3 10x4 families, side-by-side ports, family 2",
@@ -88,7 +88,7 @@
      1
     ]
    ],
-   "note": "family 2, 136 variants; open edge faces out"
+   "note": "family 2, 82 variants; open edge faces out"
   },
   {
    "name": "3:3 10x4 families, side-by-side ports, family 3",
@@ -132,7 +132,7 @@
      1
     ]
    ],
-   "note": "family 3, 52 variants"
+   "note": "family 3, 34 variants"
   },
   {
    "name": "3:3 10x4 families, side-by-side ports, family 4",
@@ -176,7 +176,7 @@
      1
     ]
    ],
-   "note": "family 4, 44 variants"
+   "note": "family 4, 22 variants"
   },
   {
    "name": "3:3 10x4 families, side-by-side ports, family 5",
@@ -220,7 +220,7 @@
      1
     ]
    ],
-   "note": "family 5, 28 variants; open edge faces out"
+   "note": "family 5, 20 variants; open edge faces out"
   },
   {
    "name": "3:3 10x4 families, side-by-side ports, family 6",
@@ -264,7 +264,7 @@
      1
     ]
    ],
-   "note": "family 6, 28 variants"
+   "note": "family 6, 20 variants"
   },
   {
    "name": "3:3 10x4 families, side-by-side ports, family 7",
@@ -308,10 +308,54 @@
      1
     ]
    ],
-   "note": "family 7, 22 variants"
+   "note": "family 7, 11 variants"
   },
   {
    "name": "3:3 10x4 families, side-by-side ports, family 8",
+   "grid": [
+    "....B2O1B2B1B1B1B1I1",
+    "O1I1S2B3B2I1B1B1S1B1",
+    "O1..B2I1B1B2S1O1B2I1",
+    "O1I1B1B1S1B1B1I1B1.."
+   ],
+   "ins": [
+    [
+     9,
+     0,
+     1
+    ],
+    [
+     9,
+     1,
+     1
+    ],
+    [
+     9,
+     2,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "note": "family 8, 10 variants; open edge faces out"
+  },
+  {
+   "name": "3:3 10x4 families, side-by-side ports, family 9",
    "grid": [
     "....B2O1B2B1S1B1B1I1",
     "O1I1S2B3B2I1B1B0S1B1",
@@ -352,59 +396,15 @@
      1
     ]
    ],
-   "note": "family 8, 14 variants; open edge faces out"
+   "note": "family 9, 10 variants; open edge faces out"
   },
   {
-   "name": "3:3 10x4 families, side-by-side ports, family 9",
+   "name": "3:3 10x4 families, side-by-side ports, family 10",
    "grid": [
     "....B2O1B2B1S1B1B1I1",
     "O1I1S2B3B2I1B1B0S1B1",
     "O1B2S2I1B1B1S1O1B2I1",
     "B1B1B1O1..I1B1B1B1.."
-   ],
-   "ins": [
-    [
-     9,
-     0,
-     1
-    ],
-    [
-     9,
-     1,
-     1
-    ],
-    [
-     9,
-     2,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ],
-    [
-     0,
-     3,
-     1
-    ]
-   ],
-   "note": "family 9, 14 variants; open edge faces out"
-  },
-  {
-   "name": "3:3 10x4 families, side-by-side ports, family 10",
-   "grid": [
-    "....B2O1B2B1B1B1B1I1",
-    "O1I1S2B3B2I1B1B1S1B1",
-    "O1..B2I1B1B2S1O1B2I1",
-    "O1I1B1B1S1B1B1I1B1.."
    ],
    "ins": [
     [

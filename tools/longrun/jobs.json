@@ -2,12 +2,39 @@
  "park": true,
  "jobs": [
   {
-   "name": "alle_W18_p237_forms",
-   "solver": "alle",
-   "env": "ALLE=1 NEC=1",
-   "timeout": 18000,
-   "args": "mitm 3 3 18 4 6 --mirror --nodom --rowprune --batch 1000000 --fshard 237/512 --fshardlayer 6 --time 17500 --recheck 1000 --maxhits 5000000",
-   "post": "python3 -I gen_alle/alle_check.py out.txt gen_alle/pin_8jyy9y.txt gen_alle/b33_18x3_known.json"
+   "name": "all44_7x7_0_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all44_7x7_0_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all44_7x7_0_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all44_7x7_0_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all44_7x7_0_2",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all44_7x7_0_2.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all44_7x7_1_0",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all44_7x7_1_0.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
+  },
+  {
+   "name": "all44_7x7_1_1",
+   "solver": "own",
+   "spec": "tools/longrun/specs/all44_7x7_1_1.json",
+   "timeout": 20000,
+   "args": "--all --storage --necessity"
   }
  ]
 }

@@ -6,6 +6,11 @@ accepts d (or (p, d) is an output port). An OPEN SIDE is a push (p, d) of a spli
 
 normalize(grid, win):
   0. drop stray pieces (no input reaches them; they carry nothing).
+  N4. every UNNECESSARY HOP -> storages: an underground entrance directly next to its exit (no tile between) that
+     is the exit's only entrance passes under nothing and joins nothing. Both become storages T of its direction:
+     each accepts only from behind and pushes ahead, like the entrance, so no link appears or disappears (the tunnel
+     becomes a surface link). Steps 2-3 then turn the storages that are not needed into belts. A hop over empty
+     tiles stays allowed (design rule).
   1. every splitter with exactly one linked output AHEAD (or an output port ahead) -> storage T of the same direction
      (same accept side, same push, two open sides fewer, links unchanged).
   2. NEEDED set = least fixed point: start from the open sides of REAL splitters (>= 2 linked outputs); a storage or a
@@ -13,8 +18,9 @@ normalize(grid, win):
      direction that the replacement belt would accept; a needed corner adds its own open sides. Iterate.
   3. every storage / corner NOT needed -> the belt with its single output direction (B accepts more sides, but no
      remaining open side faces it from those sides, so no link appears).
-Returns the new grid; check() verifies: the link set is unchanged, every piece is reached, the flows (all drained
-outputs) are identical, and the necessity-only rules hold.
+Returns the new grid; the check below verifies: the link set is unchanged (apart from N4 tunnels, which become
+surface links), every piece is reached, the flows (all drained outputs) are identical, and the necessity-only rules
+hold.
 Usage: python3 -I necform.py N H W GRIDFILE [--print]   (GRID / box blocks)"""
 import sys, os
 from fractions import Fraction
@@ -22,7 +28,7 @@ R = os.environ.get('BMROOT', os.path.join(os.path.dirname(os.path.abspath(__file
 sys.path[:0] = [R, os.path.join(R, 'ownsolver', 'tests')]
 from common import balancer_window, exact_check
 from bmsolver.design import Design, flows
-from bmsolver.pieces import push_dirs, accepts, step, opposite
+from bmsolver.pieces import push_dirs, accepts, step, opposite, UG_REACH
 
 
 def sinks_of(win):
@@ -47,6 +53,28 @@ def open_sides(g, lk, p):
     return [dd for dd in push_dirs(c) if dd not in lk[p]]
 
 
+def hops(g):
+    """the unnecessary hops (N4): [(entrance, exit, direction)] of the underground pairs with the exit directly
+    ahead of the entrance and no other entrance feeding that exit"""
+    feeds = {}
+    for p, c in g.items():
+        if c[0] == 'I':
+            d = int(c[1])
+            for n in range(1, UG_REACH + 1):
+                if g.get(step(p, d, n)) == 'O%d' % d:
+                    feeds.setdefault(step(p, d, n), []).append((p, d, n))
+                    break
+    return [(fs[0][0], q, fs[0][1]) for q, fs in feeds.items() if len(fs) == 1 and fs[0][2] == 1]
+
+
+def unhop(g):
+    """N4: every unnecessary hop -> a chain of storages of its direction"""
+    g = dict(g)
+    for p, q, d in hops(g):
+        g[p] = g[q] = 'T%d' % d
+    return g
+
+
 def reached(g, win):
     d = Design(g); nxt = {}
     for p, q, k in d.links(): nxt.setdefault(p, []).append(q)
@@ -59,7 +87,7 @@ def reached(g, win):
 
 
 def normalize(g0, win):
-    g = {p: c for p, c in g0.items() if p in reached(g0, win)}
+    g = unhop({p: c for p, c in g0.items() if p in reached(g0, win)})
     L, lk = links_of(g, win)
     for p, c in list(g.items()):
         if c[0] == 'S' and lk[p] == [int(c[1])]: g[p] = 'T' + c[1]
@@ -91,6 +119,8 @@ def nec_ok(g, win):
     rch = reached(g, win)
     for p in g:
         if p not in rch: bad.append(('stray', p))
+    for p, q, d in hops(g):
+        bad.append(('unnecessary hop', p))
     triv = [p for p, c in g.items() if c[0] == 'T' or (c[0] == 'S' and len(lk[p]) == 1)]
     for p in triv:
         c = g[p]
@@ -139,7 +169,7 @@ if __name__ == '__main__':
         n += 1
         r0 = exact_check(win, g)
         h = normalize(g, win)
-        L0, _ = links_of({p: c for p, c in g.items() if p in reached(g, win)}, win); L1, _ = links_of(h, win)
+        L0, _ = links_of(unhop({p: c for p, c in g.items() if p in reached(g, win)}), win); L1, _ = links_of(h, win)
         good = r0[0] and exact_check(win, h)[0] and L0 == L1 and drained(g, win) == drained(h, win) and not nec_ok(h, win)
         ok += good; changed += h != g
         if not good: fails.append((n, r0, nec_ok(h, win)))

@@ -6,6 +6,7 @@
   python3 ownsolver/allsol.py N M W H --only I,O --ingest OUT.txt     read that option's saved bmown --all output
   python3 ownsolver/allsol.py export FILE.jsonl OUT.json NAME [NOTE]    a Map-page solve set (site/README.md)
   python3 ownsolver/allsol.py families FILE.jsonl OUT.json NAME [NOTE]  the same, one solve per family
+  python3 ownsolver/allsol.py n4 FILE.jsonl OUT.jsonl     drop the layouts with an unnecessary hop (necform N4)
 
 Port options: inputs E and outputs W, side by side; option I,O has its first input on row I and its first output on
 row O (0 at the top). Only one option of each top/bottom mirror pair is searched: the other one's layouts are the
@@ -35,7 +36,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, '..'), os.path.join(HERE, 'tests')]
 from common import S, balancer_window, parse_grid, exact_check, grid_text  # noqa: E402
 from run import win_json, BIN  # noqa: E402
-from necform import normalize, nec_ok, links_of, open_sides, sinks_of  # noqa: E402
+from necform import normalize, nec_ok, links_of, open_sides, sinks_of, hops  # noqa: E402
 from bmsolver.design import Design, flows  # noqa: E402
 from bmsolver.pieces import step, push_dirs  # noqa: E402
 
@@ -193,9 +194,34 @@ def keep(rows, win, kept, seen, out):
     return True
 
 
+def n4(src, dst):
+    """a list saved before N4: keep the layouts with no unnecessary hop. Each dropped layout's hop-free twin (its
+    normal form: same box, same ports, same flows) must be in the list, else the list was not complete: exit 1."""
+    es = [json.loads(line) for line in open(src)]
+    have = {canon(e['grid']) for e in es}
+    kept, dropped, missing = [], 0, []
+    for e in es:
+        g, win = window_of(e)
+        if not hops(g):
+            kept.append(e)
+            continue
+        dropped += 1
+        h = normalize(g, win)
+        twin = [''.join(h.get((x, y), '..') for x in range(win.W)) for y in range(win.H)]
+        if nec_ok(h, win) or canon(twin) not in have:
+            missing.append(e['grid'])
+    with open(dst, 'w') as f:
+        f.writelines(json.dumps(e) + '\n' for e in kept)
+    print('%s: %d layouts, %d with an unnecessary hop dropped, %d kept, %d twins missing' % (
+        src, len(es), dropped, len(kept), len(missing)))
+    for m in missing[:5]:
+        print('MISSING TWIN of', ' / '.join(m))
+    return 1 if missing else 0
+
+
 def main():
-    if sys.argv[1] in ('export', 'families'):
-        return (export if sys.argv[1] == 'export' else families)(*sys.argv[2:])
+    if sys.argv[1] in ('export', 'families', 'n4'):
+        return dict(export=export, families=families, n4=n4)[sys.argv[1]](*sys.argv[2:])
     ap = argparse.ArgumentParser()
     ap.add_argument('n', type=int); ap.add_argument('m', type=int); ap.add_argument('W', type=int); ap.add_argument('H', type=int)
     ap.add_argument('--timeout', type=float, default=3600, help='per port option')

@@ -48,7 +48,8 @@ def load_any(path):
     if 'designs' in d:                       # an earlier catalogue.json: re-check its designs and keep their ids
         return [dict(name=e['name'], source=e['source'], id=e.get('id'), text='\n'.join(e['grid']), n=e['n'], m=e['m'],
                      **({'proven_for': e['proven_for']} if e.get('proven_for') else {}),
-                     **({'mirror_id': e['mirror_id']} if e.get('mirror_id') else {})) for e in d['designs']]
+                     **({'mirror_id': e['mirror_id']} if e.get('mirror_id') else {}),
+                     **({'keep': e['keep']} if e.get('keep') else {})) for e in d['designs']]
     d.setdefault('name', os.path.basename(path)[:-5])
     return [d]
 
@@ -198,9 +199,12 @@ def mirror_grid(grid):
 
 
 def drop_obsolete(ents):
-    """Leave out layouts that another layout of the same ratio matches or beats on every score (john 2026-11-09).
+    """Leave out layouts that another layout of the same ratio matches or beats on every score (john 2026-11-09); a
+    layout in a smaller box (no wider, no taller, smaller in one) under the same or a stricter symmetry rule beats it
+    whatever its clean-up scores, so a symmetric layout stays only while no symmetric one is as small (design rule).
     Layouts that tie on everything all stay, except a mirror image of another (then the community one, or one
-    with a blueprint code, stays)."""
+    with a blueprint code, stays). A layout with a "keep" reason (e.g. its outputs mix in game where the other
+    layout of its box sorts) stays unless a smaller box beats it."""
     pref = lambda e: (e['source'] == 'ours', not e.get('id'))
     keep = []
     for e in ents:
@@ -214,7 +218,11 @@ def drop_obsolete(ents):
             # (the designer has a Mirror button for that)
             tie_ok = sf == se and mirror_grid(f['grid']) == e['grid'] and (
                 pref(f) < pref(e) or (pref(f) == pref(e) and ents.index(f) < ents.index(e)))
-            if all(a <= b for a, b in zip(sf, se)) and (sf != se or tie_ok):
+            if e.get('keep') and sf[:2] == se[:2]:
+                continue                # a reason the scores cannot see (its "keep" field); a smaller box still wins
+            # a smaller box (no wider, no taller, smaller in one) beats any clean-up scores (design rule)
+            smaller = sf[:2] != se[:2]
+            if all(a <= b for a, b in zip(sf[:4], se[:4])) and (smaller or sf[4] <= se[4] and (sf != se or tie_ok)):
                 by = f
                 break
         if by is None:
@@ -267,6 +275,10 @@ def main(paths):
             ent['outs'] = [[q[0], q[1], dd] for q, dd in lay.outputs]     # the real outputs (tile, direction)
             ent['ins'] = [[q[0], q[1], dd] for q, dd in lay.inputs]       # the real inputs (tile, direction items move)
             ent.update(footprint=cleanup.footprint(r), edge_splitters=cleanup.edge_splitters(lay), gold=cleanup.gold(r))
+            if r.count('T'):
+                ent['storage'] = r.count('T')            # gold leaves these out (cost not known yet)
+            if e.get('keep'):
+                ent['keep'] = e['keep']                  # why drop_obsolete keeps it in its box
             if e.get('proven_for'):
                 ent['proven_for'] = e['proven_for']      # smallest area under this rule (and every stricter one)
             if e.get('mirror_id') and ent['mode'] != 'sym':

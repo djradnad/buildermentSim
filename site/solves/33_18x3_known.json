@@ -1,6 +1,6 @@
 {
  "name": "3:3 18x3, known layouts",
- "note": "Not a complete list: the trimmed forms of the 6 known 3:3 18x3 layouts (one family). Same piece rules: built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, and no splitter stands in for a plain belt. Mirror images are shown once.",
+ "note": "Not a complete list: the trimmed forms of the 6 known 3:3 18x3 layouts (one family). Same piece rules: built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
  "solves": [
   {
    "name": "#1",
