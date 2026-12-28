@@ -2,8 +2,9 @@
 
 Finds compact layouts of belts, splitters and underground belts for Builderment:
 splitters (1:N), mergers (N:1), balancers (N:M) and your own shapes with inputs and outputs on any side.
-Small layouts come with a proof that no smaller window works. Results are checked with exact fractions and can be
-run through a tick-by-tick belt simulation that follows the game's rules.
+Small layouts come with a proof that no smaller window works (without storages: the proofs use belts, splitters and
+undergrounds only). Results are checked with exact fractions and can be run through a tick-by-tick belt simulation
+that follows the game's rules.
 
 ```
 $ python -m bmsolver split 5
@@ -97,8 +98,8 @@ ports on the window's edges; their positions can be left free.
 
 **Size search** (`search.py`). Window sizes are tried from the smallest up. Each size is either solved, proven
 impossible, or runs out of time. The first size that works is the answer, and it is *proven smallest* when every
-smaller size was proven impossible. Then the pieces are polished: fewest pieces (belts preferred over splitters
-and undergrounds), then fewest turns.
+smaller size was proven impossible (without storages: `search.py` has no storage piece). Then the pieces are
+polished: fewest pieces (belts preferred over splitters and undergrounds), then fewest turns.
 
 **Improver** (`improve.py`). Takes any working layout and re-solves a narrow strip of columns exactly, one column
 narrower, keeping every flow that crosses the strip's edges (same amounts, same mixtures). If it works, the layout
@@ -127,9 +128,9 @@ print(simulate(d, ins, outs, minutes=3, feed=[0])['out_per_min'])   # feed only 
 
 ## What to expect
 
-On a 4-core laptop: 1:5 well under a second, 1:12 a second, 1:24 about 90 s (all proven smallest), 3:3 one to
-two minutes. Splitters up to about 1:35 and balancers up to 9:9 are in range; 4:4 and up use the stage builder
-and are good but not proven smallest. Run times vary a lot between runs (the solver uses several threads that race).
+On a 4-core laptop: 1:5 well under a second, 1:12 a second, 1:24 about 90 s (all proven smallest without storages),
+3:3 one to two minutes. Splitters up to about 1:35 and balancers up to 9:9 are in range; 4:4 and up use the stage
+builder and are good but not proven smallest. Run times vary a lot between runs (the solver uses several threads that race).
 
 Limits for now: big N:N balancers from the stage builder work but are far from the best known sizes (4:4 comes
 out 10x6 to 11x6 where 9x6 is known; 8:8 20x12, 9:9 21x15), so better builders are a good place to help; the
@@ -188,12 +189,12 @@ g++ -O2 -std=c++17 -o woabj tools/longrun/woabj/woabj.cpp
 **What is proven, and its limits.** Within the exact flow model our checker uses (belts, splitters and horizontal
 tunnels of reach 7, exact real-valued flows, at most one lane per tile), no 3:3 balancer fits in a 17-wide, 3-tall
 box with its three inputs on the east edge and its three outputs on the west edge, with or without east-moving belts
-and tunnels. So none fits at width 16 or less either, and 18 (catalogue layout 8jyy9y) is the minimum width at 3 rows.
-This is a computer search result from one program (512 parts, all INFEASIBLE, with positive controls that find the
-known 18-wide layouts), cross-checked by an independent implementation on smaller boxes. It is not a formally
-verified or independently replicated proof. It says nothing about other port placements (ports on the long edges,
-inputs and outputs on the same edge), other heights or ratios, storage pieces, or game behaviour outside the
-steady-state flow model.
+and tunnels. So none fits at width 16 or less either, and 18 (catalogue layout 8jyy9y) is the minimum width at 3 rows
+(without storages). This is a computer search result from one program (512 parts, all INFEASIBLE, with positive
+controls that find the known 18-wide layouts), cross-checked by an independent implementation on smaller boxes. It is
+not a formally verified or independently replicated proof. It says nothing about other port placements (ports on the
+long edges, inputs and outputs on the same edge), other heights or ratios, storage pieces, or game behaviour outside
+the steady-state flow model.
 
 ## Layout of the code
 

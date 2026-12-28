@@ -96,14 +96,15 @@ export function initDesigner({ openInSim }) {
     return `python -m bmsolver balance ${n}${n === m ? '' : ' ' + m}${flag}${goal}`;
   }
 
-  // smallest area proven: the solver showed no smaller layout exists under this rule (or a looser one)
+  // smallest area proven: the solver showed no smaller layout exists under this rule (or a looser one); every such
+  // proof so far ran without storages
   function proven(d, all) {
     return all.some(e => e.proven_for && LOOSE[e.proven_for] >= LOOSE[st.mode] && e.W * e.H === d.W * d.H);
   }
 
   function label(d, all) {
     const src = d.source === 'wiki' ? 'community design from the wiki' : d.source === 'ours' ? 'found by our solver' : 'by ' + d.source;
-    const pr = st.goal === 'area' && proven(d, all) ? ' · <span class="good">smallest possible area (proven)</span>' : '';
+    const pr = st.goal === 'area' && proven(d, all) ? ' · <span class="good">smallest possible area (proven without storages)</span>' : '';
     const fp = d.footprint != null && d.footprint < d.W * d.H ? ` (footprint ${d.footprint})` : '';
     const edge = d.edge_splitters ? ` · ${d.edge_splitters} splitter face${d.edge_splitters > 1 ? 's' : ''} out of the edge` : '';
     return `${d.W}×${d.H}${fp} · ${d.pieces} pieces · ${d.splitters} splitters${d.ug ? ' · ' + d.ug + ' underground' : ''}${edge}` +
