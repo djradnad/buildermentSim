@@ -2,228 +2,207 @@
  "park": true,
  "jobs": [
   {
-   "name": "allc_all44_11x5_0_1_L00",
+   "name": "sto22_4x4_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto22_4x4_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 0"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L01",
+   "name": "sto22_4x4_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto22_4x4_0_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 1"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L02",
+   "name": "sto22_4x4_0_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto22_4x4_0_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 2"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L03",
+   "name": "sto22_4x4_1_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto22_4x4_1_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 3"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L04",
+   "name": "sto22_4x4_1_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto22_4x4_1_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 4"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L05",
+   "name": "sto33_6x6_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto33_6x6_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 5"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L06",
+   "name": "sto33_6x6_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto33_6x6_0_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 6"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L07",
+   "name": "sto33_6x6_0_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto33_6x6_0_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 7"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L08",
+   "name": "sto33_6x6_0_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto33_6x6_0_3.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 8"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L09",
+   "name": "sto33_6x6_1_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto33_6x6_1_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 9"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L10",
+   "name": "sto33_6x6_1_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto33_6x6_1_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 10"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L11",
+   "name": "sto33_6x6_1_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto33_6x6_1_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 11"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L12",
+   "name": "sto33_6x6_1_3",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto33_6x6_1_3.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 12"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L13",
+   "name": "sto55_8x6_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto55_8x6_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 13"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L14",
+   "name": "sto55_8x6_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto55_8x6_0_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 14"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_11x5_0_1_L15",
+   "name": "sto55_7x7_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_11x5_0_1.json",
+   "spec": "tools/longrun/specs/sto55_7x7_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_11x5_0_1_16.json 15"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L00",
+   "name": "sto55_7x7_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto55_7x7_0_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 0"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L01",
+   "name": "sto55_7x7_0_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto55_7x7_0_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 1"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L02",
+   "name": "sto55_7x7_1_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto55_7x7_1_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 2"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L03",
+   "name": "sto55_7x7_1_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto55_7x7_1_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 3"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L04",
+   "name": "sto66_8x7_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto66_8x7_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 4"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L05",
+   "name": "sto66_8x7_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto66_8x7_0_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 5"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L06",
+   "name": "sto66_10x6_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto66_10x6_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 6"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L07",
+   "name": "sto66_8x8_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto66_8x8_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 7"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L08",
+   "name": "sto66_8x8_0_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto66_8x8_0_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 8"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L09",
+   "name": "sto66_8x8_0_2",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto66_8x8_0_2.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 9"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L10",
+   "name": "sto66_8x8_1_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto66_8x8_1_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 10"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L11",
+   "name": "sto66_8x8_1_1",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto66_8x8_1_1.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 11"
+   "args": "--storage"
   },
   {
-   "name": "allc_all44_18x4_0_0_L12",
+   "name": "sto44_12x4_0_0",
    "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
+   "spec": "tools/longrun/specs/sto44_12x4_0_0.json",
    "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 12"
-  },
-  {
-   "name": "allc_all44_18x4_0_0_L13",
-   "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 13"
-  },
-  {
-   "name": "allc_all44_18x4_0_0_L14",
-   "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 14"
-  },
-  {
-   "name": "allc_all44_18x4_0_0_L15",
-   "solver": "own",
-   "spec": "tools/longrun/specs/cube_all44_18x4_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity --cube tools/longrun/cubes/allc_all44_18x4_0_0_16.json 15"
+   "args": "--storage"
   }
  ]
 }
