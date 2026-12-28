@@ -12,11 +12,11 @@ What counts is the space a neighbour outside the box could really use (john 12-2
   clean tiles    usable tiles no open splitter side pushes into
   The tiles just outside the box at the inputs and outputs hold this layout's own belts.
 The used planes are the complements in the box (tiles, lanes, tiles that are not clean). A beats B (whatever their
-input and output rows in the box, PORTS = False; up to the top/bottom mirror) when each used plane of A is a subset of B's and one is proper; with equal used planes, the
-real planes decide the same way.
-Like-solves: kept layouts with the same used planes (up to the mirror), whatever their pieces and port rows; when
-the usable space is truly the same, cost decides. One is shown (lowest gold, then fewest pieces, then outputs nearest to the
-input rows); the others stand behind it.
+input and output rows in the box, up to the top/bottom mirror) when each used plane of A is a subset of B's and one is
+proper (john's v5: what is really occupied no longer beats a cheaper layout).
+Like-solves: layouts with the same used planes (up to the mirror), whatever their pieces and port rows. Within such a
+group a layout is hidden ("same space") behind a shown one that costs no more gold and has at least as many empty tiles
+(usable or not); ties go to fewer pieces, then outputs nearest to the input rows. Shown ones go cheapest first.
 A solve is a dict with grid (rows of 2-char cells), ins and outs ([x, y, direction the items move])."""
 DX = [(0, -1), (-1, 0), (0, 1), (1, 0)]
 GOLD = {'B': 4, 'S': 10, 'I': 10, 'O': 10, 'T': 500}   # game data: gold to build each piece (T: storage)
@@ -145,34 +145,76 @@ def _front(V):
     return set(f)
 
 
+def empty_tiles(s):
+    """the tiles of the box with no piece, usable or not"""
+    return sum(r[x:x + 2] == '..' for r in s['grid'] for x in range(0, len(r), 2))
+
+
 class Score:
-    """the space score of a list of solves: kept (indices no other solve beats), like-groups, why one is beaten"""
+    """the space score (john's v5) of a list of solves: like-groups (each [shown, hidden...]), the beaten ones, and why
+    one is beaten"""
 
     def __init__(self, solves):
-        self.S = solves
-        # the real planes first, among layouts with the same real port rows (mirror included): with the same ports,
-        # usable space only grows when real space is freed, so this drops nothing the used planes would keep. Across
-        # other port rows it would not hold (a layout's own port tiles outside the box can block lanes).
+        self.S = S = solves
+        n = len(S)
+
         def rp(s, flip=False):
             p, (a, u, z) = resources(s, flip)
             return p, (a, u, a | z)
-        self.Q = [real(s) for s in solves]
-        Q0 = [rp(s) for s in solves]
+        Rr, Mr = [rp(s) for s in S], [rp(s, True) for s in S]
+        g = [gold(s) for s in S]
+        # exact prefilter, within the same real port rows (mirror included): really occupied planes a subset and no
+        # more gold mean no less usable space and no fewer empty tiles; of equal real planes only the cheapest goes on
         by = {}
-        for s, q in zip(solves, Q0):
-            for r in (q, rp(s, True)):
-                by.setdefault(r[0], set()).add(r[1])
-        F = {k: _front(v) for k, v in by.items()}
-        cand = [i for i in range(len(solves)) if Q0[i][1] in F[Q0[i][0]]]
+        for i in range(n):
+            for r in (Rr[i], Mr[i]):
+                d = by.setdefault(r[0], {})
+                d[r[1]] = min(d.get(r[1], g[i]), g[i])
+        front = {}
+        for p, d in by.items():
+            f = []
+            for k, c in sorted(d.items(), key=lambda t: sum(map(len, t[0]))):
+                if not any(b[0] <= k[0] and b[1] <= k[1] and b[2] <= k[2] and cb <= c for b, cb in f):
+                    f.append((k, c))
+            front[p] = set(f)
+        cand = [i for i in range(n) if (Rr[i][1], g[i]) in front[Rr[i][0]]]
         self.memo = {}
-        self.R = {i: self.used(i, False) for i in cand}
-        self.Mi = {i: self.used(i, True) for i in cand}
-        # then across all port rows: a candidate stays unless another one, or a mirror image, beats it: used planes
-        # a proper subset, or the same used planes and real planes a proper subset
-        sub = lambda A, B: all(x <= y for x, y in zip(A, B)) and A != B
-        both = [(self.R[j], self.Q[j][1]) for j in cand] + [(self.Mi[j], real(solves[j], True)[1]) for j in cand]
-        self.kept = [i for i in cand if not any(p == self.R[i][0] and (
-            sub(u, self.R[i][1]) or u == self.R[i][1] and sub(r, self.Q[i][1])) for (p, u), r in both)]
+        U = {i: (self.used(i, False)[1], self.used(i, True)[1]) for i in cand}
+        F = _front({u for t in U.values() for u in t})
+        norm = lambda A: min(tuple(tuple(sorted(p)) for p in a) for a in A)
+        best = {}
+        for i in cand:
+            if U[i][0] in F:
+                best.setdefault(norm(U[i]), []).append(i)
+        # the layouts the prefilter set aside go back into the group of their usable planes, or are beaten
+        self.beaten = []
+        for i in range(n):
+            if i in U:
+                if U[i][0] not in F:
+                    self.beaten.append(i)
+                continue
+            k = norm((self.used(i, False)[1], self.used(i, True)[1]))
+            if k in best:
+                best[k].append(i)
+            else:
+                self.beaten.append(i)
+        emp = [empty_tiles(s) for s in S]
+
+        def off(s):
+            return abs(sum(p[1] for p in s['ins']) / len(s['ins']) - sum(p[1] for p in s['outs']) / len(s['outs']))
+        key = lambda i: (g[i], len(cells(S[i])), off(S[i]), i)
+        G = []
+        for m in best.values():                    # same usable space: hidden behind a cheaper one with no fewer empty tiles
+            sh = []
+            for i in sorted(m, key=lambda i: (g[i], -emp[i]) + key(i)[1:]):
+                c = next((q for q in sh if emp[q[0]] >= emp[i]), None)
+                if c:
+                    c.append(i)
+                else:
+                    sh.append([i])
+            G += sh
+        self.G = sorted(G, key=lambda q: key(q[0]))
+        self.kept = sorted(i for q in self.G for i in q)
 
     def used(self, i, flip):
         k = resources(self.S[i], flip)             # with the ports: the usable space depends on them
@@ -181,30 +223,20 @@ class Score:
         return self.memo[k]
 
     def like_groups(self):
-        """the kept solves grouped by used planes (up to the mirror), any ports; each group in
-        show order (lowest gold, fewest pieces, outputs nearest to the input rows), groups by their first member"""
-        def off(s):
-            return abs(sum(p[1] for p in s['ins']) / len(s['ins']) - sum(p[1] for p in s['outs']) / len(s['outs']))
-        norm = lambda A: min(tuple(tuple(sorted(p)) for p in a) for a in A)
-        G = {}
-        for i in self.kept:
-            G.setdefault(norm((self.R[i][1], self.Mi[i][1])), []).append(i)
-        key = lambda i: (gold(self.S[i]), len(cells(self.S[i])), off(self.S[i]), i)
-        return sorted((sorted(g, key=key) for g in G.values()), key=lambda g: g[0])
+        """[shown, hidden...] groups, cheapest shown first: a hidden one has the same usable planes as its shown one,
+        costs no less and has no more empty tiles"""
+        return self.G
 
     def beaten_by(self, i):
-        """(j, why, flip): a kept solve that beats solve i, the first plane where it is better, and whether it is
-        its top/bottom mirror image that beats i"""
+        """(j, why, flip): a solve of a like-group whose usable planes (or its mirror image's) are a proper subset of
+        solve i's, and the first plane where it is better"""
         why = ('less usable space', 'fewer usable underground lanes', 'spills')
-        mine = (self.used(i, False), self.Q[i])
+        mine = self.used(i, False)[1]
         for j in self.kept:
             for f in (False, True):
-                theirs = (self.used(j, f), real(self.S[j], f))
-                for a, b in zip(theirs, mine):
-                    if a[0] != b[0] or not all(p <= q for p, q in zip(a[1], b[1])):
-                        break
-                    if a[1] != b[1]:
-                        return j, why[next(k for k in range(3) if a[1][k] != b[1][k])], f
+                a = self.used(j, f)[1]
+                if all(p <= q for p, q in zip(a, mine)) and a != mine:
+                    return j, why[next(k for k in range(3) if a[k] != mine[k])], f
         raise ValueError('no kept solve beats solve %d' % i)
 
 

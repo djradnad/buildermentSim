@@ -260,7 +260,8 @@ def pareto(src, dst, name, note='', by_family=False):
     nsame = sum(len(v) for v in behind.values())
     stats = 'Shown: the layouts that no other layout here beats on usable space, whatever their port rows (empty ' \
             'tiles a neighbour outside could use, underground lanes of each direction a hop from outside could use, ' \
-            'tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one' \
+            'tiles free of spill); a layout with the same space stands behind a shown one that costs no more and has ' \
+            'at least as many empty tiles' \
             ': %d shown, %d more with the same space, %d beaten, of %d' % (
                 len(heads), nsame, len(beaten), len(es))
     if by_family:
@@ -348,7 +349,24 @@ def main():
     miss = [l for l in labs if not done.get(l, '').startswith('ALLDONE')]
     print('%s %d:%d %dx%d: %d layouts (one per mirror pair)%s' % ('INCOMPLETE' if miss else 'COMPLETE', a.n, a.m, a.W, a.H,
           len(kept), '; port options not done: ' + ' '.join(miss) if miss else ''), flush=True)
+    col, row = edges(kept)
+    print('EDGE %d:%d %dx%d: %d layouts with a plain-belt edge column, %d with an empty edge row' % (
+        a.n, a.m, a.W, a.H, col, row), flush=True)
     return 1 if miss else 0
+
+
+def edges(kept):
+    """(layouts with a plain-belt edge column, layouts with an empty edge row): the input-side or output-side column
+    holds only empty tiles and belts moving west (B1, the way items move here), or the top or bottom row is empty.
+    For the padding lemma (auditor): with a COMPLETE list, 0 and 0 are what make the box one column or one row
+    smaller infeasible; this only counts, it proves nothing by itself."""
+    col = row = 0
+    for e in kept:
+        g = e['grid']
+        W = len(g[0]) // 2
+        col += any(all(r[2 * x:2 * x + 2] in ('..', 'B1') for r in g) for x in (0, W - 1))
+        row += any(set(g[y]) == {'.'} for y in (0, len(g) - 1))
+    return col, row
 
 
 def ingest(path, win0):

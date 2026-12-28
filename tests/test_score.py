@@ -44,6 +44,31 @@ def test_real_planes_only_prefilter_within_the_same_ports():
     assert score.Score([solve(*f) for f in fam]).kept == [1, 2, 3, 4]
 
 
+def site_list(name):
+    import json
+    root = os.path.join(os.path.dirname(__file__), '..', 'site', 'solves')
+    d = json.load(open(os.path.join(root, name + '.json')))
+    es = []
+    for s in d['solves']:
+        es.append(s)
+        es.extend(s.get('same', []))
+    if d.get('beaten_file'):
+        es.extend(json.load(open(os.path.join(root, d['beaten_file'])))['solves'])
+    return es
+
+
+def test_v5_groups_hide_only_behind_cheaper_with_no_fewer_empty_tiles():
+    # john's v5 counts: 3:3 18x3 shows 2, 10x4 shows 4; a hidden layout costs no less and has no more empty tiles
+    for name, shown in (('33_18x3', 2), ('33_10x4', 4)):
+        es = site_list(name)
+        G = score.Score(es).like_groups()
+        assert len(G) == shown
+        for q in G:
+            for i in q[1:]:
+                assert score.gold(es[i]) >= score.gold(es[q[0]])
+                assert score.empty_tiles(es[i]) <= score.empty_tiles(es[q[0]])
+
+
 def test_two_by_seven_shows_one():
     # john's v4 count for the 2:2 2x7 list: one layout shown
     import json
@@ -57,6 +82,7 @@ def test_two_by_seven_shows_one():
         es.extend(json.load(open(os.path.join(root, d['beaten_file'])))['solves'])
     assert len(es) == 5
     assert len(score.Score(es).like_groups()) == 1
+    assert site_list('22_2x7') and len(site_list('22_2x7')) == 5
 
 
 if __name__ == '__main__':
