@@ -4167,7 +4167,8 @@ static int cdcl_solve() {
 //   N4 (with storage): I_o directly behind O_o, with no other I_o behind it within reach of that exit, is an
 //       unnecessary hop: the same layout with T_o T_o there (then belts where nothing needs blocking) has the same
 //       links and flows in the same box (necform.py).
-bool nec_on = false;
+// --necessity3: the N2 and N3 nogoods only (no N4), for INFEASIBLE claims that rest on the N1-N3 lemma alone.
+bool nec_on = false, nec_n4 = true;
 static Mask SPUSH(int d) { Mask m = 0; for (int x = 0; x < 4; x++) if (x != OPP(d)) m |= BIT(VAL(KS, x)); return m; }
 static void nec_clauses() {
     for (int p = 0; p < N; p++)
@@ -4187,7 +4188,7 @@ static void nec_clauses() {
                 for (int d : sd) { int r = nb(p, OPP(d)); if (r >= 0) ng.push_back({r, ALL & ~SPUSH(d)}); }
                 nogoods.push_back(ng);
                 int q = nb(p, o);                                               // N4
-                if (q >= 0) {
+                if (q >= 0 && nec_n4) {
                     ng = {{p, BIT(VAL(KI, o))}, {q, BIT(VAL(KO, o))}};
                     for (int j = 1; j < REACH; j++) {
                         int r = nbn(p, OPP(o), j);
@@ -4536,6 +4537,7 @@ int main(int argc, char** argv) {
         else if (a == "--reasoncorrupt") chk_corrupt = 1;
         else if (a == "--reasoncorruptall") chk_corrupt = 2;
         else if (a == "--necessity") nec_on = true;
+        else if (a == "--necessity3") nec_on = true, nec_n4 = false;
         else if (a == "--all") all_on = true;
         else if (a == "--block" && i + 1 < argc) {
             ifstream bf(argv[++i]); string l; vector<string> g;
