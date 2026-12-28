@@ -8,5 +8,9 @@
 {"name": "2:2 2x7, side-by-side ports", "file": "22_2x7.json"},
 {"name": "3:3 18x3, known layouts", "file": "33_18x3_known.json"},
 {"name": "3:3 10x4, side-by-side ports", "file": "33_10x4.json"},
-{"name": "3:3 8x5, side-by-side ports", "file": "33_8x5.json"}
+{"name": "3:3 8x5, side-by-side ports", "file": "33_8x5.json"},
+{"name": "3:3 7x6, side-by-side ports", "file": "33_7x6.json"},
+{"name": "3:3 6x7, side-by-side ports", "file": "33_6x7.json"},
+{"name": "3:3 5x8, side-by-side ports", "file": "33_5x8.json"},
+{"name": "3:3 4x10, side-by-side ports", "file": "33_4x10.json"}
 ]
