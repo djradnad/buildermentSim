@@ -1,6 +1,6 @@
 {
  "name": "2:2 2x7, side-by-side ports",
- "note": "Every solve found by one program (side-by-side ports only): 2:2 layouts in a 2x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
+ "note": "Every solve found by one program (side-by-side ports only): 2:2 layouts in a 2x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on space (a subset of its tiles, underground tiles and spill tiles, or the same with fewer corner splitters): 5 of 5 kept.",
  "solves": [
   {
    "name": "#1, inputs rows 3-4, outputs rows 4-5",
@@ -36,7 +36,8 @@
      4,
      1
     ]
-   ]
+   ],
+   "note": "empty 0, underground 5, spill 0"
   },
   {
    "name": "#2, inputs rows 3-4, outputs rows 4-5, 1 storage",
@@ -73,7 +74,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 5, spill 1; open edge faces out"
   },
   {
    "name": "#3, inputs rows 3-4, outputs rows 4-5, 1 storage",
@@ -110,7 +111,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 5, spill 1; open edge faces out"
   },
   {
    "name": "#4, inputs rows 3-4, outputs rows 5-6, 1 storage",
@@ -147,7 +148,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 5, spill 1; open edge faces out"
   },
   {
    "name": "#5, inputs rows 3-4, outputs rows 6-7, 1 storage",
@@ -184,7 +185,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 5, spill 1; open edge faces out"
   }
  ]
 }

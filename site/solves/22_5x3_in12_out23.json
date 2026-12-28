@@ -1,6 +1,6 @@
 {
  "name": "2:2 5x3, inputs rows 1-2, outputs rows 2-3",
- "note": "Complete list: every 2:2 layout in a 5x3 box with inputs on rows 1-2 and outputs on rows 2-3 (or the mirror), built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
+ "note": "Complete list: every 2:2 layout in a 5x3 box with inputs on rows 1-2 and outputs on rows 2-3 (or the mirror), built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on space (a subset of its tiles, underground tiles and spill tiles, or the same with fewer corner splitters): 4 of 8 kept.",
  "solves": [
   {
    "name": "#1, 1 storage",
@@ -32,72 +32,8 @@
      2,
      1
     ]
-   ]
-  },
-  {
-   "name": "#2, 1 storage",
-   "grid": [
-    "....B2B1T1",
-    "O1I1S2I1S1",
-    "O1I1B1I1B1"
    ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     1,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ]
-  },
-  {
-   "name": "#3",
-   "grid": [
-    "..B2B1S1B1",
-    "O1B2I1B1B2",
-    "B1B1B1S1B1"
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     1,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
+   "note": "empty 2, underground 4, spill 0"
   },
   {
    "name": "#4, 1 storage",
@@ -130,40 +66,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#5, 1 storage",
-   "grid": [
-    "B2B1B1S1B1",
-    "S2S1O1B2I1",
-    "T1B1B1B1.."
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     1,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
+   "note": "empty 1, underground 3, spill 1; open edge faces out"
   },
   {
    "name": "#6, 1 storage",
@@ -196,7 +99,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
+   "note": "empty 1, underground 3, spill 1; open edge faces out"
   },
   {
    "name": "#7, 1 storage",
@@ -229,40 +132,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#8, 1 storage",
-   "grid": [
-    "B2B1S1B1T1",
-    "B1O1B2I1S1",
-    "O1I1B1I1B1"
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     1,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     1,
-     1
-    ],
-    [
-     0,
-     2,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
+   "note": "empty 0, underground 3, spill 1; open edge faces out"
   }
  ]
 }

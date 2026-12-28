@@ -1,6 +1,6 @@
 {
  "name": "2:2 5x3, inputs rows 1-2, outputs rows 1-2",
- "note": "Complete list: every 2:2 layout in a 5x3 box with inputs on rows 1-2 and outputs on rows 1-2 (or the mirror, rows 2-3 and 2-3), built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once.",
+ "note": "Complete list: every 2:2 layout in a 5x3 box with inputs on rows 1-2 and outputs on rows 1-2 (or the mirror, rows 2-3 and 2-3), built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on space (a subset of its tiles, underground tiles and spill tiles, or the same with fewer corner splitters): 2 of 4 kept.",
  "solves": [
   {
    "name": "#1, 1 storage",
@@ -33,40 +33,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#2",
-   "grid": [
-    "B1B1B1S1B1",
-    "O1B0I1B1B2",
-    "..B0B1S1B1"
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     1,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     1,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
+   "note": "empty 1, underground 3, spill 1; open edge faces out"
   },
   {
    "name": "#3, 1 storage",
@@ -99,40 +66,7 @@
      1
     ]
    ],
-   "note": "open edge faces out"
-  },
-  {
-   "name": "#4, 1 storage",
-   "grid": [
-    "T1B1B1S1B1",
-    "S0S1O1B2I1",
-    "B0B1B1B1.."
-   ],
-   "ins": [
-    [
-     4,
-     0,
-     1
-    ],
-    [
-     4,
-     1,
-     1
-    ]
-   ],
-   "outs": [
-    [
-     0,
-     0,
-     1
-    ],
-    [
-     0,
-     1,
-     1
-    ]
-   ],
-   "note": "open edge faces out"
+   "note": "empty 1, underground 3, spill 1; open edge faces out"
   }
  ]
 }
