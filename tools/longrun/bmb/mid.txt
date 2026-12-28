@@ -1,0 +1,11 @@
+ownsolver/tests/specs/ka_3_3_8x5_in_0_1_2_out_0_1_2.json
+ownsolver/tests/specs/ka_3_3_8x5_in_1_2_3_out_1_2_3.json
+ownsolver/tests/specs/ka_4_4_8x6_in_1_2_3_4_out_1_2_3_4.json
+ownsolver/tests/specs/ka_4_4_9x5_in_0_1_2_3_out_0_1_2_3.json
+ownsolver/tests/specs/ka_4_4_9x6_in_0_1_2_3_out_0_1_2_3.json
+ownsolver/tests/specs/big_5_5_8x5.json
+ownsolver/tests/specs/big_5_5_6x6.json
+ownsolver/tests/specs/big_6_6_7x7.json
+tools/longrun/specs/bmb_sp_3_10x4_1_0.json
+tools/longrun/specs/bmb_sp_3_7x6_2_0.json
+tools/longrun/specs/bmb_sp_4_6x9_4_0.json

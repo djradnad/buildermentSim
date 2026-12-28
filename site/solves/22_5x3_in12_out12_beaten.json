@@ -1,0 +1,1 @@
+{"name":"2:2 5x3, inputs rows 1-2, outputs rows 1-2, beaten","solves":[{"name":"beaten 1","grid":["B1B1B1S1B1","O1B0I1B1B2","..B0B1S1B1"],"ins":[[4,0,1],[4,1,1]],"outs":[[0,0,1],[0,1,1]],"note":"usable empty tiles 1, usable underground lanes 20, spill 2; open edge faces out","beaten_by":"#2 (1 storage)","why":"spills"}]}

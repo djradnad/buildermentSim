@@ -87,7 +87,7 @@ def tidy(e):
         why.append('normal form breaks a rule')
     sp = lambda t: score.resources(dict(grid=rows(t, win.W, win.H), ins=e['ins'], outs=e['outs']))
     a, b = sp(h), sp(g)
-    if not (a[:2] == b[:2] and a[2] <= b[2] or score.beats(a, b)):
+    if not (a == b or score.beats(a, b)):
         why.append('not as good on the space score')
     m0, m1 = symmetry(Design(g)), symmetry(Design(h))
     if LOOSE[m1] > LOOSE[m0]:
