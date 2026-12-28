@@ -229,7 +229,7 @@ def pareto(src, dst, name, note='', by_family=False):
             base = '%s, family %d #%d' % (name, f + 1, j + 1) if by_family else '#%d' % (j + 1)
             s = solve_entry(es[i], base + where(es[i]))
             fn = 'family %d: %d of its %d layouts shown; ' % (f + 1, len(ks), n) if by_family else ''
-            s['note'] = fn + 'usable empty tiles %d, usable underground lanes %d, spill %d' % score.planes(es[i]) + (
+            s['note'] = fn + 'usable empty tiles %d, usable underground lanes %d (tile and direction), spill %d' % score.planes(es[i]) + (
                 '; ' + s['note'] if 'note' in s else '')
             label[i] = s['name']
             g0 = score.gold(es[i])
@@ -246,17 +246,21 @@ def pareto(src, dst, name, note='', by_family=False):
     for i in range(len(es)):
         if i in label:
             continue
-        j, why = sc.beaten_by(i)
+        j, why, flip = sc.beaten_by(i)
         t = solve_entry(es[i], 'beaten %d%s' % (len(beaten) + 1, where(es[i])))
         t['beaten_by'] = label[j]
+        if flip:                                   # the mirror image of j beats i: say where its ports are then
+            H = len(es[j]['grid'])
+            m = {k: [[x, H - 1 - y, d] for x, y, d in es[j][k]] for k in ('ins', 'outs')}
+            t['beaten_by'] += ', as its mirror image (inputs rows %s, outputs rows %s)' % (rows(m['ins']), rows(m['outs']))
         t['why'] = why
-        t['note'] = 'usable empty tiles %d, usable underground lanes %d, spill %d' % score.planes(es[i]) + (
+        t['note'] = 'usable empty tiles %d, usable underground lanes %d (tile and direction), spill %d' % score.planes(es[i]) + (
             '; ' + t['note'] if 'note' in t else '')
         beaten.append(t)
     nsame = sum(len(v) for v in behind.values())
-    stats = 'Shown: the layouts that no other layout here beats on usable space (empty tiles a neighbour outside ' \
-            'could use, underground lanes a hop from outside could use, tiles free of spill; then the space really ' \
-            'occupied); layouts with the same space stand behind the cheapest one' \
+    stats = 'Shown: the layouts that no other layout here beats on usable space, whatever their port rows (empty ' \
+            'tiles a neighbour outside could use, underground lanes of each direction a hop from outside could use, ' \
+            'tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one' \
             ': %d shown, %d more with the same space, %d beaten, of %d' % (
                 len(heads), nsame, len(beaten), len(es))
     if by_family:

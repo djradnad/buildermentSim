@@ -1,6 +1,6 @@
 {
  "name": "3:3 4x10, side-by-side ports",
- "note": "Every solve found by one program (side-by-side ports only): 3:3 layouts in a 4x10 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space (empty tiles a neighbour outside could use, underground lanes a hop from outside could use, tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one: 1 shown, 1 more with the same space, 0 beaten, of 2.",
+ "note": "Every solve found by one program (side-by-side ports only): 3:3 layouts in a 4x10 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space, whatever their port rows (empty tiles a neighbour outside could use, underground lanes of each direction a hop from outside could use, tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one: 1 shown, 1 more with the same space, 0 beaten, of 2.",
  "solves": [
   {
    "name": "#1 (2 storage)",
@@ -50,7 +50,7 @@
      1
     ]
    ],
-   "note": "usable empty tiles 0, usable underground lanes 36, spill 2; open edge faces out",
+   "note": "usable empty tiles 0, usable underground lanes 76 (tile and direction), spill 2; open edge faces out",
    "same": [
     {
      "name": "#1, same space 1 (2 storage)",

@@ -1,6 +1,6 @@
 {
  "name": "2:2 5x3, inputs rows 1-2, outputs rows 1-2",
- "note": "Complete list: every 2:2 layout in a 5x3 box with inputs on rows 1-2 and outputs on rows 1-2 (or the mirror, rows 2-3 and 2-3), built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space (empty tiles a neighbour outside could use, underground lanes a hop from outside could use, tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one: 2 shown, 1 more with the same space, 1 beaten, of 4.",
+ "note": "Complete list: every 2:2 layout in a 5x3 box with inputs on rows 1-2 and outputs on rows 1-2 (or the mirror, rows 2-3 and 2-3), built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space, whatever their port rows (empty tiles a neighbour outside could use, underground lanes of each direction a hop from outside could use, tiles free of spill; then the space really occupied); layouts with the same space stand behind the cheapest one: 2 shown, 1 more with the same space, 1 beaten, of 4.",
  "solves": [
   {
    "name": "#1 (1 storage)",
@@ -33,7 +33,7 @@
      1
     ]
    ],
-   "note": "usable empty tiles 1, usable underground lanes 20, spill 1; open edge faces out",
+   "note": "usable empty tiles 1, usable underground lanes 40 (tile and direction), spill 1; open edge faces out",
    "same": [
     {
      "name": "#1, same space 1 (1 storage)",
@@ -102,7 +102,7 @@
      1
     ]
    ],
-   "note": "usable empty tiles 1, usable underground lanes 20, spill 1; open edge faces out"
+   "note": "usable empty tiles 1, usable underground lanes 40 (tile and direction), spill 1; open edge faces out"
   }
  ],
  "beaten_file": "22_5x3_in12_out12_beaten.json"
