@@ -1,0 +1,319 @@
+{
+ "repo": "djradnad/buildermentSim",
+ "parks": [
+  "b929685a5bd48671b176176af016ea9dc5ba4109",
+  "d64dfafdc1eac15efad188dd566992d584a7a23b",
+  "1858c0d3fc2553eb494d8a3a98825a1441433ebb"
+ ],
+ "infeasible": [
+  [
+   2,
+   4,
+   3
+  ],
+  [
+   2,
+   5,
+   2
+  ],
+  [
+   2,
+   3,
+   4
+  ],
+  [
+   2,
+   2,
+   6
+  ],
+  [
+   2,
+   1,
+   7
+  ],
+  [
+   3,
+   9,
+   4
+  ],
+  [
+   3,
+   10,
+   3
+  ],
+  [
+   3,
+   7,
+   5
+  ],
+  [
+   3,
+   8,
+   4
+  ],
+  [
+   3,
+   4,
+   8
+  ],
+  [
+   3,
+   5,
+   7
+  ],
+  [
+   3,
+   3,
+   10
+  ],
+  [
+   3,
+   4,
+   9
+  ],
+  [
+   3,
+   2,
+   16
+  ],
+  [
+   3,
+   3,
+   15
+  ],
+  [
+   4,
+   3,
+   13
+  ],
+  [
+   4,
+   4,
+   12
+  ],
+  [
+   4,
+   5,
+   9
+  ]
+ ],
+ "old_nonstorage_claims": {
+  "note": "Old claims proven without storages (their storage re-proofs in S1/S2 are pending). A record only: collect.py never reads it.",
+  "boxes": [
+   [
+    4,
+    6,
+    8
+   ],
+   [
+    4,
+    7,
+    6
+   ],
+   [
+    4,
+    8,
+    6
+   ],
+   [
+    4,
+    10,
+    5
+   ],
+   [
+    4,
+    12,
+    4
+   ],
+   [
+    5,
+    7,
+    7
+   ],
+   [
+    5,
+    8,
+    6
+   ],
+   [
+    6,
+    8,
+    7
+   ],
+   [
+    6,
+    8,
+    8
+   ],
+   [
+    6,
+    10,
+    6
+   ]
+  ]
+ },
+ "boxes": [
+  {
+   "n": 4,
+   "W": 6,
+   "H": 9,
+   "prefix": "all44_6x9_",
+   "args": "--all --storage --necessity",
+   "name": "4:4 6x9, side-by-side ports",
+   "what": "4:4 layouts in a 6x9 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 4,
+   "W": 9,
+   "H": 6,
+   "prefix": "all44_9x6_",
+   "args": "--all --storage --necessity",
+   "name": "4:4 9x6, side-by-side ports",
+   "what": "4:4 layouts in a 9x6 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 4,
+   "W": 11,
+   "H": 5,
+   "prefix": "all44_11x5_",
+   "args": "--all --storage --necessity",
+   "name": "4:4 11x5, side-by-side ports",
+   "what": "4:4 layouts in a 11x5 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 4,
+   "W": 18,
+   "H": 4,
+   "prefix": "all44_18x4_",
+   "args": "--all --storage --necessity",
+   "name": "4:4 18x4, side-by-side ports",
+   "what": "4:4 layouts in a 18x4 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 5,
+   "W": 12,
+   "H": 10,
+   "prefix": "all55_12x10_",
+   "args": "--all --storage --necessity",
+   "name": "5:5 12x10, side-by-side ports",
+   "what": "5:5 layouts in a 12x10 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 5,
+   "W": 26,
+   "H": 5,
+   "prefix": "all55_26x5_",
+   "args": "--all --storage --necessity",
+   "name": "5:5 26x5, side-by-side ports",
+   "what": "5:5 layouts in a 26x5 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 6,
+   "W": 12,
+   "H": 10,
+   "prefix": "all66_12x10_",
+   "args": "--all --storage --necessity",
+   "name": "6:6 12x10, side-by-side ports",
+   "what": "6:6 layouts in a 12x10 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 6,
+   "W": 17,
+   "H": 9,
+   "prefix": "all66_17x9_",
+   "args": "--all --storage --necessity",
+   "name": "6:6 17x9, side-by-side ports",
+   "what": "6:6 layouts in a 17x9 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 6,
+   "W": 27,
+   "H": 6,
+   "prefix": "all66_27x6_",
+   "args": "--all --storage --necessity",
+   "name": "6:6 27x6, side-by-side ports",
+   "what": "6:6 layouts in a 27x6 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 7,
+   "W": 15,
+   "H": 12,
+   "prefix": "all77_15x12_",
+   "args": "--all --storage --necessity",
+   "name": "7:7 15x12, side-by-side ports",
+   "what": "7:7 layouts in a 15x12 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 7,
+   "W": 19,
+   "H": 11,
+   "prefix": "all77_19x11_",
+   "args": "--all --storage --necessity",
+   "name": "7:7 19x11, side-by-side ports",
+   "what": "7:7 layouts in a 19x11 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 7,
+   "W": 25,
+   "H": 9,
+   "prefix": "all77_25x9_",
+   "args": "--all --storage --necessity",
+   "name": "7:7 25x9, side-by-side ports",
+   "what": "7:7 layouts in a 25x9 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 7,
+   "W": 41,
+   "H": 7,
+   "prefix": "all77_41x7_",
+   "args": "--all --storage --necessity",
+   "name": "7:7 41x7, side-by-side ports",
+   "what": "7:7 layouts in a 41x7 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 8,
+   "W": 15,
+   "H": 12,
+   "prefix": "all88_15x12_",
+   "args": "--all --storage --necessity",
+   "name": "8:8 15x12, side-by-side ports",
+   "what": "8:8 layouts in a 15x12 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 8,
+   "W": 17,
+   "H": 10,
+   "prefix": "all88_17x10_",
+   "args": "--all --storage --necessity",
+   "name": "8:8 17x10, side-by-side ports",
+   "what": "8:8 layouts in a 17x10 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 8,
+   "W": 27,
+   "H": 8,
+   "prefix": "all88_27x8_",
+   "args": "--all --storage --necessity",
+   "name": "8:8 27x8, side-by-side ports",
+   "what": "8:8 layouts in a 27x8 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 9,
+   "W": 18,
+   "H": 15,
+   "prefix": "all99_18x15_",
+   "args": "--all --storage --necessity",
+   "name": "9:9 18x15, side-by-side ports",
+   "what": "9:9 layouts in a 18x15 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  },
+  {
+   "n": 9,
+   "W": 29,
+   "H": 12,
+   "prefix": "all99_29x12_",
+   "args": "--all --storage --necessity",
+   "name": "9:9 29x12, side-by-side ports",
+   "what": "9:9 layouts in a 29x12 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once."
+  }
+ ]
+}

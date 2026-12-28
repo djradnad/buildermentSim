@@ -1,0 +1,234 @@
+Current runner version: '2.338.2'
+##[group]Runner Image Provisioner
+Hosted Compute Agent
+Version: 20261207.648
+Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+Build Date: 2026-12-07T12:11:09Z
+Worker ID: {c108412a-b731-4aea-924c-a324ee5b3388}
+Region: westus2
+Cloud: Azure
+##[endgroup]
+##[group]Operating System
+Ubuntu
+26.04.1
+LTS
+##[endgroup]
+##[group]Runner Image
+Image: ubuntu-26.04
+Version: 20261214.36.1
+Included Software: https://github.com/actions/runner-images/blob/ubuntu26/20261214.36/images/ubuntu/Ubuntu2604-Readme.md
+Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu26%2F20261214.36
+##[endgroup]
+##[group]GITHUB_TOKEN Permissions
+Actions: write
+Contents: read
+Metadata: read
+##[endgroup]
+Secret source: Actions
+Cache mode: write
+Prepare workflow directory
+Prepare all required actions
+Getting action download info
+Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+Download action repository 'actions/upload-artifact@v4' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+Complete job name: run (all44_4x13_0_0, own, tools/longrun/specs/all44_4x13_0_0.json, 20000, --all --storage --neces...
+##[group]Run actions/checkout@v4
+with:
+  repository: djradnad/buildermentSim
+  token: ***
+  ssh-strict: true
+  ssh-user: git
+  persist-credentials: true
+  clean: true
+  sparse-checkout-cone-mode: true
+  fetch-depth: 1
+  fetch-tags: false
+  show-progress: true
+  lfs: false
+  submodules: false
+  set-safe-directory: true
+  allow-unsafe-pr-checkout: false
+##[endgroup]
+Syncing repository: djradnad/buildermentSim
+##[group]Getting Git version info
+Working directory is '/home/runner/work/buildermentSim/buildermentSim'
+[command]/usr/bin/git version
+git version 2.56.1
+##[endgroup]
+Temporarily overriding HOME='/home/runner/work/_temp/81f2af92-a319-469d-bdb0-4d04d672f136' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/buildermentSim/buildermentSim
+Deleting the contents of '/home/runner/work/buildermentSim/buildermentSim'
+##[group]Initializing the repository
+[command]/usr/bin/git init /home/runner/work/buildermentSim/buildermentSim
+hint: Using 'master' as the name for the initial branch. This default branch name
+hint: will change to "main" in Git 3.0. To configure the initial branch name
+hint: to use in all of your new repositories, which will suppress this warning,
+hint: call:
+hint:
+hint: 	git config --global init.defaultBranch <name>
+hint:
+hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+hint: 'development'. The just-created branch can be renamed via this command:
+hint:
+hint: 	git branch -m <name>
+hint:
+hint: Disable this message with "git config set advice.defaultBranchName false"
+Initialized empty Git repository in /home/runner/work/buildermentSim/buildermentSim/.git/
+[command]/usr/bin/git remote add origin https://github.com/djradnad/buildermentSim
+##[endgroup]
+##[group]Disabling automatic garbage collection
+[command]/usr/bin/git config --local gc.auto 0
+##[endgroup]
+##[group]Setting up auth
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+[command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+##[endgroup]
+##[group]Fetching the repository
+[command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +b929685a5bd48671b176176af016ea9dc5ba4109:refs/remotes/origin/claude/project-thread-p5bd66
+From https://github.com/djradnad/buildermentSim
+ * [new ref]         b929685a5bd48671b176176af016ea9dc5ba4109 -> origin/claude/project-thread-p5bd66
+##[endgroup]
+##[group]Determining the checkout info
+##[endgroup]
+[command]/usr/bin/git sparse-checkout disable
+[command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+##[group]Checking out the ref
+[command]/usr/bin/git checkout --progress --force -B claude/project-thread-p5bd66 refs/remotes/origin/claude/project-thread-p5bd66
+Switched to a new branch 'claude/project-thread-p5bd66'
+branch 'claude/project-thread-p5bd66' set up to track 'origin/claude/project-thread-p5bd66'.
+##[endgroup]
+[command]/usr/bin/git log -1 --format=%H
+b929685a5bd48671b176176af016ea9dc5ba4109
+##[group]Run actions/setup-python@v5
+with:
+  python-version: 3.12
+  check-latest: false
+  token: ***
+  update-environment: true
+  allow-prereleases: false
+  freethreaded: false
+##[endgroup]
+##[group]Installed versions
+(node:2131) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Successfully set up CPython (3.12.16)
+##[endgroup]
+##[group]Run make -C ownsolver && ownsolver/bmown tools/longrun/specs/all44_4x13_0_0.json --timeout 20000 --all --storage --necessity > out.txt 2>&1 || true
+[36;1mmake -C ownsolver && ownsolver/bmown tools/longrun/specs/all44_4x13_0_0.json --timeout 20000 --all --storage --necessity > out.txt 2>&1 || true[0m
+shell: /usr/bin/bash -e {0}
+env:
+  pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+##[endgroup]
+make: Entering directory '/home/runner/work/buildermentSim/buildermentSim/ownsolver'
+g++ -O2 -std=c++17 -Wall -frounding-math -ffp-contract=off -o bmown bmown.cpp
+bmown.cpp: In lambda function:
+bmown.cpp:3508:13: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+ 3508 |             for (int i : h) if (bevs[i].lvl == 0) v = bevs[i].val; return v; };
+      |             ^~~
+bmown.cpp:3508:68: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+ 3508 |             for (int i : h) if (bevs[i].lvl == 0) v = bevs[i].val; return v; };
+      |                                                                    ^~~~~~
+bmown.cpp: In function ‘int main(int, char**)’:
+bmown.cpp:4799:9: warning: this ‘for’ clause does not guard... [-Wmisleading-indentation]
+ 4799 |         for (int i = 0; i < 10; i++) printf(" %d%s:%lld", i + 1, i == 9 ? "+" : "", dup_bbox[i]); printf("\n");
+      |         ^~~
+bmown.cpp:4799:99: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘for’
+ 4799 |         for (int i = 0; i < 10; i++) printf(" %d%s:%lld", i + 1, i == 9 ? "+" : "", dup_bbox[i]); printf("\n");
+      |                                                                                                   ^~~~~~
+make: Leaving directory '/home/runner/work/buildermentSim/buildermentSim/ownsolver'
+##[group]Run head -c 2000000 out.txt
+[36;1mhead -c 2000000 out.txt[0m
+[36;1m[ "$(wc -c < out.txt)" -le 2000000 ] || { echo; echo "::warning::out.txt is $(wc -c < out.txt) bytes, cut at 2000000"; }[0m
+[36;1mecho "== summary"; grep -E '^(STATUS|SCOPE|SUMMARY|CUBESEQ|CHECKMIN|REPAIR|SF1CHECK|RESULT|grids |EXIT|GATES|COVERAGE|NETWORK|MISMATCH|COLLECT_EXIT|== PART|BINDEX|MAXRSS_MB|WALL|CHECK_EXIT|BUILD|ROWTAB|EXPECT|FSHARD|SHARDRESULT|CHECK|LAYER|ABORT|ALLECHECK|NORMAL|ALLE|ROWPRUNE|FLAYER|COMPARE|FORM)' out.txt | tail -n 400 || true[0m
+shell: /usr/bin/bash -e {0}
+env:
+  pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+##[endgroup]
+STATUS ALLDONE 0
+TIME 0.015 NODES 0 FAILS 0 LEAVES 0 UNCERTAIN 0 LP 1/1/0/0 RESTARTS 0 NOGOODS 982 PROBES 0/0 LEARNED 0/0 BOUNDS 1/0/0 EXACT
+CDCL conflicts 0 learned 0 avglen 0.0 badreasons 0 gexpl 0/0 lcg 0/0 lp 0/0/0 mindrop 0/0 reprobe 0/0 0.0s
+FAILCODES 0 0 0 0 0 0 0 0
+FAIL0SPLIT support 0 unit 0 count 0 c1 0 sat 0 outsplit 0 nogood 0
+== summary
+STATUS ALLDONE 0
+##[group]Run actions/upload-artifact@v4
+with:
+  name: all44_4x13_0_0
+  path: out.txt
+  if-no-files-found: warn
+  compression-level: 6
+  overwrite: false
+  include-hidden-files: false
+env:
+  pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+##[endgroup]
+(node:2165) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+With the provided path, there will be 1 file uploaded
+Artifact name is valid!
+Root directory input is valid!
+Beginning upload of artifact content to blob storage
+(node:2165) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+Uploaded bytes 358
+Finished uploading artifact content to blob storage!
+SHA256 digest of uploaded artifact zip is 38c5fd815fe241c3972779f311b9f4af19cfcbc76208f1c4025a154418994be0
+Finalizing artifact upload
+Artifact all44_4x13_0_0.zip successfully finalized. Artifact ID 18047843667
+Artifact all44_4x13_0_0 has been successfully uploaded! Final size is 358 bytes. Artifact ID is 18047843667
+Artifact download URL: https://github.com/djradnad/buildermentSim/actions/runs/52264917085/artifacts/18047843667
+##[group]Run git fetch -q --unshallow origin claude/project-thread-p5bd66 || git fetch -q origin claude/project-thread-p5bd66
+[36;1mgit fetch -q --unshallow origin claude/project-thread-p5bd66 || git fetch -q origin claude/project-thread-p5bd66[0m
+[36;1mgit worktree add -q ../tip origin/claude/project-thread-p5bd66[0m
+[36;1mcd ../tip && python3 tools/longrun/feed.py --once[0m
+shell: /usr/bin/bash -e {0}
+env:
+  pythonLocation: /opt/hostedtoolcache/Python/3.12.16/x64
+  PKG_CONFIG_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib/pkgconfig
+  Python_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python2_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  Python3_ROOT_DIR: /opt/hostedtoolcache/Python/3.12.16/x64
+  LD_LIBRARY_PATH: /opt/hostedtoolcache/Python/3.12.16/x64/lib
+  GH_TOKEN: ***
+##[endgroup]
+once: 163 other live jobs, 20 runners
+Post job cleanup.
+(node:2288) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Post job cleanup.
+[command]/usr/bin/git version
+git version 2.56.1
+Temporarily overriding HOME='/home/runner/work/_temp/a41fd4e4-2c61-4d84-ae51-a4b078c988f4' before making global git config changes
+Adding repository directory to the temporary git global config as a safe directory
+[command]/usr/bin/git config --global --add safe.directory /home/runner/work/buildermentSim/buildermentSim
+[command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+http.https://github.com/.extraheader
+[command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+[command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+[command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+[command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+Cleaning up orphan processes
+##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-python@v5, actions/upload-artifact@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

@@ -1,39 +1,79 @@
 # Publishes the site/ folder with GitHub Pages (Settings > Pages > Source: GitHub Actions).
+# Every 3 h the collect job also adds finished every-layout runs as automatic Map sets (tools/autopub/collect.py,
+# builder/autopub_design.md): it only reads (contents, actions) and uploads the Pages artifact; the deploy job only
+# runs the official Pages action. No commit, no push. On any failure of collect.py the signed site/ is deployed.
 name: site
 on:
   push:
     branches: [main]
   workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+  schedule:
+    - cron: '17 */3 * * *'
 concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
-  deploy:
+  collect:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    permissions:
+      contents: read
+      actions: read
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v4
+        with:
+          path: .autopub_cache
+          key: autopub-${{ github.run_id }}
+          restore-keys: autopub-
+      - name: Automatic sets
+        id: auto
+        continue-on-error: true
+        timeout-minutes: 60
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q ortools==9.15.6755
+          rm -rf site_out && cp -r site site_out
+          python3 tools/autopub/collect.py site/auto/sources.json .autopub_cache site_out || { rm -rf site_out; exit 1; }
+      # site_out only when collect.py finished with success: a step killed by its timeout never runs the rm above,
+      # so a half-written site_out may exist; then the signed site/ is deployed.
+      - name: Pick the folder to deploy
+        id: pick
+        env:
+          OUTCOME: ${{ steps.auto.outcome }}
+        run: |
+          if [ "$OUTCOME" = success ] && [ -d site_out ]; then d=site_out; else d=site; fi
+          echo "automatic sets step: $OUTCOME, deploying $d"; echo "dir=$d" >> "$GITHUB_OUTPUT"
       # Pages lets browsers cache files for 10 minutes, so right after a deploy a phone can mix a new
       # index.html with old scripts (or old modules with new ones) and break. Every script and style link
       # gets the commit as a version, so each deploy is a fresh, consistent set.
       - name: Version script and style links
+        env:
+          DIR: ${{ steps.pick.outputs.dir }}
         run: |
           v=${GITHUB_SHA::8}
-          find site -name '*.js' -o -name '*.html' | xargs sed -i -E \
+          find "$DIR" -name '*.js' -o -name '*.html' | xargs sed -i -E \
             -e "s#(from '\./[A-Za-z0-9_]+\.js)'#\1?v=$v'#g" \
             -e "s#(new URL\('\./[A-Za-z0-9_]+\.js)'#\1?v=$v'#g" \
             -e "s#(src=\"js/[A-Za-z0-9_]+\.js)\"#\1?v=$v\"#g" \
             -e "s#(href=\"css/[A-Za-z0-9_]+\.css)\"#\1?v=$v\"#g"
-          grep -rhoE "[A-Za-z0-9_]+\.(js|css)\?v=[0-9a-f]+" site | sort | uniq -c
+          grep -rhoE "[A-Za-z0-9_]+\.(js|css)\?v=[0-9a-f]+" "$DIR" | sort | uniq -c
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: ${{ steps.pick.outputs.dir }}
+  deploy:
+    needs: collect
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
       - id: deployment
         uses: actions/deploy-pages@v4

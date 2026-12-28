@@ -428,9 +428,17 @@ export function initSolveMap({ openInSim }) {
     await load(Math.max(0, sets.findIndex(s => (s.file || s.name) === want || s.name === want)));
   }
 
+  // the automatic sets (tools/autopub, "section": "auto", newest first in index.json) get their own group at the top
   function renderSets() {
     $('mapSet').innerHTML = '';
-    sets.forEach((s, i) => { const o = document.createElement('option'); o.value = i; o.textContent = s.name; $('mapSet').append(o); });
+    let auto = null;
+    sets.forEach((s, i) => {
+      const o = document.createElement('option'); o.value = i; o.textContent = s.name;
+      if (s.section === 'auto') {
+        if (!auto) { auto = document.createElement('optgroup'); auto.label = 'New (added automatically)'; $('mapSet').append(auto); }
+        auto.append(o);
+      } else $('mapSet').append(o);
+    });
   }
 
   async function load(i) {
