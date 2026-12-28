@@ -124,6 +124,10 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
 .mapbar select { max-width: 190px; }
 .mapcard { left: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); max-width: min(460px, calc(100% - 16px)); font-size: 13px; padding-right: 44px; }
 .mapcard a { color: #8fd0ff; }
+#mapNote { cursor: pointer; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+#mapNote.open { display: block; }
+#mapJump { width: 100%; margin: 6px 0; }
+#mapJump[hidden] { display: none; }
 #mapClose { position: absolute; right: 6px; top: 6px; }
 .mk { display: inline-block; width: 10px; height: 10px; border: 2px solid var(--c); margin: 0 4px 0 6px; vertical-align: -1px; }
 [hidden] { display: none !important; }
@@ -131,5 +135,6 @@ button.primary { background: var(--accent); color: var(--accent-ink); border-col
   .top .brand { display: none; }
   .tabs { width: 100%; justify-content: space-between; }
   .mapbar select { max-width: 150px; }
+  #mapSet { max-width: 116px; }
   .mapbar button, .mapbar select { padding: 4px 8px; }
 }

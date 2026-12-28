@@ -430,7 +430,7 @@ export function initSolveMap({ openInSim }) {
     try {
       if (!s.solves) Object.assign(s, { ...(await (await fetch('solves/' + s.file)).json()), name: s.name });
     } catch (e) { $('mapNote').textContent = `Could not load ${s.name}: ${e.message}`; return; }
-    cur = s; page = 0; $('mapSet').value = i;
+    cur = s; page = 0; $('mapSet').value = i; $('mapNote').classList.remove('open');
     show();
   }
 
@@ -449,6 +449,8 @@ export function initSolveMap({ openInSim }) {
     $('mapPage').textContent = n ? `${from + 1}-${Math.min(n, from + PAGE)} of ${n}` : '0 of 0';
     $('mapPrev').disabled = page === 0; $('mapNext').disabled = from + PAGE >= n;
     $('mapNote').textContent = (cur.note || '') + (bad.length ? ` Could not read solve ${bad.join(', ')}.` : '');
+    const pages = Math.ceil(n / PAGE);
+    $('mapJump').hidden = pages < 4; $('mapJump').max = Math.max(0, pages - 1); $('mapJump').value = page;
     view.fit(); view.draw(); go();
   }
 
@@ -488,6 +490,8 @@ export function initSolveMap({ openInSim }) {
   tab.addEventListener('click', () => setTimeout(async () => { await start(); go(); }, 0));
 
   $('mapSet').addEventListener('change', e => load(+e.target.value));
+  $('mapNote').addEventListener('click', () => { $('mapNote').classList.toggle('open'); view.fit(); view.draw(); });
+  $('mapJump').addEventListener('input', e => { page = +e.target.value; show(); });
   $('mapPrev').addEventListener('click', () => { page--; show(); });
   $('mapNext').addEventListener('click', () => { page++; show(); });
   $('mapFit').addEventListener('click', () => { view.fit(); view.draw(); });
