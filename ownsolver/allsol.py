@@ -240,10 +240,10 @@ def main():
 
 def ingest(path, win0):
     """the finds and the status of a saved bmown --all output on the pinned window win0: the job's out.txt artifact
-    (a log works too: its timestamps are stripped). The status is ALLDONE only if the SOLUTION blocks run 1..k in
-    order, each is H rows of 2W tile characters and an OPTIONS line, and the ALLDONE count is k; else UNKNOWN (a cut
-    or damaged output)."""
-    L = [re.sub(r'^\d{4}-\d\d-\d\dT[\d:.]+Z ', '', l.rstrip('\n')).strip() for l in open(path)]
+    (a log works too: its timestamps, and the byte-order mark that starts each log part, are stripped). The status
+    is ALLDONE only if the SOLUTION blocks run 1..k in order, each is H rows of 2W tile characters and an OPTIONS
+    line, and the ALLDONE count is k; else UNKNOWN (a cut or damaged output)."""
+    L = [re.sub(r'^\ufeff?\d{4}-\d\d-\d\dT[\d:.]+Z ', '', l.rstrip('\n')).strip() for l in open(path)]
     tile = re.compile(r'^(\.\.|[BSIOT][0-3]){%d}$' % win0.W)
     k, bad, status = 0, None, None
     i = 0
