@@ -59,6 +59,7 @@ Entries (only content committed on the branch is ever started):
   python tools/longrun/feed.py [--dry-run] [--once]
 """
 import json, os, re, subprocess, sys, time
+from datetime import datetime, timezone
 
 REPO = os.environ.get('GITHUB_REPOSITORY', 'djradnad/buildermentSim')
 WF = 'longrun.yml'
@@ -274,8 +275,29 @@ def walk(entries, branch, cap, load, n, seen, dry, force=False):
     return None, started
 
 
+def refresh_site(max_age=3 * 3600):
+    """GitHub may skip the site workflow's 3 h schedule: start it when its newest run is older than max_age.
+    One try, never raises, so it cannot stop or delay the chain."""
+    base = f'repos/{REPO}/actions/workflows/pages.yml'
+    try:
+        r = subprocess.run(['gh', 'api', f'{base}/runs?per_page=1'], capture_output=True, text=True, timeout=60)
+        runs = json.loads(r.stdout)['workflow_runs']
+        if runs:
+            t = datetime.strptime(runs[0]['created_at'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+            if (datetime.now(timezone.utc) - t).total_seconds() < max_age:
+                return False
+        r = subprocess.run(['gh', 'api', '-X', 'POST', f'{base}/dispatches', '-f', 'ref=main'], capture_output=True, text=True, timeout=60)
+        print('site refresh:', 'started' if r.returncode == 0 else r.stderr.strip(), flush=True)
+        return r.returncode == 0
+    except Exception as ex:
+        print(f'site refresh skipped: {ex}', flush=True)
+        return False
+
+
 def main():
     dry, once = '--dry-run' in sys.argv, '--once' in sys.argv
+    if not dry:
+        refresh_site()
     if not os.path.exists(BACKLOG):
         print('no backlog'); return
     b = json.load(open(BACKLOG))
