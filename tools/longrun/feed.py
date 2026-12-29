@@ -96,10 +96,17 @@ def jobs_at(sha):
 
 def job_seconds(x):
     """a job's wall-time bound: its --budget (lns: timeout is per band) or its timeout (woabj: per part, the
-    parts separated by ';')"""
+    parts separated by ';'; bench: per run, specs x seeds x configs; abbench's default seeds are 1,2)"""
     b = re.search(r'--budget (\d+)', x.get('args', ''))
     if b:
         return int(b.group(1))
+    if x.get('solver') == 'bench':     # abbench runs every spec x seed x config one after another, each up to timeout
+        a = x.get('args', '')
+        c = re.search(r"--configs '([^']*)'", a) or re.search(r'--configs (\S+)', a)
+        s = re.search(r'--seeds (\S+)', a)
+        runs = (len([q for q in c.group(1).split(';') if q]) if c else 1) * (len(s.group(1).split(',')) if s else 2) * \
+            len(x.get('spec', '').split())
+        return int(x['timeout']) * runs
     return int(x['timeout']) * (x.get('args', '').count(';') + 1 if x.get('solver') == 'woabj' else 1)
 
 

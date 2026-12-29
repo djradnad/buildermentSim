@@ -96,3 +96,14 @@ def test_live_run_without_matrix_jobs_is_in_the_snapshot(monkeypatch):
 if __name__ == '__main__':
     import pytest
     sys.exit(pytest.main([__file__, '-q']))
+
+
+def test_bench_job_counts_every_run():
+    """abbench runs every spec x seed x config back to back, each up to the job's timeout"""
+    j = {'solver': 'bench', 'spec': 'a.json', 'timeout': 4800,
+         'args': "--seeds 1 --configs 'base=--storage;c1=--storage --c1'"}
+    assert feed.job_seconds(j) == 2 * 4800
+    j = {'solver': 'bench', 'spec': 'a.json b.json', 'timeout': 600, 'args': "--seeds 1,2,3 --configs 'base=;inproc=--inproc'"}
+    assert feed.job_seconds(j) == 2 * 3 * 2 * 600
+    assert feed.job_seconds({'solver': 'bench', 'spec': 'a.json', 'timeout': 100, 'args': ''}) == 200
+    assert feed.job_seconds({'solver': 'own', 'spec': 'a.json', 'timeout': 100, 'args': '--c1'}) == 100
