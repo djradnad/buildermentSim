@@ -2,112 +2,39 @@
  "park": true,
  "jobs": [
   {
-   "name": "fold2_10x4_plain",
+   "name": "fold_refind_t6t6fg_7x7",
    "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s ; done"
+   "timeout": 11400,
+   "cmd": "python3 -I proofs/scripts/own_research/s18/netfold.py rec proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 10800",
+   "env": "WORKERS=4"
   },
   {
-   "name": "fold2_10x4_a",
+   "name": "fold_refind_2n8fx8_9x6",
    "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --a; done"
+   "timeout": 11400,
+   "cmd": "python3 -I proofs/scripts/own_research/s18/netfold.py rec proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 3 4 9 6 1 2 10800",
+   "env": "WORKERS=4"
   },
   {
-   "name": "fold2_10x4_b",
+   "name": "fold_refind_j1mwax_11x5",
    "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --b; done"
+   "timeout": 11400,
+   "cmd": "python3 -I proofs/scripts/own_research/s18/netfold.py rec proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 4 4 11 5 0 0 10800",
+   "env": "WORKERS=4"
   },
   {
-   "name": "fold2_10x4_c",
+   "name": "fold_refind_20rn7v_12x10",
    "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --c; done"
+   "timeout": 11400,
+   "cmd": "python3 -I proofs/scripts/own_research/s18/netfold.py rec proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_55.json 0 5 12 10 3 3 10800",
+   "env": "WORKERS=4"
   },
   {
-   "name": "fold2_10x4_free",
+   "name": "fold_refind_f8b67f_12x10",
    "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --free; done"
-  },
-  {
-   "name": "fold2_10x4_abc",
-   "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --a --b --c; done"
-  },
-  {
-   "name": "fold2_8x5_plain",
-   "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s ; done"
-  },
-  {
-   "name": "fold2_8x5_a",
-   "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --a; done"
-  },
-  {
-   "name": "fold2_8x5_b",
-   "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --b; done"
-  },
-  {
-   "name": "fold2_8x5_c",
-   "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --c; done"
-  },
-  {
-   "name": "fold2_8x5_free",
-   "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --free; done"
-  },
-  {
-   "name": "fold2_8x5_abc",
-   "solver": "s18",
-   "timeout": 2100,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --a --b --c; done"
-  },
-  {
-   "name": "fold2_7x7_plain",
-   "solver": "s18",
-   "timeout": 9600,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s ; done"
-  },
-  {
-   "name": "fold2_7x7_a",
-   "solver": "s18",
-   "timeout": 9600,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --a; done"
-  },
-  {
-   "name": "fold2_7x7_b",
-   "solver": "s18",
-   "timeout": 9600,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --b; done"
-  },
-  {
-   "name": "fold2_7x7_c",
-   "solver": "s18",
-   "timeout": 9600,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --c; done"
-  },
-  {
-   "name": "fold2_7x7_free",
-   "solver": "s18",
-   "timeout": 9600,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --free; done"
-  },
-  {
-   "name": "fold2_7x7_abc",
-   "solver": "s18",
-   "timeout": 9600,
-   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --a --b --c; done"
+   "timeout": 11400,
+   "cmd": "python3 -I proofs/scripts/own_research/s18/netfold.py rec proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_66.json 0 6 12 10 2 2 10800",
+   "env": "WORKERS=4"
   }
  ]
 }
