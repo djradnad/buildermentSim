@@ -48,6 +48,8 @@ def gh(path, raw=False, tries=3):
     """GET of the GitHub API with the job's own read-only token (gh reads GH_TOKEN)"""
     for k in range(tries):
         p = subprocess.run(['gh', 'api', path], capture_output=True, text=True)
+        if raw and p.returncode and '--allow-escape-sequences' in p.stderr:     # newer gh refuses coloured job logs
+            p = subprocess.run(['gh', 'api', path, '--allow-escape-sequences'], capture_output=True, text=True)
         if p.returncode == 0:
             return p.stdout if raw else json.loads(p.stdout)
         time.sleep(5 * (k + 1))

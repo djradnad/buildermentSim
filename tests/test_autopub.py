@@ -160,3 +160,16 @@ def test_pick_deploys_site_out_only_after_success(tmp_path, outcome, want):
     subprocess.run(['bash', '-e', '-c', pick_step()], cwd=tmp_path, check=True,
                    env=dict(os.environ, OUTCOME=outcome, GITHUB_OUTPUT=str(o)))
     assert o.read_text().strip() == 'dir=' + want
+
+
+def test_gh_coloured_log(monkeypatch):
+    """a newer gh refuses a log with escape sequences: the call is repeated with its flag, only for raw reads"""
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+        ok = '--allow-escape-sequences' in cmd
+        return type('P', (), {'returncode': 0 if ok else 1, 'stdout': 'LOG' if ok else '',
+                              'stderr': '' if ok else 'pass --allow-escape-sequences to output it anyway'})()
+    monkeypatch.setattr(collect.subprocess, 'run', run)
+    assert collect.gh('x/logs', raw=True) == 'LOG' and len(calls) == 2
