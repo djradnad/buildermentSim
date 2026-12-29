@@ -1,0 +1,964 @@
+{
+ "name": "4:4 11x5, side-by-side ports",
+ "note": "Not a complete list: the solves found by one program (side-by-side ports only; the searches of inputs on rows 1-4 with outputs on rows 1-4 and inputs on rows 1-4 with outputs on rows 2-5 timed out; 0 of the 2 port options finished): 4:4 layouts in an 11x5 box with the inputs side by side and the outputs side by side, on any rows, built from belts, splitters, undergrounds and storage. Storage and corner splitters appear only where they stop a spill, no splitter stands in for a plain belt, and no underground entrance sits directly next to an exit it alone feeds. Mirror images are shown once. Shown: the layouts that no other layout here beats on usable space, whatever their port rows (empty tiles a neighbour outside could use, underground lanes of each direction a hop from outside could use, tiles free of spill); a layout with the same space stands behind a shown one that costs no more and has at least as many empty tiles: 7 shown, 10 more with the same space, 269 beaten, of 286; 7 families with a shown layout, 20 without.",
+ "solves": [
+  {
+   "name": "4:4 11x5, side-by-side ports, family 1 #1",
+   "grid": [
+    "O1..B3B3B2I1B1S1B1S1B1",
+    "B1B1B0O1S2B3S3B2B0I2I1",
+    "O1B0B1S1B1S0I1S2S1B1B1",
+    "O1B0I1B1..B0O1..B2O2I1",
+    "..B0B1S1O1....I1B1B1.."
+   ],
+   "ins": [
+    [
+     10,
+     0,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     10,
+     2,
+     1
+    ],
+    [
+     10,
+     3,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "note": "family 1: 1 of its 32 layouts shown; usable empty tiles 5, usable underground lanes 116 (tile and direction), spill 4; open edge faces out",
+   "same": [
+    {
+     "name": "4:4 11x5, side-by-side ports, family 1 #1, same space 1",
+     "grid": [
+      "O1..B3B3B2I1B1S1B1S1B1",
+      "B1B1B0O1S2B3S3B2B0I2I1",
+      "O1B0B1S1B1S0I1S2S1B1B1",
+      "O1B0I1B1..B0B1O1B2O2I1",
+      "..B0B1S1O1....I1B1B1.."
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 4
+    }
+   ]
+  },
+  {
+   "name": "4:4 11x5, side-by-side ports, family 2 #1",
+   "grid": [
+    "O1..B3B3B2I1B1S1B1S1B1",
+    "B1B1B0O1S2B3S3B2B0I2I1",
+    "O1B0B1S1B1S0I1S2S1B1B1",
+    "O1B0I1B1B1B0O1..B2O2I1",
+    "..B0B1B1S1O1..I1B1B1.."
+   ],
+   "ins": [
+    [
+     10,
+     0,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     10,
+     2,
+     1
+    ],
+    [
+     10,
+     3,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "note": "family 2: 1 of its 14 layouts shown; usable empty tiles 4, usable underground lanes 105 (tile and direction), spill 4; open edge faces out",
+   "same": [
+    {
+     "name": "4:4 11x5, side-by-side ports, family 2 #1, same space 1",
+     "grid": [
+      "O1..B3B3B2I1B1S1B1S1B1",
+      "B1B1B0O1S2B3S3B2B0I2I1",
+      "O1B0B1S1B1S0I1S2S1B1B1",
+      "O1B0I1B1B1B0B1O1B2O2I1",
+      "..B0B1B1S1O1..I1B1B1.."
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 4
+    }
+   ]
+  },
+  {
+   "name": "4:4 11x5, side-by-side ports, family 3 #1",
+   "grid": [
+    "B1B1B1B1B1B2S1O1....I1",
+    "B1B1S1O1S1B1I2I1B1S1B1",
+    "O1B0I1B1S2S1O1B3S3B2I1",
+    "S0S1O1B0I1B1O2B0O1B2I1",
+    "B0B1B1S1O1B0B1..I1B1.."
+   ],
+   "ins": [
+    [
+     10,
+     0,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     10,
+     2,
+     1
+    ],
+    [
+     10,
+     3,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "note": "family 3: 1 of its 16 layouts shown; usable empty tiles 4, usable underground lanes 107 (tile and direction), spill 3; open edge faces out",
+   "same": [
+    {
+     "name": "4:4 11x5, side-by-side ports, family 3 #1, same space 1",
+     "grid": [
+      "O1I1B1I1B1B2S1O1....I1",
+      "B1B1S1O1S1B1I2I1B1S1B1",
+      "O1B0I1B1S2S1O1B3S3B2I1",
+      "S0S1O1B0I1B1O2B0O1B2I1",
+      "B0B1B1S1O1B0B1..I1B1.."
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 18
+    },
+    {
+     "name": "4:4 11x5, side-by-side ports, family 3 #1, same space 2 (1 storage)",
+     "grid": [
+      "B1B1B1B1B1B2S1O1....I1",
+      "B1B1S1O1S1B1I2I1B1S1B1",
+      "O1B0I1B1S2S1O1B3S3B2I1",
+      "B1S1O1B0I1B1O2B0O1B2I1",
+      "B0T1B1S1O1B0B1..I1B1.."
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 490
+    },
+    {
+     "name": "4:4 11x5, side-by-side ports, family 3 #1, same space 3 (1 storage)",
+     "grid": [
+      "O1I1B1I1B1B2S1O1....I1",
+      "B1B1S1O1S1B1I2I1B1S1B1",
+      "O1B0I1B1S2S1O1B3S3B2I1",
+      "B1S1O1B0I1B1O2B0O1B2I1",
+      "B0T1B1S1O1B0B1..I1B1.."
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 508
+    }
+   ]
+  },
+  {
+   "name": "4:4 11x5, side-by-side ports, family 4 #1 (1 storage)",
+   "grid": [
+    "B1B1S1O1....I1B1I1S1B1",
+    "O1O0B2..I1B1..S1O1B2I1",
+    "B1B1B1B2O1B0S1B1B1B1I1",
+    "O1I0T0S2B3S3B2I1B1..B2",
+    "..B0S1B1S1O1B3B3B0I1B1"
+   ],
+   "ins": [
+    [
+     10,
+     0,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     10,
+     2,
+     1
+    ],
+    [
+     10,
+     3,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "note": "family 4: 1 of its 12 layouts shown; usable empty tiles 3, usable underground lanes 116 (tile and direction), spill 5; open edge faces out",
+   "same": [
+    {
+     "name": "4:4 11x5, side-by-side ports, family 4 #1, same space 1 (1 storage)",
+     "grid": [
+      "B1B1S1O1....I1B1I1S1B1",
+      "O1O0B2I1B1B1..S1O1B2I1",
+      "B1B1B1B2O1B0S1B1B1B1I1",
+      "O1I0T0S2B3S3B2I1B1..B2",
+      "..B0S1B1S1O1B3B3B0I1B1"
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 4
+    },
+    {
+     "name": "4:4 11x5, side-by-side ports, family 4 #1, same space 2 (2 storage)",
+     "grid": [
+      "B1B1S1O1....I1B1I1S1B1",
+      "O1O0B2..I1B1S0S1O1B2I1",
+      "B1B1B1B2O1T0S1B1B1B1I1",
+      "O1I0T0S2B3S3B2I1B1..B2",
+      "..B0S1B1S1O1B3B3B0I1B1"
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 506
+    },
+    {
+     "name": "4:4 11x5, side-by-side ports, family 4 #1, same space 3 (2 storage)",
+     "grid": [
+      "B1B1S1O1....I1B1I1S1B1",
+      "O1O0B2I1B1B1S0S1O1B2I1",
+      "B1B1B1B2O1T0S1B1B1B1I1",
+      "O1I0T0S2B3S3B2I1B1..B2",
+      "..B0S1B1S1O1B3B3B0I1B1"
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 510
+    }
+   ]
+  },
+  {
+   "name": "4:4 11x5, side-by-side ports, family 5 #1 (1 storage)",
+   "grid": [
+    "B1B1B1B2O1..I1B1I1S1B1",
+    "O1O0S1B1I1B1..S1O1B2I1",
+    "B1B1B1B2O1B0S1B1B1B1I1",
+    "O1I0T0S2B3S3B2I1B1..B2",
+    "..B0S1B1S1O1B3B3B0I1B1"
+   ],
+   "ins": [
+    [
+     10,
+     0,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     10,
+     2,
+     1
+    ],
+    [
+     10,
+     3,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "note": "family 5: 1 of its 2 layouts shown; usable empty tiles 2, usable underground lanes 105 (tile and direction), spill 4; open edge faces out",
+   "same": [
+    {
+     "name": "4:4 11x5, side-by-side ports, family 5 #1, same space 1 (2 storage)",
+     "grid": [
+      "B1B1B1B2O1..I1B1I1S1B1",
+      "O1O0S1B1I1B1S0S1O1B2I1",
+      "B1B1B1B2O1T0S1B1B1B1I1",
+      "O1I0T0S2B3S3B2I1B1..B2",
+      "..B0S1B1S1O1B3B3B0I1B1"
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 506
+    }
+   ]
+  },
+  {
+   "name": "4:4 11x5, side-by-side ports, family 6 #1 (1 storage)",
+   "grid": [
+    "B1B1S1O1..I1B1..I1S1B1",
+    "O1O0B2..I1S0S1S1O1B2I1",
+    "B1B1B1B2O1B0S1B1B1B1I1",
+    "O1I0T0S2B3S3B2I1B1..B2",
+    "..B0S1B1S1O1B3B3B0I1B1"
+   ],
+   "ins": [
+    [
+     10,
+     0,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     10,
+     2,
+     1
+    ],
+    [
+     10,
+     3,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "note": "family 6: 1 of its 9 layouts shown; usable empty tiles 3, usable underground lanes 105 (tile and direction), spill 5; open edge faces out",
+   "same": [
+    {
+     "name": "4:4 11x5, side-by-side ports, family 6 #1, same space 1 (1 storage)",
+     "grid": [
+      "B1B1S1O1..I1B1..I1S1B1",
+      "O1O0B2I1B1S0S1S1O1B2I1",
+      "B1B1B1B2O1B0S1B1B1B1I1",
+      "O1I0T0S2B3S3B2I1B1..B2",
+      "..B0S1B1S1O1B3B3B0I1B1"
+     ],
+     "ins": [
+      [
+       10,
+       0,
+       1
+      ],
+      [
+       10,
+       1,
+       1
+      ],
+      [
+       10,
+       2,
+       1
+      ],
+      [
+       10,
+       3,
+       1
+      ]
+     ],
+     "outs": [
+      [
+       0,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       1
+      ],
+      [
+       0,
+       2,
+       1
+      ],
+      [
+       0,
+       3,
+       1
+      ]
+     ],
+     "note": "open edge faces out",
+     "extra_gold": 4
+    }
+   ]
+  },
+  {
+   "name": "4:4 11x5, side-by-side ports, family 7 #1 (1 storage)",
+   "grid": [
+    "O1....I1B1B1B2B1S1T1B1",
+    "B1B1S1O1O0S1B1I1B1S1B1",
+    "O1S0B3B2I1B1B0S1O1B2I1",
+    "O1B0I1B1I0S1O1B2I1B1S1",
+    "..B0O1..B0B1I1B1..I1B1"
+   ],
+   "ins": [
+    [
+     10,
+     0,
+     1
+    ],
+    [
+     10,
+     1,
+     1
+    ],
+    [
+     10,
+     2,
+     1
+    ],
+    [
+     10,
+     3,
+     1
+    ]
+   ],
+   "outs": [
+    [
+     0,
+     0,
+     1
+    ],
+    [
+     0,
+     1,
+     1
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     0,
+     3,
+     1
+    ]
+   ],
+   "note": "family 7: 1 of its 24 layouts shown; usable empty tiles 5, usable underground lanes 107 (tile and direction), spill 2; open edge faces out"
+  }
+ ],
+ "beaten_file": "44_11x5_beaten.json"
+}

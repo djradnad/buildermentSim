@@ -16,5 +16,8 @@
 {"name": "3:3 3x16, side-by-side ports", "file": "33_3x16.json"},
 {"name": "4:4 7x7, side-by-side ports", "file": "44_7x7.json"},
 {"name": "4:4 5x10, side-by-side ports", "file": "44_5x10.json"},
-{"name": "4:4 4x13, side-by-side ports", "file": "44_4x13.json"}
+{"name": "4:4 4x13, side-by-side ports", "file": "44_4x13.json"},
+{"name": "4:4 6x9, side-by-side ports", "file": "44_6x9.json"},
+{"name": "4:4 9x6, side-by-side ports", "file": "44_9x6.json"},
+{"name": "4:4 11x5, side-by-side ports", "file": "44_11x5.json"}
 ]
