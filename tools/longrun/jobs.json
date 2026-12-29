@@ -2,112 +2,112 @@
  "park": true,
  "jobs": [
   {
-   "name": "race_cpsat_np_9bfnha_10x4",
+   "name": "fold2_10x4_plain",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py cpsat_np proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s ; done"
   },
   {
-   "name": "race_cpsat_def_9bfnha_10x4",
+   "name": "fold2_10x4_a",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py cpsat_def proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --a; done"
   },
   {
-   "name": "race_fold_np_9bfnha_10x4",
+   "name": "fold2_10x4_b",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py fold_np proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --b; done"
   },
   {
-   "name": "race_fold_def_9bfnha_10x4",
+   "name": "fold2_10x4_c",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py fold_def proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --c; done"
   },
   {
-   "name": "race_bmown_9bfnha_10x4",
+   "name": "fold2_10x4_free",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py bmown proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --free; done"
   },
   {
-   "name": "race_bmown_ms_9bfnha_10x4",
+   "name": "fold2_10x4_abc",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py bmown_ms proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 1 3 10 4 1 0 300 $s --a --b --c; done"
   },
   {
-   "name": "race_cpsat_np_a3281j_4x10",
+   "name": "fold2_8x5_plain",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py cpsat_np proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 3 3 4 10 0 5 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s ; done"
   },
   {
-   "name": "race_cpsat_def_a3281j_4x10",
+   "name": "fold2_8x5_a",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py cpsat_def proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 3 3 4 10 0 5 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --a; done"
   },
   {
-   "name": "race_fold_np_a3281j_4x10",
+   "name": "fold2_8x5_b",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py fold_np proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 3 3 4 10 0 5 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --b; done"
   },
   {
-   "name": "race_fold_def_a3281j_4x10",
+   "name": "fold2_8x5_c",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py fold_def proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 3 3 4 10 0 5 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --c; done"
   },
   {
-   "name": "race_bmown_a3281j_4x10",
+   "name": "fold2_8x5_free",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py bmown proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 3 3 4 10 0 5 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --free; done"
   },
   {
-   "name": "race_bmown_ms_a3281j_4x10",
+   "name": "fold2_8x5_abc",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py bmown_ms proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 3 3 4 10 0 5 300 1,2,3,4,5"
+   "timeout": 2100,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 $s --a --b --c; done"
   },
   {
-   "name": "race_cpsat_np_y6rnw7_8x5",
+   "name": "fold2_7x7_plain",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py cpsat_np proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 1,2,3,4,5"
+   "timeout": 9600,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s ; done"
   },
   {
-   "name": "race_cpsat_def_y6rnw7_8x5",
+   "name": "fold2_7x7_a",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py cpsat_def proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 1,2,3,4,5"
+   "timeout": 9600,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --a; done"
   },
   {
-   "name": "race_fold_np_y6rnw7_8x5",
+   "name": "fold2_7x7_b",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py fold_np proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 1,2,3,4,5"
+   "timeout": 9600,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --b; done"
   },
   {
-   "name": "race_fold_def_y6rnw7_8x5",
+   "name": "fold2_7x7_c",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py fold_def proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 1,2,3,4,5"
+   "timeout": 9600,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --c; done"
   },
   {
-   "name": "race_bmown_y6rnw7_8x5",
+   "name": "fold2_7x7_free",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py bmown proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 1,2,3,4,5"
+   "timeout": 9600,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --free; done"
   },
   {
-   "name": "race_bmown_ms_y6rnw7_8x5",
+   "name": "fold2_7x7_abc",
    "solver": "s18",
-   "timeout": 1900,
-   "cmd": "make -C ownsolver >/dev/null && python3 -I proofs/scripts/own_research/s18/race/race.py bmown_ms proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_33.json 0 3 8 5 1 2 300 1,2,3,4,5"
+   "timeout": 9600,
+   "cmd": "for s in 1 2 3 4 5; do python3 -I proofs/scripts/own_research/s18/netfold2.py proofs/scripts/own_research/s18/logs/y_17x3/ah_nec/solves/cat_44.json 0 4 7 7 0 3 1800 $s --a --b --c; done"
   }
  ]
 }
