@@ -2,214 +2,382 @@
  "park": true,
  "jobs": [
   {
-   "name": "all44_6x6_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x6_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_55_4x16_0_7_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_55_4x16_0_7.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x6_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x6_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_55_4x16_0_9_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_55_4x16_0_9.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x6_0_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x6_0_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_55_4x16_0_11_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_55_4x16_0_11.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x6_1_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x6_1_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_55_4x20_0_7_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_55_4x20_0_7.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x6_1_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x6_1_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_55_4x20_0_10_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_55_4x20_0_10.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_7x6_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x6_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_55_4x20_0_13_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_55_4x20_0_13.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_7x6_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x6_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_66_5x14_0_4_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_66_5x14_0_4.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_7x6_0_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x6_0_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_66_5x14_0_6_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_66_5x14_0_6.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_7x6_1_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x6_1_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_66_5x14_0_8_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_66_5x14_0_8.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_7x6_1_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_7x6_1_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_10x3_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_10x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_10x3_0_0_s2",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_10x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 2 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_10x3_0_0_s3",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_10x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 3 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_0_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_0_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_11x3_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_11x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_0_3",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_0_3.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_11x3_0_0_s2",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_11x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 2 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_0_4",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_0_4.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_11x3_0_0_s3",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_11x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 3 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_1_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_1_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_12x3_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_12x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_1_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_1_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_12x3_0_0_s2",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_12x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 2 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_1_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_1_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_12x3_0_0_s3",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_12x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 3 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_1_3",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_1_3.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_13x3_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_13x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_1_4",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_1_4.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_13x3_0_0_s2",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_13x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 2 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_2_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_2_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_13x3_0_0_s3",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_13x3_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 3 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_2_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_2_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_44_10x4_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_10x4_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_6x8_2_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_6x8_2_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_44_10x4_0_0_s2",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_10x4_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 2 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_8x6_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_8x6_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_44_10x4_0_0_s3",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_10x4_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 3 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_8x6_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_8x6_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_44_12x4_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_12x4_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_8x6_0_2",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_8x6_0_2.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_44_12x4_0_0_s2",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_12x4_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 2 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_8x6_1_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_8x6_1_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_44_12x4_0_0_s3",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_12x4_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 3 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_8x6_1_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_8x6_1_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_8x4_0_1_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_8x4_0_1.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_10x5_0_0",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_10x5_0_0.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_8x4_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_8x4_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   },
   {
-   "name": "all44_10x5_0_1",
-   "solver": "own",
-   "spec": "tools/longrun/specs/all44_10x5_0_1.json",
-   "timeout": 20000,
-   "args": "--all --storage --necessity"
+   "name": "hb_c1_33_8x4_0_1_s2",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_8x4_0_1.json",
+   "timeout": 4800,
+   "args": "--seeds 2 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_9x4_0_1_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_9x4_0_1.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_9x4_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_9x4_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_9x4_0_1_s2",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_9x4_0_1.json",
+   "timeout": 4800,
+   "args": "--seeds 2 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_7x5_0_2_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_7x5_0_2.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_7x5_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_7x5_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_7x5_1_1_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_7x5_1_1.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_4x9_1_5_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_4x9_1_5.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_4x9_0_4_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_4x9_0_4.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_4x9_3_3_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_4x9_3_3.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_5x7_0_4_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_5x7_0_4.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_5x7_0_2_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_5x7_0_2.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_5x7_2_2_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_5x7_2_2.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_44_9x5_0_1_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_9x5_0_1.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_44_9x5_0_0_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_9x5_0_0.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_44_9x5_0_1_s2",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_9x5_0_1.json",
+   "timeout": 4800,
+   "args": "--seeds 2 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_3x15_0_12_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_3x15_0_12.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_3x15_0_9_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_3x15_0_9.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_33_3x15_0_6_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_33_3x15_0_6.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_44_4x12_1_7_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_4x12_1_7.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_44_4x12_0_8_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_4x12_0_8.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_44_4x12_0_4_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_4x12_0_4.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_44_5x9_0_5_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_5x9_0_5.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_44_5x9_1_4_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_5x9_1_4.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
+  },
+  {
+   "name": "hb_c1_44_5x9_0_3_s1",
+   "solver": "bench",
+   "spec": "tools/longrun/specs/hb_44_5x9_0_3.json",
+   "timeout": 4800,
+   "args": "--seeds 1 --configs 'base=--storage --necessity --reprobe-det 50;c1=--storage --necessity --reprobe-det 50 --c1'"
   }
  ]
 }

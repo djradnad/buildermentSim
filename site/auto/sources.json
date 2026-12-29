@@ -95,26 +95,56 @@
    4,
    5,
    9
+  ],
+  [
+   4,
+   6,
+   6
+  ],
+  [
+   4,
+   7,
+   6
+  ],
+  [
+   4,
+   6,
+   8
+  ],
+  [
+   4,
+   8,
+   6
+  ],
+  [
+   2,
+   4,
+   4
+  ],
+  [
+   3,
+   6,
+   6
+  ],
+  [
+   5,
+   7,
+   7
+  ],
+  [
+   5,
+   8,
+   6
+  ],
+  [
+   6,
+   8,
+   7
   ]
  ],
  "old_nonstorage_claims": {
-  "note": "Old claims proven without storages (their storage re-proofs in S1/S2 are pending). A record only: collect.py never reads it.",
+  "note": "Old claims proven without storages (their storage re-proofs in S1/S2 are pending; 4:4 6x8, 7x6 and 8x6 (S1a) and 5:5 7x7, 5:5 8x6 and 6:6 8x7 (S2b) are re-proven with storage and moved to \"infeasible\"). A record only: collect.py never reads it.",
   "boxes": [
-   [
-    4,
-    6,
-    8
-   ],
-   [
-    4,
-    7,
-    6
-   ],
-   [
-    4,
-    8,
-    6
-   ],
    [
     4,
     10,
@@ -124,21 +154,6 @@
     4,
     12,
     4
-   ],
-   [
-    5,
-    7,
-    7
-   ],
-   [
-    5,
-    8,
-    6
-   ],
-   [
-    6,
-    8,
-    7
    ],
    [
     6,

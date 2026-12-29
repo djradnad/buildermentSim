@@ -93,6 +93,36 @@ def test_live_run_without_matrix_jobs_is_in_the_snapshot(monkeypatch):
     assert n == 0 and seen == {1: 0}
 
 
+def test_refresh_site(monkeypatch):
+    """dispatches only when the newest site run is over 3 h old; never raises"""
+    from datetime import datetime, timedelta, timezone
+    calls = []
+
+    def runner(age_h, bad=False):
+        def run(cmd, **kw):
+            calls.append(cmd)
+            t = (datetime.now(timezone.utc) - timedelta(hours=age_h)).strftime('%Y-%m-%dT%H:%M:%SZ')
+            out = 'oops' if bad else '{"workflow_runs": [{"created_at": "%s"}]}' % t
+            return type('P', (), {'stdout': out, 'stderr': '', 'returncode': 0})()
+        return run
+    for age, bad, want, n in ((1, False, False, 1), (4, False, True, 2), (4, True, False, 1)):
+        calls.clear()
+        monkeypatch.setattr(feed.subprocess, 'run', runner(age, bad))
+        assert feed.refresh_site() is want and len(calls) == n
+    assert all('ref=main' in c for c in calls if 'POST' in c)
+
+
 if __name__ == '__main__':
     import pytest
     sys.exit(pytest.main([__file__, '-q']))
+
+
+def test_bench_job_counts_every_run():
+    """abbench runs every spec x seed x config back to back, each up to the job's timeout"""
+    j = {'solver': 'bench', 'spec': 'a.json', 'timeout': 4800,
+         'args': "--seeds 1 --configs 'base=--storage;c1=--storage --c1'"}
+    assert feed.job_seconds(j) == 2 * 4800
+    j = {'solver': 'bench', 'spec': 'a.json b.json', 'timeout': 600, 'args': "--seeds 1,2,3 --configs 'base=;inproc=--inproc'"}
+    assert feed.job_seconds(j) == 2 * 3 * 2 * 600
+    assert feed.job_seconds({'solver': 'bench', 'spec': 'a.json', 'timeout': 100, 'args': ''}) == 200
+    assert feed.job_seconds({'solver': 'own', 'spec': 'a.json', 'timeout': 100, 'args': '--c1'}) == 100

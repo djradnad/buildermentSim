@@ -4624,6 +4624,12 @@ int main(int argc, char** argv) {
         if (cube_nt >= 0 && (tree["NT"].i() != cube_nt || tree["NY"].i() != cube_ny || tree["DS"].i() != cube_ds)) { fprintf(stderr, "nested cube trees differ in layout\n"); return false; }
         cube_nt = tree["NT"].i(); cube_ny = tree["NY"].i(); cube_ds = tree["DS"].i();
         if (tree["W"].i() != spec["W"].i() || tree["H"].i() != spec["H"].i()) { fprintf(stderr, "cube tree box differs\n"); return false; }
+        if (all_on) {                                                   // --all lists plain root trees only (auditor A1, A2)
+            if (tree.has("parent_tree")) { fprintf(stderr, "--all with --cube takes root trees only: %s is a re-split (parent_tree)\n", file.c_str()); return false; }
+            bool mir = tree.has("flip") && tree["flip"].t == JV::BOOL && tree["flip"].b;
+            for (size_t k = 0; !mir && tree.has("nodes") && k < tree["nodes"].size(); k++) mir = tree["nodes"][k].has("mirror");
+            if (mir) { fprintf(stderr, "--all with --cube takes plain trees only: %s is a --cubeflip tree (its mirror leaves are never listed)\n", file.c_str()); return false; }
+        }
         if (!tree.has("leaves") || leaf < 0 || leaf >= (int)tree["leaves"].size()) { fprintf(stderr, "no leaf %d in %s\n", leaf, file.c_str()); return false; }
         if (tree.has("parent_tree")) {
             if (!load_cube(tree["parent_tree"].str, tree["parent_leaf"].i(), depth + 1)) return false;
@@ -4646,7 +4652,11 @@ int main(int argc, char** argv) {
         for (int lf : cs_leaves) { cube_lits.clear(); if (!load_cube(cs_file, lf, 0)) return 2; cs_paths.push_back(cube_lits); }
         cube_lits.clear();
     }
-    if (all_on && (!use_cdcl || cs_on || cube_n || !cube_file.empty())) { fprintf(stderr, "--all needs CDCL and no cubes\n"); return 2; }
+    // --all with --cube FILE i lists the layouts of leaf i only (its path as root removals, as for INFEASIBLE). The
+    // leaves of a plain root tree (load_cube refuses flip trees and re-splits under --all) split every assignment into
+    // exactly one leaf (cubecheck.py), so the leaves' lists together are the box's list; a layout and its mirror may
+    // come from two leaves (allsol keeps one per pair).
+    if (all_on && (!use_cdcl || cs_on || cube_n)) { fprintf(stderr, "--all needs CDCL and no --cubeseq or --cubegen\n"); return 2; }
     if (cs_on && (spec.has("port_options") || !use_cdcl)) { fprintf(stderr, "cubes need CDCL and fixed ports\n"); return 2; }
     if ((cube_n || !cube_file.empty()) && (spec.has("port_options") || !use_cdcl)) { fprintf(stderr, "cubes need CDCL and fixed ports\n"); return 2; }
     W = spec["W"].i(); H = spec["H"].i(); N = W * H; NT = N; YC0 = LIT0 = N;
@@ -4740,7 +4750,10 @@ int main(int argc, char** argv) {
         if (g == sel.size()) done = true;
     }
     double el = chrono::duration<double>(chrono::steady_clock::now() - t0).count();
-    if (all_on) printf(exhaustive && uncertain == 0 ? "STATUS ALLDONE %lld\n" : "STATUS UNKNOWN %lld\n", all_found);
+    if (all_on) {
+        printf(exhaustive && uncertain == 0 ? "STATUS ALLDONE %lld\n" : "STATUS UNKNOWN %lld\n", all_found);
+        if (!cube_file.empty()) printf("SCOPE cube %s leaf %d only (%zu root literals)\n", cube_file.c_str(), cube_leaf, cube_lits.size());
+    }
     else if (found) {
         printf("STATUS FOUND\n");
         for (int y = 0; y < H; y++) {

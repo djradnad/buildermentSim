@@ -88,6 +88,25 @@ jobs:
             echo "EXIT $? (124: timeout)"
             echo "=== CANDS"; cat cands.jsonl 2>/dev/null
           } > out.txt 2>&1 || true
+      # s18: research 18.AL jobs (engine race, fold2, netfold re-find) from copies of the research files under
+      # tools/longrun/s18al (BMROOT is this checkout). The job's cmd is run as given from the checkout root, where
+      # proofs/ links to those copies; its env (e.g. WORKERS=4) is added. No secrets in this step's env.
+      - if: matrix.job.solver == 's18'
+        env:
+          CMD: ${{ matrix.job.cmd }}
+          JENV: ${{ matrix.job.env }}
+          T: ${{ matrix.job.timeout }}
+        run: |
+          P=tools/longrun/s18al/proofs/scripts/own_research/s18
+          {
+            nproc; free -m
+            sha256sum $P/*.py $P/race/*.py $P/logs/y_17x3/ah_nec/solves/*.json
+            ln -sfn tools/longrun/s18al/proofs proofs
+            echo "CMD $CMD"; echo "JENV $JENV"
+            s=$SECONDS; rc=0
+            env BMROOT=$GITHUB_WORKSPACE $JENV timeout $T bash -c "$CMD" || rc=$?
+            echo "EXIT $rc (124: timeout)"; echo "WALL $((SECONDS - s))"
+          } > out.txt 2>&1 || true
       - if: matrix.job.solver == 'lns2'
         run: make -C ownsolver && timeout ${{ matrix.job.timeout }} python3 -I tools/longrun/lns2/lns2.py ${{ matrix.job.spec }} ${{ matrix.job.args }} > out.txt 2>&1 || true; cat lns2_finds.jsonl >> out.txt 2>/dev/null || true
       - if: matrix.job.solver == 'bench'
